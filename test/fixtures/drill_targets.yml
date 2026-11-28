@@ -1,0 +1,4 @@
+warmup_attack:
+  drill: warmup
+  target: attack
+  priority: 1
