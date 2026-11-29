@@ -1,6 +1,6 @@
 MudClub - The open source Rails platform to manage amateur sports clubs. (seasons, teams  athletes, coaches, etc.)
 
-Started as a little personal project by a Spanish amateur basketball coach to handle his own team. Work has been progressing slowly over the years as time has allowed (this is a one man show with limited part-time dedication, I do have a family, and a job, and a basketball club to run, please be kind). Today it covers many of the basic needs of a basketball sports club and there are plenty of ideas to make it usable for others.
+Started as a little personal project by a Spanish amateur basketball coach to handle his own team. Work has been progressing slowly over the years as time has allowed - this is still a one man show with limited part-time dedication; author has a family, a full-time job and a basketball club to run, please be kind. Today it covers many of the basic needs of a basketball sports club and there are plenty of ideas to make it usable for others.
 
 Check out the project wiki for a bit of documentation: https://github.com/iangullo/mudclub/wiki
 
