@@ -16,6 +16,8 @@
 #
 # contact email - iangullo@gmail.com.
 #
+# app/models/training/target.rb
+# ================================================
 class Target < ApplicationRecord
 	localized_as "training.target"
 
@@ -85,7 +87,7 @@ class Target < ApplicationRecord
 	# return list of registered Targets ordered by concept
 	def self.list(focus: nil, aspect: nil)
 		res  = []
-		Target.search(concept, focus:, aspect:).order(:concept).each { |target|
+		Target.search(focus:, aspect:).order(:concept).each { |target|
 			res << target.concept
 		}
 
