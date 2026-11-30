@@ -47,8 +47,10 @@ module Publishable
 		# build a new draft object
 		def build_from!(source, author: nil)
 			draft = new(published: source)
-			draft.author = author if author && draft.respond_to?(:author=)
 			draft.copy_from!(source)
+			if author && draft.respond_to?(:author=) && draft.author.blank?
+				draft.author = author
+			end
 			draft.save!
 			draft
 		end
@@ -82,15 +84,19 @@ module Publishable
 		# uniform way to synchronize collections from source to destination
 		def copy_collection!(source_scope, destination_scope)
 			kept = []
+			destination_scope.load
 
-			source_scope.each do |src|
+			source_scope.reject(&:destroyed?).each do |src|
 				dest = find_matching_child(src, destination_scope)
 				src.draft? ? src.copy_to!(dest) : dest.copy_from!(src)
-				dest.save!
 				kept << dest
 			end
 
-			destination_scope.where.not(id: kept.filter_map(&:id)).destroy_all
+			# purge deleted children
+			kept_ids = kept.filter_map(&:id)
+			destination_scope.each do |child|
+				child.destroy unless kept_ids.include?(child.id)
+			end
 		end
 
 		# Uniform convenience method to seek the correct

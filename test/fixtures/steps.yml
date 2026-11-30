@@ -2,7 +2,7 @@
 warmup_step_1:
   drill: warmup # ← adjust to your Drill fixture label — currently `warmup`
   order: 1
-  svgdata: {}
+  svgdata: { paths: [], symbols: [], viewBox: { width: 1000, height: 600 } }
 
 warmup_step_2:
   drill: warmup

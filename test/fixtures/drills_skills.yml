@@ -1,0 +1,7 @@
+warmup_dribble:
+  drill_id: <%= ActiveRecord::FixtureSet.identify(:warmup) %>
+  skill_id: <%= ActiveRecord::FixtureSet.identify(:dribble) %>
+
+warmup_shoot:
+  drill_id: <%= ActiveRecord::FixtureSet.identify(:warmup) %>
+  skill_id: <%= ActiveRecord::FixtureSet.identify(:shoot) %>

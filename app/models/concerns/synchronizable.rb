@@ -79,6 +79,9 @@ module Synchronizable
 
 		# ensure published link is properly established for drafts
 		def link_objects!(source, destination)
+			return unless source && destination
+			return if source.destroyed? || destination.destroyed?
+
 			if (draft = draft_object(source))
 				draft.published = destination
 			elsif (draft = draft_object(destination))

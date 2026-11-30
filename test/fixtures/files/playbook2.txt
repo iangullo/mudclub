@@ -1,0 +1,1 @@
+Second playbook sample to work in tests

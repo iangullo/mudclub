@@ -2,3 +2,7 @@ warmup_attack:
   drill: warmup
   target: attack
   priority: 1
+warmup_transition:
+  drill: warmup
+  target: transition
+  priority: 2

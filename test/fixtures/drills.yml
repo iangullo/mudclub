@@ -1,8 +1,9 @@
 warmup:
   name: "Warmup drill"
-  category: warmup
   description: "Simple warmup"
-  court_mode: "half"
+  material: "6 balls"
+  court_mode: 1
+  category: warmup
   sport: basketball
   author: alice
   coach: alice_coach

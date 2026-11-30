@@ -28,41 +28,6 @@ class DraftPubSource < ApplicationRecord
 	include Publishable
 end
 
-# -----------------------------------------------------------------------------
-# Create the schema once, at file load time. `if_not_exists: true` makes
-# this idempotent and safe across parallel workers (they fork after this
-# code runs, so the tables already exist in each forked process's DB
-# connection).
-# -----------------------------------------------------------------------------
-ActiveRecord::Base.connection.tap do |conn|
-	conn.create_table(:sync_test_sources, if_not_exists: true) do |t|
-		t.string :name
-		t.text   :notes
-		t.timestamps
-	end
-
-	conn.drop_table :draft_sync_test_sources, if_exists: true
-	conn.create_table(:draft_sync_test_sources, if_not_exists: true) do |t|
-		t.string :name
-		t.text   :notes
-		t.bigint :published_id
-		t.timestamps
-	end
-
-	conn.create_table(:pub_test_sources, if_not_exists: true) do |t|
-		t.string :name
-		t.text   :notes
-		t.timestamps
-	end
-
-	conn.create_table(:draft_pub_test_sources, if_not_exists: true) do |t|
-		t.string :name
-		t.text   :notes
-		t.bigint :published_id
-		t.timestamps
-	end
-end
-
 # =============================================================================
 # Base: opt out of fixture loading only. We keep transactional tests on
 # (default) so rows are rolled back between tests.

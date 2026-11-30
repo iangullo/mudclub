@@ -1,4 +1,9 @@
 attack:
+  concept: Attack
   focus: 1
   aspect: 1
-  concept: "Attack"
+
+transition:
+  concept: Transition
+  focus: 1
+  aspect: 2
