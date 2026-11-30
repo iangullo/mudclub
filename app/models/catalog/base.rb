@@ -26,6 +26,10 @@ class Catalog::Base
 		# ------------------------------------------------------------------------
 		# Repository
 		# ------------------------------------------------------------------------
+		def catalog
+			merged_catalog
+		end
+
 		def domain(scope)
 			@domain = scope
 		end
@@ -192,7 +196,7 @@ class Catalog::Base
 		private
 
 			def build!
-				raw = const_get(:CATALOG)
+				raw = catalog
 
 				@entries =
 					raw.each_with_object({}) do |(key, metadata), hash|
@@ -248,6 +252,21 @@ class Catalog::Base
 				return [] unless parent.respond_to?(:i18n_candidate_scopes) &&
 												parent < Catalog::Base
 				parent.i18n_candidate_scopes
+			end
+
+			def local_catalog
+				const_defined?(:CATALOG) ? const_get(:CATALOG) : {}
+			end
+
+			def merged_catalog
+				parent =
+					if superclass < Catalog::Base
+						superclass.send(:merged_catalog)
+					else
+						{}
+					end
+
+				parent.deep_merge(local_catalog)
 			end
 
 			def matches_attribute?(actual, expected)

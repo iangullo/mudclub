@@ -25,11 +25,11 @@ class Basketball < Sport
 	# --------------------------------------------------------------------------
 	CATALOGS = {
 		drill_categories: Catalog::Basketball::DrillCategories,
-		court_modes: Catalog::Basketball::CourtModes,
-		objects: Catalog::Basketball::Objects,
-		periods: Catalog::Basketball::Periods,
-		rules: Catalog::Basketball::Rules,
-		statistics: Catalog::Basketball::Statistics
+		court_modes:      Catalog::Basketball::CourtModes,
+		diagram_elements: Catalog::Basketball::DiagramElements,
+		periods:          Catalog::Basketball::Periods,
+		rules:            Catalog::Basketball::Rules,
+		statistics:       Catalog::Basketball::Statistics
 	}.freeze
 
 	# Set default name only on brand-new records

@@ -118,6 +118,8 @@ es:
           five_v_zero: 5x0
           five_v_five: 5x5
           fiba_three_v_three: Fiba 3x3
+          system: Sistema
+          system_short: Sis.
       objects:
         values:
           attacker: Atacante

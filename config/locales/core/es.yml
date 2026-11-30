@@ -555,12 +555,12 @@ es:
           conditioning_short: Acond.
           briefing: Charla
           briefing_short: Charla
-          rest: Descanso
-          rest_short: Desc.
+          recovery: Recuperación
+          recovery_short: Recup.
           scouting: Scouting
           scouting_short: Scout.
-          system: Sistema
-          system_short: Sis.
+          strategy: Estrategia
+          strategy_short: Estr.
           other: Otro
           other_short: Otro
   date:

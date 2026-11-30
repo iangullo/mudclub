@@ -24,7 +24,14 @@
 #
 class Sport < ApplicationRecord
 	localized_as "core.sport"
-	CATALOGS = { drill_categories: Catalog::DrillCategories }.freeze
+	CATALOGS = {
+		drill_categories: Catalog::Sport::DrillCategories,
+		court_modes:      Catalog::Sport::CourtModes,
+		diagram_elements: Catalog::Sport::DiagramElements,
+		periods:          Catalog::Sport::Periods,
+		rules:            Catalog::Sport::Rules,
+		statistics:       Catalog::Sport::Statistics
+	}.freeze
 
 	# --------------------------------------------------------------------------
 	# Associations
@@ -112,10 +119,7 @@ class Sport < ApplicationRecord
 	# Catalogs provide canonical metadata.
 	# --------------------------------------------------------------------------
 	def catalog(name)
-		key = name.to_sym
-		specific_class = self.specific.class
-		return specific_class::CATALOGS[key] if specific_class::CATALOGS.key?(key)
-		Sport::CATALOGS.fetch(key)
+		self.class::CATALOGS.fetch(name.to_sym)
 	end
 
 	def court_modes   = catalog(:court_modes)

@@ -534,12 +534,12 @@ en:
           conditioning_short: Cond.
           briefing: Briefing
           briefing_short: Brf.
-          rest: Rest
-          rest_short: Rest
+          recovery: Recovery
+          recovery_short: Rest
           scouting: Scouting
           scouting_short: Scout.
-          system: System
-          system_short: Sys.
+          strategy: Strategy
+          strategy_short: Srat.
           other: Other
           other_short: Oth.
 
