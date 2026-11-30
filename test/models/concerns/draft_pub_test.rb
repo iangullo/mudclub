@@ -11,6 +11,11 @@ end
 class DraftSyncSource < ApplicationRecord
 	self.table_name = "draft_sync_test_sources"
 	include Synchronizable
+
+	belongs_to :published, class_name: "SyncSource", optional: true
+
+	def draft? = true
+	def canonical? = false
 end
 
 class PubSource < ApplicationRecord
@@ -36,9 +41,11 @@ ActiveRecord::Base.connection.tap do |conn|
 		t.timestamps
 	end
 
+	conn.drop_table :draft_sync_test_sources, if_exists: true
 	conn.create_table(:draft_sync_test_sources, if_not_exists: true) do |t|
 		t.string :name
 		t.text   :notes
+		t.bigint :published_id
 		t.timestamps
 	end
 
@@ -93,6 +100,15 @@ class SynchronizableConcernTest < ConcernsBaseTest
 		assert_equal "body",  draft.notes
 	end
 
+	test "copy_from! links draft to source" do
+		source = SyncSource.create!(name: "Alpha", notes: "body")
+		draft  = DraftSyncSource.new
+
+		draft.copy_from!(source)
+
+		assert_equal source, draft.published
+	end
+
 	test "copy_to! copies common attributes" do
 		draft = DraftSyncSource.new(name: "Beta", notes: "payload")
 		dest  = SyncSource.new
@@ -101,13 +117,29 @@ class SynchronizableConcernTest < ConcernsBaseTest
 		assert_equal "payload", dest.notes
 	end
 
-	test "copy_from! does not touch destination id or timestamps" do
-		source = SyncSource.create!(name: "Alpha", notes: "body")
+	test "copy_to! updates draft published reference" do
+		draft = DraftSyncSource.create!
+
+		published = SyncSource.new
+		draft.copy_to!(published)
+
+		assert_equal published, draft.published
+		assert_equal published, draft.reload.published
+		assert_equal published.id, draft.reload.published_id
+	end
+
+	test "copy_from! returns the draft" do
+		source = SyncSource.create!(name: "Alpha")
 		draft  = DraftSyncSource.new
-		draft.copy_from!(source)
-		assert_nil draft.id
-		assert_nil draft.created_at
-		assert_nil draft.updated_at
+
+		assert_same draft, draft.copy_from!(source)
+	end
+
+	test "copy_to! returns the destination" do
+		draft = DraftSyncSource.new(name: "Alpha")
+		dest  = SyncSource.new
+
+		assert_same dest, draft.copy_to!(dest)
 	end
 end
 
@@ -130,7 +162,10 @@ class PublishableConcernTest < ConcernsBaseTest
 	end
 
 	test "ready_for_commit? reflects validity" do
-		assert DraftPubSource.new.ready_for_commit?
+		draft = DraftPubSource.new
+		draft.define_singleton_method(:valid?) { false }
+
+		refute draft.ready_for_commit?
 	end
 
 	test "build_from! creates a persisted draft linked to source" do
@@ -183,6 +218,32 @@ class PublishableConcernTest < ConcernsBaseTest
 		assert_raises(ActiveRecord::RecordInvalid) { draft.publish! }
 		assert_equal 0, PubSource.count
 	end
+
+	test "publish! links draft to newly created published object" do
+		draft = DraftPubSource.create!(name: "Alpha")
+
+		published = draft.publish!
+
+		assert_equal published, draft.reload.published
+	end
+
+	test "publish! returns the canonical object" do
+		draft = DraftPubSource.create!(name: "Alpha")
+
+		published = draft.publish!
+
+		assert_instance_of PubSource, published
+	end
+
+	test "publish! preserves published identity" do
+		source = PubSource.create!
+		draft = DraftPubSource.build_from!(source)
+
+		published = draft.publish!
+
+		assert_equal source.id, published.id
+		assert_equal source.id, draft.reload.published_id
+	end
 end
 
 # =============================================================================
@@ -192,6 +253,19 @@ class DraftableConcernTest < ConcernsBaseTest
 	test "draft_class returns the draft class" do
 		assert_equal DraftPubSource, PubSource.draft_class
 		assert_equal DraftPubSource, PubSource.new.draft_class
+	end
+
+	test "build_draft! copies the source" do
+		source = PubSource.create!(
+			name: "Alpha",
+			notes: "Body"
+		)
+
+		draft = source.build_draft!
+
+		assert_equal source, draft.published
+		assert_equal source.name, draft.name
+		assert_equal source.notes, draft.notes
 	end
 
 	test "build_draft! creates a persisted draft from the source" do

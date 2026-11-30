@@ -55,6 +55,8 @@ module Publishable
 	end
 
 	# Status accessors
+	def canonical?        = false
+	def draft?            = true
 	def new_publication?  = published.blank?
 	def ready_for_commit? = valid?
 	def published?        = published.present?
@@ -64,13 +66,39 @@ module Publishable
 		raise ActiveRecord::RecordInvalid.new(self) unless ready_for_commit?
 
 		ActiveRecord::Base.transaction do
-			target = published || published_class.new.tap { |obj| self.published = obj }
+			target = published || published_class.new.tap do |obj|
+				self.published = obj
+			end
 
 			copy_to!(target)
 			target.save!
-			self.published = target
 			save! if changed?
+
 			target
 		end
 	end
+
+	private
+		# uniform way to synchronize collections from source to destination
+		def copy_collection!(source_scope, destination_scope)
+			kept = []
+
+			source_scope.each do |src|
+				dest = find_matching_child(src, destination_scope)
+				src.draft? ? src.copy_to!(dest) : dest.copy_from!(src)
+				dest.save!
+				kept << dest
+			end
+
+			destination_scope.where.not(id: kept.filter_map(&:id)).destroy_all
+		end
+
+		# Uniform convenience method to seek the correct
+		# child to be included in a copy_collection! method
+		def find_matching_child(src, destination_scope)
+			child = src.draft? ?
+				destination_scope.find_by(id: src.published_id) :
+				destination_scope.find_by(published: src)
+			child || destination_scope.build
+		end
 end

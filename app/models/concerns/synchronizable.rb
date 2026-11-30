@@ -49,6 +49,10 @@ module Synchronizable
 		def copy!(source, destination)
 			copy_attributes!(source, destination)
 			copy_children!(source, destination)
+			link_objects!(source, destination)
+
+			[ source, destination ].each { |obj| obj.save! }
+
 			destination
 		end
 
@@ -58,16 +62,27 @@ module Synchronizable
 				*(source.attribute_names & destination.attribute_names)
 			)
 
-			attrs.except!(
-				source.class.primary_key,
-				source.class.primary_key,
-				"created_at",
-				"updated_at"
-			)
+			attrs.except!("id", "created_at", "updated_at")
 
 			destination.assign_attributes(attrs)
 		end
 
+		# should be overriden by any Synchronizable class
+		# to specify the right flow
 		def copy_children!(source, destination)
+		end
+
+		# return nil unless object is a draft
+		def draft_object(object)
+			object if object.respond_to?(:draft?) && object.draft?
+		end
+
+		# ensure published link is properly established for drafts
+		def link_objects!(source, destination)
+			if (draft = draft_object(source))
+				draft.published = destination
+			elsif (draft = draft_object(destination))
+				draft.published = source
+			end
 		end
 end

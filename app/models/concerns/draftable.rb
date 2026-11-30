@@ -31,6 +31,8 @@ module Draftable
 		def draft_class = "Draft#{name}".constantize
 	end
 
+	def canonical?  = true
+	def draft?      = false
 	def draft_class = self.class.draft_class
 
 	def build_draft!(author: nil)
