@@ -22,12 +22,6 @@ class ApplicationRecord < ActiveRecord::Base
 
 	primary_abstract_class
 
-	# Does this record have pending unsaved changes worth acting on?
-	# Override in subclasses and call `super` to add domain-specific sources.
-	def modified?
-		changed? || attachments_changed? || rich_texts_changed?
-	end
-
 	# return the earliest date between 2 dates
 	def earliest_date(date1, date2)
 		compare_dates(date1, date2, latest: false)
@@ -37,6 +31,14 @@ class ApplicationRecord < ActiveRecord::Base
 	def latest_date(date1, date2)
 		compare_dates(date1, date2, latest: true)
 	end
+
+	# Does this record have pending unsaved changes worth acting on?
+	# Override in subclasses and call `super` to add domain-specific sources.
+	def modified?
+		changed? || attachments_changed? || rich_texts_changed?
+	end
+
+	def ready_for_commit? = valid?
 
 	# parse phone number using defined locale as p_country
 	def self.parse_phone(p_number, p_ctry = nil)

@@ -60,16 +60,16 @@ module Publishable
 	def canonical?        = false
 	def draft?            = true
 	def new_publication?  = published.blank?
-	def ready_for_commit? = valid?
 	def published?        = published.present?
+	def ready_for_commit? = publication_candidate.valid?
 
 	# Commit to published a Draft of an object
 	def publish!
-		raise ActiveRecord::RecordInvalid.new(self) unless ready_for_commit?
-
 		ActiveRecord::Base.transaction do
-			target = published || published_class.new
-			copy_to!(target)
+			target = publication_candidate
+			raise ActiveRecord::RecordInvalid.new(target) unless target.valid?
+
+			target.save!
 			unless canonical?
 				self.published = target
 				save!
@@ -82,6 +82,10 @@ module Publishable
 	# Discard a useless draft
 	def discard!
 		destroy!
+	end
+
+	def workspace_helper(action)
+	  "#{action}_#{published_class.model_name.route_key}_path"
 	end
 
 	private
@@ -115,5 +119,11 @@ module Publishable
 				destination_scope.find_by(id: src.published_id) :
 				destination_scope.find_by(published: src)
 			child || destination_scope.build
+		end
+
+		def publication_candidate
+			target = published || published_class.new
+			copy_to!(target, save: false)
+			target
 		end
 end

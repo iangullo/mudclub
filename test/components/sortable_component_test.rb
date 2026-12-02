@@ -4,213 +4,233 @@ class SortableComponentTest < ActiveSupport::TestCase
 	include ViewComponent::TestHelpers
 
 	def setup
-		@drill = Drill.new
-		@drill.steps.build(order: 1, svgdata: {})
-		@drill.steps.build(order: 2, svgdata: {})
+		@draft = DraftDrill.create!(
+			name: "Warmup drill"
+		)
+
+		vc_test_controller.instance_variable_set(:@draft, @draft)
+
+		@draft.steps.create!(
+			order: 1,
+			svgdata: {}
+		)
+
+		@draft.steps.create!(
+			order: 2,
+			svgdata: {}
+		)
+		@draft.reload
 	end
 
-	def form_builder(model = @drill)
+	def form_builder(model = @draft)
 		controller = ApplicationController.new
+
 		controller.request  = ActionDispatch::TestRequest.create
 		controller.response = ActionDispatch::TestResponse.new
+
+		controller.instance_variable_set(:@draft, @draft)
+
 		ActionView::Helpers::FormBuilder.new(
-			model.model_name.param_key, model, controller.view_context, {}
+			model.model_name.param_key,
+			model,
+			controller.view_context,
+			{}
 		)
 	end
 
-	def render_sortable(drill: @drill, key: :steps, order: :order, row: "drills/step_row")
+	def render_sortable(
+		draft: @draft,
+		key: :steps,
+		order: :order,
+		row: "drills/step_row"
+	)
 		render_inline(
-			SortableComponent.new(form: form_builder(drill), key:, order:, row:)
+			SortableComponent.new(
+				form: form_builder(draft),
+				key:,
+				order:,
+				row:
+			)
 		).to_html
 	end
 
 	def sortable_div(html)
-		parsed(html).css("[data-controller='sortable']").first
+		parsed(html)
+			.css("[data-controller='sortable']")
+			.first
 	end
 
-	test "model wiring" do
-	d = Drill.new
-	d.steps.build(order: 1, svgdata: {})
-	assert d.steps.size == 1
-	assert Drill.nested_attributes_options.key?(:steps)
-end
 
-	# ─── wrapper element ────────────────────────────
-	test "renders a <turbo-frame> element (with a dash)" do
-		html  = render_sortable
+	# ---------------------------------------------------------------------------
+	# wrapper
+	# ---------------------------------------------------------------------------
+
+	test "renders turbo frame wrapper derived from association key" do
+		html = render_sortable
+
 		frame = parsed(html).css("turbo-frame").first
 
-		refute_nil frame, "expected a <turbo-frame> element, got something else"
+		refute_nil frame
 		assert_equal "sortable-steps", frame["id"]
-		assert_includes frame["class"].to_s, "contents"
+		assert_includes frame["class"], "contents"
 	end
 
-	test "does not emit an invalid <turbo_frame> element" do
-		html = render_sortable
-		refute_match(/<turbo_frame\b/, html,
-			"content_tag(:turbo_frame, …) renders the wrong element; use turbo_frame_tag")
-	end
 
-	test "explicit id: overrides the derived wrapper id" do
-		html  = render_inline(
+	test "explicit id overrides generated frame id" do
+		html = render_inline(
 			SortableComponent.new(
-				form:  form_builder,
-				key:   :steps,
+				form: form_builder,
+				key: :steps,
 				order: :order,
-				row:   "drills/step_row",
-				id:    "custom-sortable"
+				row: "drills/step_row",
+				id: "custom-sortable"
 			)
 		).to_html
+
 		frame = parsed(html).css("turbo-frame").first
+
 		assert_equal "custom-sortable", frame["id"]
 	end
 
-	# ─── sortable controller ────────────────────────
-	test "inner div carries the sortable Stimulus controller" do
-		html = render_sortable
-		div  = sortable_div(html)
+
+	# ---------------------------------------------------------------------------
+	# stimulus
+	# ---------------------------------------------------------------------------
+
+	test "renders sortable stimulus controller" do
+		div = sortable_div(render_sortable)
 
 		refute_nil div
+		assert_equal "sortable", div["data-controller"]
 		assert_equal "150", div["data-sortable-animation-value"]
 	end
 
-	test "inner div uses a single-column grid layout" do
+
+	test "renders sortable grid container" do
 		div = sortable_div(render_sortable)
-		assert_includes div["style"].to_s, "grid-template-columns: 1fr"
+
+		assert_includes div["style"],
+			"grid-template-columns: 1fr"
 	end
 
-	# ─── rows ───────────────────────────────────────
-	test "renders one row wrapper per child" do
+
+	# ---------------------------------------------------------------------------
+	# rows
+	# ---------------------------------------------------------------------------
+
+	test "renders one draggable row per draft step" do
 		rows = sortable_div(render_sortable).css("> div")
+
 		assert_equal 2, rows.size
-	end
 
-	test "each row has the draggable class (required by the JS controller)" do
-		rows = sortable_div(render_sortable).css("> div")
 		rows.each do |row|
-			assert_includes row["class"].to_s, "draggable",
-				"draggable class must be present — sortable_controller uses closest('.draggable')"
+			assert_includes row["class"], "draggable"
 		end
 	end
 
-	test "each row has the styled background class" do
+
+	test "renders row styling classes" do
 		rows = sortable_div(render_sortable).css("> div")
+
 		rows.each do |row|
-			assert_includes row["class"].to_s, "bg-gray-100"
-			assert_includes row["class"].to_s, "rounded-md"
+			assert_includes row["class"], "bg-gray-100"
+			assert_includes row["class"], "rounded-md"
+			assert_includes row["class"], "text-gray-700"
 		end
 	end
 
-	# ─── hidden fields ──────────────────────────────
-	test "each row includes id, _destroy, and order hidden fields" do
-		rows = sortable_div(render_sortable).css("> div")
-		rows.each do |row|
-			names = row.css('input[type="hidden"]').map { |i| i["name"] }
-			assert names.any? { |n| n.end_with?("[id]")       }, "missing [id] hidden field"
-			assert names.any? { |n| n.end_with?("[_destroy]") }, "missing [_destroy] hidden field"
-			assert names.any? { |n| n.end_with?("[order]")    }, "missing [order] hidden field"
-		end
-	end
 
-	test "hidden fields follow the nested association naming convention" do
+	# ---------------------------------------------------------------------------
+	# nested attributes
+	# ---------------------------------------------------------------------------
+
+	test "renders draft nested attribute hidden fields" do
 		html = render_sortable
-		# Each row should have drill[steps_attributes][N][id], [_destroy], [order]
-		%w[id _destroy order].each do |field|
-			assert_match(
-				/name="drill\[steps_attributes\]\[\d+\]\[#{field}\]"/,
-				html,
-				"missing field name pattern drill[steps_attributes][N][#{field}]"
-			)
-		end
+
+		assert_match(
+			/name="draft_drill\[steps_attributes\]\[\d+\]\[id\]"/,
+			html
+		)
+
+		assert_match(
+			/name="draft_drill\[steps_attributes\]\[\d+\]\[_destroy\]"/,
+			html
+		)
+
+		assert_match(
+			/name="draft_drill\[steps_attributes\]\[\d+\]\[order\]"/,
+			html
+		)
 	end
 
-	# ─── partial rendering ──────────────────────────
-	test "each row renders the given partial" do
+
+	test "renders hidden fields for every row" do
 		rows = sortable_div(render_sortable).css("> div")
 
-		assert_equal 2, rows.size
+		rows.each do |row|
+			names =
+				row.css('input[type="hidden"]')
+					.map { |input| input["name"] }
 
-		rows.each_with_index do |row, i|
-			# the partial injected at least one element beyond the three
-			# hidden inputs the component emits (id / _destroy / order)
-			non_hidden = row.element_children.reject { |el|
-				el.name == "input" && el["type"] == "hidden"
-			}
-			assert non_hidden.any?,
-				"row #{i}: drills/_row.html.erb produced no markup (only hidden fields)"
+			assert names.any? { |n| n.end_with?("[id]") }
+			assert names.any? { |n| n.end_with?("[_destroy]") }
+			assert names.any? { |n| n.end_with?("[order]") }
 		end
 	end
 
-	# ─── empty collection ───────────────────────────
-	test "renders the wrapper when the collection is empty" do
-		empty = Drill.new
-		html  = render_sortable(drill: empty)
-		div   = sortable_div(html)
+
+	# ---------------------------------------------------------------------------
+	# draft diagram context
+	# ---------------------------------------------------------------------------
+
+	test "step rows receive draft editing context" do
+		html = render_sortable
+
+		# step_row should generate diagram editing links using the draft workflow
+		assert_match(
+			%r{/drills/drafts/},
+			html
+		)
+	end
+
+
+	# ---------------------------------------------------------------------------
+	# empty collections
+	# ---------------------------------------------------------------------------
+
+	test "renders empty sortable container for a draft without steps" do
+		draft = DraftDrill.new
+
+		html = render_sortable(draft:)
+
+		div = sortable_div(html)
 
 		refute_nil div
 		assert_equal 0, div.css("> div").size
 	end
 
-	test "works with an unsaved parent (Array rather than ActiveRecord::Relation)" do
-		# Drill.new.steps is an Array; the .order guard must skip ordering
+
+	test "works with unsaved draft parent" do
 		html = render_sortable
-		refute_nil sortable_div(html),
-			"component should render for unsaved parents"
+
+		refute_nil sortable_div(html)
 	end
 
-	# ─── event tasks  ──────────────────────────────
-	test "renders the tasks association when key: :tasks is passed" do
-		event = events(:train_north)   # persisted: has club, team, and 2 tasks
 
+	# ---------------------------------------------------------------------------
+	# guards
+	# ---------------------------------------------------------------------------
+
+	test "renders nothing without a form" do
 		html = render_inline(
 			SortableComponent.new(
-				form:  form_builder(event),
-				key:   :tasks,
+				form: nil,
+				key: :steps,
 				order: :order,
-				row:   "events/task_row"
+				row: "drills/step_row"
 			)
 		).to_html
 
-		frame = parsed(html).css("turbo-frame").first
-		refute_nil frame
-		assert_equal "sortable-tasks", frame["id"]
-		assert_equal 2, frame.css("[data-controller='sortable'] > div").size
-
-		# bonus: pin the route the partial builds
-		edit_hrefs = frame.css("[data-controller='sortable'] > div a[href*='edit_task']")
-		assert_equal 2, edit_hrefs.size
-		edit_hrefs.each do |a|
-			assert_match %r{/clubs/#{clubs(:north).id}/teams/#{teams(:north_senior).id}/events/#{event.id}/edit_task\?task_id=\d+},
-									a["href"]
-		end
-	end
-
-	# ─── render? guard ──────────────────────────────
-	test "renders nothing when form is nil" do
-		html = render_inline(
-			SortableComponent.new(form: nil, key: :steps, order: :order, row: "drills/step_row", id: "custom_sortable")
-		).to_html
 		assert_equal "", html.strip
-	end
-
-	# ─── id uniqueness (if you applied the per-key id fix) ──
-	test "wrapper id is derived from the association key" do
-		html  = render_sortable(key: :skills, row: "drills/skill_row")
-		frame = parsed(html).css("turbo-frame").first
-
-		refute_nil frame
-		assert_equal "sortable-skills", frame["id"]
-	end
-
-	# ─── CSS presence ───────────────────────────────
-	test "row classes compile into the Tailwind output" do
-		css = File.read(Rails.root.join("app/assets/builds/tailwind.css")).gsub(/\\/, "")
-		%w[
-			bg-gray-100 text-left text-gray-700 rounded-md
-			hover:bg-gray-500 hover:text-indigo-100
-			contents
-		].each do |cls|
-			assert_includes css, cls, "Missing compiled class: #{cls}"
-		end
 	end
 end

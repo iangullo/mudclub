@@ -25,9 +25,13 @@ class ApplicationPolicy
 	COACHING_TEAM_KINDS     = %i[head_coach assistant_coach].freeze
 
 	def initialize(actor, record: nil, club: nil, token: nil)
-		if record && !record.is_a?(self.class.record_class)
-			raise ArgumentError,
-						"#{self.class} expected #{self.class.record_class}, got #{record.class}"
+		if record	# check record class
+			expected = self.class.record_class
+			unless record.is_a?(expected) ||
+				(record.respond_to?(:published_class) && record.published_class == expected)
+				raise ArgumentError,
+					"#{self.class} expected #{self.class.record_class}, got #{record.class}"
+			end
 		end
 
 		@actor       = actor

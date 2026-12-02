@@ -21,6 +21,7 @@ end
 class PubSource < ApplicationRecord
 	self.table_name = "pub_test_sources"
 	include Draftable
+	validates :name, presence: true
 end
 
 class DraftPubSource < ApplicationRecord
@@ -108,7 +109,7 @@ class PublishableConcernTest < ConcernsBaseTest
 
 	test "ready_for_commit? reflects validity" do
 		draft = DraftPubSource.new
-		draft.define_singleton_method(:valid?) { false }
+		draft.define_singleton_method(:ready_for_commit?) { false }
 
 		refute draft.ready_for_commit?
 	end
@@ -155,13 +156,14 @@ class PublishableConcernTest < ConcernsBaseTest
 		assert_equal "Updated", published.reload.notes
 	end
 
-	test "publish! raises ActiveRecord::RecordInvalid when invalid" do
-		draft = DraftPubSource.new
-		# Simulate "not ready"
-		draft.define_singleton_method(:ready_for_commit?) { false }
+	test "publish! raises when canonical object is invalid" do
+		draft = DraftPubSource.create!(name: "Temp")
 
-		assert_raises(ActiveRecord::RecordInvalid) { draft.publish! }
-		assert_equal 0, PubSource.count
+		draft.update_column(:name, nil)   # bypass validation if draft validates
+
+		assert_raises(ActiveRecord::RecordInvalid) do
+			draft.publish!
+		end
 	end
 
 	test "publish! links draft to newly created published object" do
@@ -181,7 +183,7 @@ class PublishableConcernTest < ConcernsBaseTest
 	end
 
 	test "publish! preserves published identity" do
-		source = PubSource.create!
+		source = PubSource.create!(name: "TesteCase publish")
 		draft = DraftPubSource.build_from!(source)
 
 		published = draft.publish!

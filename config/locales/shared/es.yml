@@ -37,6 +37,7 @@ es:
         copy: Copiar
         create: Crear
         delete: Eliminar
+        discard: Descartar
         download: Descargar
         download_short: Desc.
         duplicate: Duplicar
@@ -56,6 +57,7 @@ es:
         preview: Vista previa
         preview_short: Vista
         print: Imprimir
+        publish: Publicar
         refresh: Actualizar
         remove: Eliminar
         rename: Renombrar

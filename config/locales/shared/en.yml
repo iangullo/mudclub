@@ -36,6 +36,7 @@ en:
         copy: Copy
         create: Create
         delete: Delete
+        discard: Discard
         download: Download
         download_short: Down.
         duplicate: Duplicate
@@ -55,6 +56,7 @@ en:
         preview: Preview
         preview_short: Prev.
         print: Print
+        publish: Publish
         refresh: Refresh
         remove: Remove
         rename: Rename

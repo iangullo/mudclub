@@ -157,7 +157,9 @@ class ButtonComponentTest < ActiveSupport::TestCase
 			anonymize: { url: "/x", name: "item" },
 			clear:     { url: "/x", name: "item" },
 			delete:    { url: "/x", name: "item" },
+			discard:   { url: "/x" },
 			import:    {},
+			publish:   { url: "/x" },
 			save:      {}
 		}
 
@@ -168,5 +170,31 @@ class ButtonComponentTest < ActiveSupport::TestCase
 			assert action_el["data-turbo-confirm"].present?, "Expected data-turbo-confirm for :#{kind}"
 			assert_nil action_el["data-confirm"], "Expected no legacy data-confirm for :#{kind}"
 		end
+	end
+	test ":publish sets turbo_method to post" do
+		html = render_inline(ButtonComponent.new(kind: :publish, url: "/x")).to_html
+		assert_includes html, 'turbo-method="post"'
+	end
+
+	test ":discard sets turbo_method to post" do
+		html = render_inline(ButtonComponent.new(kind: :discard, url: "/x")).to_html
+		assert_includes html, 'turbo-method="post"'
+	end
+
+	test "explicit method overrides kind default" do
+		html = render_inline(
+			ButtonComponent.new(kind: :delete, url: "/x", method: :patch)
+		).to_html
+
+		assert_includes html, 'turbo-method="patch"'
+		refute_includes html, 'turbo-method="delete"'
+	end
+
+	test "method: nil disables the default turbo method" do
+		html = render_inline(
+			ButtonComponent.new(kind: :delete, url: "/x", method: nil)
+		).to_html
+
+		refute_includes html, "turbo-method="
 	end
 end

@@ -54,6 +54,7 @@ class ButtonComponent < ApplicationComponent
 		clear:      "hover:bg-red-200 text-red-700",
 		close:      "hover:bg-red-200 text-red-700",
 		cancel:     "hover:bg-red-200 text-red-700",
+		discard:    "hover:bg-red-200 text-red-700",
 
 		edit:       "hover:bg-yellow-200 text-yellow-700",
 		attach:     "hover:bg-yellow-200 text-yellow-700",
@@ -63,6 +64,7 @@ class ButtonComponent < ApplicationComponent
 		export:     "hover:bg-green-200 text-green-700",
 		add:        "hover:bg-green-200 text-green-700",
 		add_nested: "hover:bg-green-200 text-green-700",
+		publish:    "hover:bg-green-200 text-green-700",
 
 		jump:       "hover:bg-blue-100",
 		link:       "hover:bg-blue-100",
@@ -164,23 +166,22 @@ class ButtonComponent < ApplicationComponent
 		when :anonymize, :clear, :delete
 			@button[:turbo]   = "_top"
 			@button[:confirm] = UI::Question.que(@button[:kind]).chop + " \'#{@button[:name]}\'?"
-		when :edit, :export
-			@button[:flip]    = true
+		when :discard
+			@button[:confirm] = UI::Question.que(:discard_changes)
 		when :email
 			@button[:url]     = "mailto:#{@button[:value]}"
 		when :import
-			@button[:flip]    = true
 			@button[:confirm] = UI::Question.que(:import)
 		when :jump
 			@button[:size]  ||= "50x50"
 			@button[:turbo] ||= "_top"
-		when :save
+		when :publish, :save
 			@button[:confirm] = UI::Question.que(:save_changes)
 		when :whatsapp
 			@button[:url]  = @button[:web] ? "https://web.whatsapp.com/" : "whatsapp://"
 			@button[:url] += "send?phone=#{@button[:value].delete(' ')}"
 		end
-		@button[:label]  ||= UI::Action.act(@button[:kind]) if [ :anonymize, :back, :cancel, :clear, :edit, :export, :import, :save ].include?(@button[:kind])
+		@button[:label]  ||= UI::Action.act(@button[:kind]) if [ :anonymize, :back, :cancel, :clear, :edit, :export, :import, :save, :discard, :publish ].include?(@button[:kind])
 		@button[:size]   ||= "25x25"
 		@button[:symbol] ||= { concept: @button[:kind].to_s, options: { type: :button } } unless @button[:icon] || @button[:kind] == :link
 		if @button[:symbol]
@@ -197,7 +198,7 @@ class ButtonComponent < ApplicationComponent
 		case @button[:kind]
 		when :add_nested
 			@button[:action] ||= "nested-form#add"
-		when :anonymize, :cancel, :clear, :save, :import, :export, :login, :back, :forward
+		when :anonymize, :cancel, :clear, :save, :import, :export, :login, :back, :forward, :publish, :discard
 			b_start += " font-bold"
 		when :close
 			@button[:action] ||= "turbo-modal#hideModal"
@@ -207,7 +208,7 @@ class ButtonComponent < ApplicationComponent
 		when :stimulus
 			@button[:type] = "button"
 		end
-		@button[:flip]    ||= true if [ :save, :import ].include? @button[:kind]
+		@button[:flip] ||= true if [ :edit, :export, :import, :publish, :save ].include? @button[:kind]
 		unless @button[:title]
 			case @button[:kind]
 			when :add, :add_nested, :back, :cancel, :clear, :close, :delete, :edit, :email, :export, :forward, :import, :login, :logout, :remove, :save
@@ -217,7 +218,7 @@ class ButtonComponent < ApplicationComponent
 			end
 		end
 		@button[:type]  ||= :submit if @button[:kind].to_s =~ /^(save|import|login)$/
-		@button[:replace] = true if @button[:kind].to_s =~ /^(cancel|close|save|back)$/
+		@button[:replace] = true if @button[:kind].to_s =~ /^(cancel|close|save|back|publish|discard)$/
 		@button[:b_class] = b_start + (@button[:kind]!= :jump ? " m-1 inline-flex align-middle" : "")
 	end
 
@@ -233,7 +234,7 @@ class ButtonComponent < ApplicationComponent
 			when :location, :whatsapp
 				@button[:tab]     = true
 				@button[:d_class] = @button[:d_class] + " text-sm" if has_icon?
-			when :action, :back, :call, :cancel, :clear, :close, :edit, :email, :export, :forward, :import, :login, :save, :stimulus
+			when :action, :back, :call, :cancel, :clear, :close, :discard, :edit, :email, :export, :forward, :import, :login, :publish, :save, :stimulus
 				b_colour += " font-bold"
 			else
 				@button[:d_class] += " font-semibold"
@@ -264,16 +265,19 @@ class ButtonComponent < ApplicationComponent
 	# set the turbo data frame if required
 	def set_data
 		res = @button[:data] ? @button[:data] : {}
+		res[:action]        = @button[:action]  if @button.key?(:action)
+		res[:turbo_action]  = "replace"         if @button.key?(:replace)
+		res[:turbo_confirm] = @button[:confirm] if @button.key?(:confirm)
+		if (method = set_method)
+			res[:turbo_method] = method
+		end
+
 		if @button[:kind] == :stimulus
 			res[:active_class] = "bg-blue-600 text-white ring ring-blue-300"
 		else
 			res[:turbo_frame] = (@button[:frame] ? @button[:frame] : "_top")
 		end
-		res[:turbo_action]  = "replace" if @button[:replace]
-		res[:turbo_confirm] = @button[:confirm] if @button[:confirm]
-		res[:turbo_method]  = :delete if [ :clear, :delete ].include?(@button[:kind])
-		res[:turbo_method]  = :patch  if @button[:kind] == :anonymize
-		res[:action]        = @button[:action] if @button[:action]
+
 		if @button[:working] || @button[:type] == :submit
 			unless @button[:working] == false
 				@button[:controller] = "processing"
@@ -283,13 +287,27 @@ class ButtonComponent < ApplicationComponent
 		else
 			res[:controller]  = @button[:controller] if @button[:controller]
 		end
-		@button[:data]      = res unless res.empty?
+
+		@button[:data] = res unless res.empty?
+	end
+
+	def set_method
+		return @button[:method] if @button.key?(:method)
+
+		case @button[:kind]
+		when :anonymize         then :patch
+		when :clear, :delete    then :delete
+		when :discard, :publish then :post
+		end
 	end
 
 	# validate the button attributes received are well defined
 	def validate(attrs)
 		required_keys = [ :kind ] # Add other keys that are required
-		required_keys << :url if [ :add, :anonymize, :back, :clear, :edit, :export, :delete, :forward, :jump, :link, :menu ].include?(attrs[:kind])
+		required_keys << :url if [
+			:add, :anonymize, :back, :clear, :delete, :discard, :edit,
+			:export, :forward, :jump, :link, :menu, :publish
+		].include?(attrs[:kind])
 		required_keys.each do |key|
 			unless attrs.key?(key)
 				raise ArgumentError, "Button attributes are missing the required key: #{key}"

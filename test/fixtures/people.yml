@@ -3,6 +3,7 @@ system_placeholder:
   id: 0
   name: "System"
   surname: "Placeholder"
+
 alice:
   name: "Alice"
   surname: "Admin"
@@ -11,6 +12,7 @@ alice:
   email: "alice@mudclub.test"
   phone: "+34611000001"
   female: true
+  user: alice
 
 bob:
   name: "Bob"
