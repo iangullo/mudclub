@@ -34,26 +34,37 @@ module Synchronizable
 	# Instance-level convenience mirror of the class method.
 	def published_class = self.class.published_class
 
-	def copy_from!(source)
+	def copy_from!(source, save: true)
 		raise ArgumentError, "source needs to be a #{published_class}" unless source.is_a?(published_class)
-		copy!(source, self)
+		copy!(source, self, save:)
 	end
 
-	def copy_to!(destination)
+	def copy_to!(destination, save: true)
 		raise ArgumentError, "destination needs to be a #{published_class}" unless destination.is_a?(published_class)
-		copy!(self, destination)
+		copy!(self, destination, save:)
 	end
 
 	private
 		# symmetrical copy abstraction
-		def copy!(source, destination)
+		def copy!(source, destination, save: true)
 			copy_attributes!(source, destination)
+			copy_associations!(source, destination)
 			copy_children!(source, destination)
-			link_objects!(source, destination)
 
-			[ source, destination ].each { |obj| obj.save! }
+			destination.save! if save
 
 			destination
+		end
+
+		def copy_associations!(source, destination)
+			source.class.reflect_on_all_associations(:belongs_to).each do |assoc|
+				next unless destination.respond_to?("#{assoc.name}=")
+
+				destination.public_send(
+					"#{assoc.name}=",
+					source.public_send(assoc.name)
+				)
+			end
 		end
 
 		# Copy ordinary ActiveRecord attributes.
@@ -62,7 +73,7 @@ module Synchronizable
 				*(source.attribute_names & destination.attribute_names)
 			)
 
-			attrs.except!("id", "created_at", "updated_at")
+			attrs.except!("id", "created_at", "updated_at", *foreign_key_attributes(source))
 
 			destination.assign_attributes(attrs)
 		end
@@ -77,15 +88,9 @@ module Synchronizable
 			object if object.respond_to?(:draft?) && object.draft?
 		end
 
-		# ensure published link is properly established for drafts
-		def link_objects!(source, destination)
-			return unless source && destination
-			return if source.destroyed? || destination.destroyed?
-
-			if (draft = draft_object(source))
-				draft.published = destination
-			elsif (draft = draft_object(destination))
-				draft.published = source
-			end
+		def foreign_key_attributes(record)
+			record.class.reflect_on_all_associations
+				.select { |a| a.macro == :belongs_to }
+				.map { |a| a.foreign_key.to_s }
 		end
 end

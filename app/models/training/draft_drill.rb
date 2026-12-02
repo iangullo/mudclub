@@ -166,8 +166,8 @@ class DraftDrill < ApplicationRecord
 		def copy_children!(src, dest)
 			copy_playbook!(src, dest)
 			copy_skills!(src, dest)
-			copy_collection!(src.steps, dest.steps)
-			copy_collection!(src.drill_targets, dest.drill_targets)
+			copy_collection!(src.steps, dest.steps, link: dest.draft?)
+			copy_collection!(src.drill_targets, dest.drill_targets, link: dest.draft?)
 		end
 
 		def copy_playbook!(src, dest)

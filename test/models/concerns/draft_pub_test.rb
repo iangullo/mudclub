@@ -65,32 +65,12 @@ class SynchronizableConcernTest < ConcernsBaseTest
 		assert_equal "body",  draft.notes
 	end
 
-	test "copy_from! links draft to source" do
-		source = SyncSource.create!(name: "Alpha", notes: "body")
-		draft  = DraftSyncSource.new
-
-		draft.copy_from!(source)
-
-		assert_equal source, draft.published
-	end
-
 	test "copy_to! copies common attributes" do
 		draft = DraftSyncSource.new(name: "Beta", notes: "payload")
 		dest  = SyncSource.new
 		draft.copy_to!(dest)
 		assert_equal "Beta",    dest.name
 		assert_equal "payload", dest.notes
-	end
-
-	test "copy_to! updates draft published reference" do
-		draft = DraftSyncSource.create!
-
-		published = SyncSource.new
-		draft.copy_to!(published)
-
-		assert_equal published, draft.published
-		assert_equal published, draft.reload.published
-		assert_equal published.id, draft.reload.published_id
 	end
 
 	test "copy_from! returns the draft" do

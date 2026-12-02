@@ -1,4 +1,4 @@
-class CreateDraftDrillsAndRelatedTables < ActiveRecord::Migration[7.1]
+class CreateDraftDrillsAndRelatedTables < ActiveRecord::Migration[8.0]
 	def change
 		create_table :draft_drills do |t|
 			t.references :published, null: true, foreign_key: { to_table: :drills, on_delete: :nullify }

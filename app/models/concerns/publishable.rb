@@ -68,35 +68,44 @@ module Publishable
 		raise ActiveRecord::RecordInvalid.new(self) unless ready_for_commit?
 
 		ActiveRecord::Base.transaction do
-			target = published || published_class.new.tap do |obj|
-				self.published = obj
-			end
-
+			target = published || published_class.new
 			copy_to!(target)
-			target.save!
-			save! if changed?
+			unless canonical?
+				self.published = target
+				save!
+			end
 
 			target
 		end
 	end
 
+	# Discard a useless draft
+	def discard!
+		destroy!
+	end
+
 	private
 		# uniform way to synchronize collections from source to destination
-		def copy_collection!(source_scope, destination_scope)
+		def copy_collection!(source_scope, destination_scope, link: false)
 			kept = []
 			destination_scope.load
 
 			source_scope.reject(&:destroyed?).each do |src|
 				dest = find_matching_child(src, destination_scope)
-				src.draft? ? src.copy_to!(dest) : dest.copy_from!(src)
+				src.draft? ? src.copy_to!(dest, save: false) :
+										 dest.copy_from!(src, save: false)
+
+				dest.published = src if link && dest.respond_to?(:published=)
+
 				kept << dest
 			end
 
 			# purge deleted children
-			kept_ids = kept.filter_map(&:id)
 			destination_scope.each do |child|
-				child.destroy unless kept_ids.include?(child.id)
+				child.destroy unless kept.include?(child)
 			end
+
+			kept.each(&:save!)
 		end
 
 		# Uniform convenience method to seek the correct

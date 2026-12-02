@@ -41,6 +41,9 @@ module RoutingHelper
 				raise ArgumentError, "Unsupported document owner #{owner.inspect}"
 			end
 
+		when DraftStep
+			[ record.draft_drill, record ]
+
 		when Location, Slot
 			[ club, record ]
 
@@ -80,9 +83,16 @@ module RoutingHelper
 		path_for(record, owner:, club:, action: :edit, **options)
 	end
 
-	def new_path_for(parent, child, owner: @owner, club: @club, rdx: @rdx, **options)
+	def new_path_for(parent = nil, child, owner: @owner, club: @club, rdx: @rdx, **options)
 		options.merge!(routing_opts(rdx:))
-		polymorphic_path([ :new, *resource_route(parent, owner:, club:), child ], **options)
+		chain =
+			if parent
+				[ :new, *resource_route(parent, owner:, club:), child ]
+			else
+				[ :new, child ]
+			end
+
+		polymorphic_path(chain, **options)
 	end
 
 	# ----------------------------------------------------------------------------
@@ -119,6 +129,22 @@ module RoutingHelper
 			end
 		else
 			root_path
+		end
+	end
+
+	# specific to controllers that have Draft versions of the core objects
+	def draft_path(action: :edit, **options)
+		raise ArgumentError, "No draft available for draft_path" unless @draft
+
+		options[:draft_id] ||= @draft.id
+
+		if @draft.published?
+			path_for(@draft.published, action:, **options)
+		else
+			new_path_for(nil,
+				@draft.published_class.model_name.singular_route_key.to_sym,
+				**options
+			)
 		end
 	end
 

@@ -30,9 +30,9 @@ module DrillLike
 		localized_as "training.drill_target"
 
 		# Common Drill-like class relationships
-		belongs_to :sport
+		belongs_to :sport, optional: true
 		belongs_to :author, class_name: "Person", optional: true
-		belongs_to :category, class_name: "DrillCategory", foreign_key: :category_id
+		belongs_to :category, class_name: "DrillCategory", foreign_key: :category_id, optional: true
 
 		accepts_nested_attributes_for :skills, reject_if: :all_blank, allow_destroy: true
 		accepts_nested_attributes_for :drill_targets, reject_if: :all_blank, allow_destroy: true
@@ -42,9 +42,6 @@ module DrillLike
 		# Attached files
 		has_one_attached :playbook
 		has_rich_text :explanation	# DEPRECATED
-
-		# Validations
-		validates :name, presence: true
 	end
 
 	# -------------------------------------------------------------------------

@@ -45,6 +45,11 @@ class Drill < ApplicationRecord
 	include Draftable
 
 	#-------------------------------------
+	# Included Modules
+	#-------------------------------------
+	validates :sport, :category, :name, presence: true
+
+	#-------------------------------------
 	# Scopes
 	#-------------------------------------
 	scope :real,			-> { where("id>0") }
