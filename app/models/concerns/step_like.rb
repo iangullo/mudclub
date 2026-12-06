@@ -74,8 +74,10 @@ module StepLike
 	end
 
 	# Extracts unique step hashes from the form parameters
-	def self.passed(step_params)
-		step_params.values.uniq
+	class_methods do
+		def passed(step_params)
+			step_params.values.uniq
+		end
 	end
 
 	#-------------------------------------

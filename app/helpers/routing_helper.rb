@@ -133,18 +133,22 @@ module RoutingHelper
 	end
 
 	# specific to controllers that have Draft versions of the core objects
-	def draft_path(action: :edit, **options)
-		raise ArgumentError, "No draft available for draft_path" unless @draft
+	def draft_path(draft = @draft, action: :edit, **options)
+		raise ArgumentError, "No draft available" unless draft
 
-		options[:draft_id] ||= @draft.id
-
-		if @draft.published?
-			path_for(@draft.published, action:, **options)
+		options[:draft_id] ||= draft.id
+		case action.to_sym
+		when :edit
+			if draft.published?
+				edit_path_for(draft.published, **options)
+			else
+				new_path_for(nil,
+					draft.published_class.model_name.singular_route_key.to_sym,
+					**options
+				)
+			end
 		else
-			new_path_for(nil,
-				@draft.published_class.model_name.singular_route_key.to_sym,
-				**options
-			)
+			public_send(draft.workspace_helper(action), **options)
 		end
 	end
 

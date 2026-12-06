@@ -159,7 +159,6 @@ class ButtonComponentTest < ActiveSupport::TestCase
 			delete:    { url: "/x", name: "item" },
 			discard:   { url: "/x" },
 			import:    {},
-			publish:   { url: "/x" },
 			save:      {}
 		}
 
@@ -171,12 +170,8 @@ class ButtonComponentTest < ActiveSupport::TestCase
 			assert_nil action_el["data-confirm"], "Expected no legacy data-confirm for :#{kind}"
 		end
 	end
-	test ":publish sets turbo_method to post" do
-		html = render_inline(ButtonComponent.new(kind: :publish, url: "/x")).to_html
-		assert_includes html, 'turbo-method="post"'
-	end
 
-	test ":discard sets turbo_method to post" do
+	test ":discard sets turbo_method and" do
 		html = render_inline(ButtonComponent.new(kind: :discard, url: "/x")).to_html
 		assert_includes html, 'turbo-method="post"'
 	end
@@ -196,5 +191,29 @@ class ButtonComponentTest < ActiveSupport::TestCase
 		).to_html
 
 		refute_includes html, "turbo-method="
+	end
+
+	test "passes arbitrary button attributes through" do
+		html = render_inline(
+			ButtonComponent.new(
+				kind: :save,
+				name: "continue_to",
+				value: "/drafts/1/update"
+			)
+		).to_html
+
+		assert_includes html, 'name="continue_to"'
+		assert_includes html, 'value="/drafts/1/update"'
+	end
+
+	test "passes arbitrary data attributes through" do
+		html = render_inline(
+			ButtonComponent.new(
+				kind: :save,
+				data: { turbo_frame: :modal }
+			)
+		).to_html
+
+		assert_includes html, 'turbo-frame="modal"'
 	end
 end

@@ -184,6 +184,9 @@ es:
       messages:
         img_missing: Imagen no encontrada
         access_denied: Acceso denegado
+        draft_saved: Borrador guardado
+        draft_discarded: Borrador descartado
+        draft_published: Borrador finalizado
 
     question:
       gender: female

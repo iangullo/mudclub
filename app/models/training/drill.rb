@@ -45,7 +45,7 @@ class Drill < ApplicationRecord
 	include Draftable
 
 	#-------------------------------------
-	# Included Modules
+	# Data validation
 	#-------------------------------------
 	validates :sport, :category, :name, presence: true
 

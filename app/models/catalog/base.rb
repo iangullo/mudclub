@@ -20,23 +20,27 @@ class Catalog::Base
 	include Enumerable
 	include Localizable
 
+	class_attribute :catalog_domain, instance_accessor: false, default: nil
+
 	class << self
 		extend Enumerable
 
 		# ------------------------------------------------------------------------
 		# Repository
 		# ------------------------------------------------------------------------
+		def domain(scope)
+			self.catalog_domain = scope
+		end
+
+		def inherit_domain!(scope)
+			constants(false).each do |cname|
+				klass = const_get(cname)
+				klass.domain(scope) if klass.is_a?(Class) && klass < Catalog::Base
+			end
+		end
+
 		def catalog
 			merged_catalog
-		end
-
-		def domain(scope)
-			@domain = scope
-		end
-
-		def size
-			ensure_built!
-			@entries.size
 		end
 
 		def empty?
@@ -48,19 +52,24 @@ class Catalog::Base
 			@entries
 		end
 
+		def first
+			ensure_built!
+			@values.first
+		end
+
 		def keys
 			ensure_built!
 			@keys
 		end
 
+		def size
+			ensure_built!
+			@entries.size
+		end
+
 		def values
 			ensure_built!
 			@values
-		end
-
-		def first
-			ensure_built!
-			@values.first
 		end
 
 		def last
@@ -178,7 +187,10 @@ class Catalog::Base
 		# Localizable
 		# ------------------------------------------------------------------------
 		def i18n_scope
-			@i18n_scope ||= "#{@domain}.#{name.demodulize.underscore}"
+			@i18n_scope ||= begin
+				raise NotImplementedError, "#{name} has no catalog domain" if catalog_domain.nil?
+				"#{catalog_domain}.#{name.demodulize.underscore}"
+			end
 		end
 
 		def i18n_candidate_scopes

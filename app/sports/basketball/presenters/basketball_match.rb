@@ -129,8 +129,7 @@ module Presenters
 
 		private
 			def s_label(stat, short: true)
-				tail = short ? "_short" : ""
-				@sport.t_path(:stats, "#{stat}#{tail}".to_sym)
+				@sport.statistics.val(stat, short ? :short : :label)
 			end
 
 			def topcell(value, cols: nil, rows: nil, align: :center)

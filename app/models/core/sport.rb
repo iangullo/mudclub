@@ -122,11 +122,9 @@ class Sport < ApplicationRecord
 		self.class::CATALOGS.fetch(name.to_sym)
 	end
 
-	def court_modes   = catalog(:court_modes)
-	def periods       = catalog(:periods)
-	def rules         = catalog(:rules)
-	def objects       = catalog(:objects)
-	def statistics    = catalog(:statistics)
+	CATALOGS.each_key do |name|
+		define_method(name) { catalog(name) }
+	end
 
 	# --------------------------------------------------------------------------
 	# Persistent configuration settings
@@ -216,15 +214,12 @@ class Sport < ApplicationRecord
 	# --------------------------------------------------------------------------
 	# Formatting Helpers
 	# --------------------------------------------------------------------------
-	def court_name(court)
-		court_entry =
-			case court
-			when Catalog::Entry then court
-			when String         then court_modes.fetch(court)
-			when Integer        then court_modes.entry(court)
-			end
+	def court_key(court)
+		court_entry(court).key
+	end
 
-		court_entry.label
+	def court_name(court)
+		court_entry(court)&.label
 	end
 
 	# Formats a duration expressed in seconds.
@@ -288,14 +283,23 @@ class Sport < ApplicationRecord
 
 	protected
 
-		# Updates one setting while preserving the remaining configuration.
-		def set_setting(key, value)
-			self.settings = settings.merge(key.to_sym => value)
-		end
-
 		# to update score totals
 		def accumulate_score(...)
 			not_implemented!
+		end
+
+		# fetches the catalog entry for a court_mode
+		def court_entry(court)
+			case court
+			when Catalog::Entry then court
+			when String         then court_modes.fetch(court)
+			when Integer        then court_modes.entry(court)
+			end
+		end
+
+		# Updates one setting while preserving the remaining configuration.
+		def set_setting(key, value)
+			self.settings = settings.merge(key.to_sym => value)
 		end
 
 		# Generic SymbolRegistry wrapper.

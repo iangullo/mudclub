@@ -20,8 +20,14 @@
 # Set of Catalog definitions for Basketball
 module Catalog
 	module Basketball
-		class Base < Catalog::Sport::Base
-			domain "sport.basketball"
+		def self.const_added(name)
+			super
+			return if name == :CATALOG
+
+			value = const_get(name)
+			return unless value.is_a?(Class) && value < Catalog::Base
+
+			value.domain "sport.basketball"
 		end
 
 		# Basketball court layouts.

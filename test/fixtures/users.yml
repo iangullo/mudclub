@@ -1,3 +1,4 @@
+# tests/fixtures/users.yml
 admin_user:
   email: "admin@mudclub.test"
   encrypted_password: "$2a$04$abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXZ"

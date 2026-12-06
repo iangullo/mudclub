@@ -27,7 +27,7 @@ module DrillLike
 	# Ensure loading of...
 	# -------------------------------------------------------------------------
 	included do
-		localized_as "training.drill_target"
+		localized_as "training.drill"
 
 		# Common Drill-like class relationships
 		belongs_to :sport, optional: true
@@ -54,14 +54,29 @@ module DrillLike
 		category
 	end
 
-	# human name of a specific :court
-	def court_name
-		self.sport.court_name(self.court_mode)
-	end
-
 	# wrapper to return renderable image to self court_mode
 	def court_img
 		SymbolRegistry.image_data_url(self.court_symbol, width: "640", height: "auto")
+	end
+
+	# human name of a specific :court
+	def court_key
+		self.sport.court_key(self.court_mode)
+	end
+
+	# setter for court mode from symbol/string or id
+	def court_mode=(value)
+		if value.is_a?(String) || value.is_a?(Symbol)
+			entry = sport.court_modes.fetch(value)
+			value = entry.id if entry
+		end
+
+		super(value)
+	end
+
+	# human name of a specific :court
+	def court_name
+		self.sport.court_name(self.court_mode)
 	end
 
 	# wrapper to return image symbol to self court_mode

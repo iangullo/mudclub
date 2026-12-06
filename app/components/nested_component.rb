@@ -64,6 +64,7 @@ class NestedComponent < ApplicationComponent
 			children = @form.object.public_send(@key)
 			children = children.order(@order) if @order
 
+
 			if @filter
 				children = children.select do |child|
 					@filter.all? { |k, v| child.public_send(k) == v }

@@ -4,6 +4,7 @@ es:
     basketball:
       label: Baloncesto
       short: Basket
+
       terms:
         athlete:
           single: Jugador
@@ -29,6 +30,7 @@ es:
           plural: Prórrogas
           short: Pró.
           gender: female
+
       rules:
         gender: female
         label:
@@ -78,6 +80,7 @@ es:
           q6_short: Q6
           ot: Prórroga
           ot_short: PR
+
       court_modes:
         values:
           full: Pista completa
@@ -86,6 +89,7 @@ es:
           half_off_short: Of.
           half_def: Media pista (defensa)
           half_def_short: Def.
+
       drill_categories:
         gender: female
         values:
@@ -120,7 +124,8 @@ es:
           fiba_three_v_three: Fiba 3x3
           system: Sistema
           system_short: Sis.
-      objects:
+
+      diagram_elements:
         values:
           attacker: Atacante
           defender: Defensor
@@ -133,85 +138,106 @@ es:
           shot: Tiro
           pick: Bloqueo
           handoff: Mano a mano
-      stats:
-        sec: Tiempo
-        sec_short: T.
-        sec_desc: Tiempo total de juego.
-        pts: Puntos
-        pts_short: PTS
-        pts_desc: Puntos totales anotados.
-        pta: Tiros intentados
-        pta_short: TIA
-        ft: Tiros Libres
-        ft_short: TL
-        fta: Tiros libres intentados
-        fta_short: TLI
-        ftm: Tiros libres anotados
-        ftm_short: TLA
-        fg: Tiros de campo
-        fg_short: TC
-        fga: Tiros de campo intentados
-        fga_short: TCI
-        fgm: Tiros de campo anotados
-        fgm_short: TCA
-        t2: Tiros de 2
-        t2_short: 2P
-        t2a: Intentos de dos puntos
-        t2a_short: T2I
-        t2m: Canastas de dos puntos
-        t2m_short: T2A
-        tz: Tiros en la zona
-        tz_short: TZ
-        tza: Intentos desde cerca
-        tza_short: TCI
-        tzm: Canastas desde cerca
-        tzm_short: TCA
-        tm: Tiros de media distancia
-        tm_short: TM
-        tma: Intentos de media distancia
-        tma_short: TMI
-        tmm: Canastas de media distancia
-        tmm_short: TMA
-        t3: Tiros de 3
-        t3_short: 3P
-        t3a: Intentos de tres puntos
-        t3a_short: T3I
-        t3m: Canastas de tres puntos
-        t3m_short: T3A
-        orb: Rebotes ofensivos
-        orb_short: RBO
-        drb: Rebotes defensivos
-        drb_short: RBD
-        trb: Rebotes totales
-        trb_short: REB
-        ast: Asistencias
-        ast_short: AST
-        stl: Robos
-        stl_short: ROB
-        to: Pérdidas
-        to_short: PER
-        blk: Tapones
-        blk_short: TAP
-        bla: Tiros taponados
-        bla_short: TTA
-        pfc: Faltas cometidas
-        pfc_short: FC
-        pfr: Faltas recibidas
-        pfr_short: FR
+
+      statistics:
+        label:
+          single: Estadística
+          plural: Estadísticas
+          short: Stat.
+        values:
+          sec: Tiempo
+          sec_short: T.
+          sec_desc: Tiempo total de juego.
+          shot: Tiro
+          shot_plural: Tiros
+          shot_attempted: Int.
+          shot_made: Anot.
+          pts: Puntos
+          pts_short: PTS
+          pts_desc: Puntos totales anotados.
+          pta: Puntos intentados
+          pta_short: TIA
+          ft: Tiros Libres
+          ft_short: TL
+          fta: Tiros libres intentados
+          fta_short: TLI
+          ftm: Tiros libres anotados
+          ftm_short: TLA
+          fg: Tiros de campo
+          fg_short: TC
+          fga: Tiros de campo intentados
+          fga_short: TCI
+          fgm: Tiros de campo anotados
+          fgm_short: TCA
+          t2: Tiros de 2
+          t2_short: 2P
+          t2a: Intentos de dos puntos
+          t2a_short: T2I
+          t2m: Canastas de dos puntos
+          t2m_short: T2A
+          tz: Tiros en la zona
+          tz_short: TZ
+          tza: Intentos desde cerca
+          tza_short: TCI
+          tzm: Canastas desde cerca
+          tzm_short: TCA
+          tm: Tiros de media distancia
+          tm_short: TM
+          tma: Intentos de media distancia
+          tma_short: TMI
+          tmm: Canastas de media distancia
+          tmm_short: TMA
+          t3: Tiros de 3
+          t3_short: 3P
+          t3a: Intentos de tres puntos
+          t3a_short: T3I
+          t3m: Canastas de tres puntos
+          t3m_short: T3A
+          orb: Rebotes ofensivos
+          orb_short: RBO
+          drb: Rebotes defensivos
+          drb_short: RBD
+          trb: Rebotes totales
+          trb_short: REB
+          ast: Asistencias
+          ast_short: AST
+          stl: Robos
+          stl_short: ROB
+          to: Pérdidas
+          to_short: PER
+          blk: Tapones
+          blk_short: TAP
+          bla: Tiros taponados
+          bla_short: TTA
+          pfc: Faltas cometidas
+          pfc_short: FC
+          pfr: Faltas recibidas
+          pfr_short: FR
+
       skill:
         label:
           single: Fundamento
           plural: Fundamentos
           short: Fund.
+
       outings:
         first: Primero
         playing: En pista
         quarter: Rotaciones de jugadores
+
+      # -----------------------------------------------------------------------------
+      # DEPRECATED - DO NOT MODIFY
+      #
+      # Compatibility keys preserved during the MudClub 2.0 migration.
+      # Remove once legacy views, helpers and JavaScript have been updated.
+      # -----------------------------------------------------------------------------
       name: Baloncesto
+
       court:
         full: Pista completa
         half_off: Media pista (ataque)
         half_def: Media pista (defensa)
+
       shot:
         many: Tiros
         attempt: Int.

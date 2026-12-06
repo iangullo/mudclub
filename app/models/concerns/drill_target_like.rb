@@ -41,17 +41,24 @@ module DrillTargetLike
 	end
 
 	class_methods do
-		def fetch(f_object)
-			res = f_object[:id].present? && f_object[:id].to_i > 0 ? find(f_object[:id]) : new
-			t   = f_object[:target_attributes] || {}
+		def fetch(attrs)
+			res = attrs[:id].present? ? find_by(id: attrs[:id]) : new
+			t   = attrs[:target_attributes] || {}
 
 			tgt = Target.fetch(t[:id], t[:concept], t[:focus], t[:aspect]) || Target.new
 			tgt.concept = t[:concept]&.strip
-			tgt.focus   = t[:focus].to_s.length == 1 ? t[:focus].to_i : t[:focus].to_sym if t[:focus].present?
-			tgt.aspect  = t[:aspect].to_s.length == 1 ? t[:aspect].to_i : t[:aspect].to_sym if t[:aspect].present?
+
+			if t[:focus].present?
+				tgt.focus = t[:focus].to_s.length == 1 ? t[:focus].to_i : t[:focus].to_sym
+			end
+
+			if t[:aspect].present?
+				tgt.aspect = t[:aspect].to_s.length == 1 ? t[:aspect].to_i : t[:aspect].to_sym
+			end
 
 			res.target   = tgt
-			res.priority = f_object[:priority].to_i
+			res.priority = attrs[:priority].to_i
+
 			res
 		end
 	end

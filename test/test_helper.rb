@@ -4,6 +4,9 @@ require_relative "../config/environment"
 require "rails/test_help"
 require "capybara/rails"
 require "nokogiri"
+Dir[Rails.root.join("test/support/controllers/*.rb")].sort.each do |f|
+	require f
+end
 
 class ActiveSupport::TestCase
 	include Devise::Test::IntegrationHelpers

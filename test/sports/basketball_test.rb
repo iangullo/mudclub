@@ -27,6 +27,52 @@ class BasketballTest < ActiveSupport::TestCase
 	end
 
 	# ---------------------------------------------------------------
+	# Regression — Catalog resolution
+	# ---------------------------------------------------------------
+
+	test "basketball catalogs resolve labels from the sport.basketball scope" do
+		I18n.with_locale(:en) do
+			assert_equal "Full court",  Catalog::Basketball::CourtModes.val(:full)
+			assert_equal "1x0",         Catalog::Basketball::DrillCategories.val(:one_v_zero)
+			assert_equal "FIBA",        Catalog::Basketball::Rules.val(:fiba)
+			assert_equal "First quarter", Catalog::Basketball::Periods.val(:q1)
+			assert_equal "Points",      Catalog::Basketball::Statistics.val(:pts)
+		end
+
+		I18n.with_locale(:es) do
+			assert_equal "Pista completa", Catalog::Basketball::CourtModes.val(:full)
+			assert_equal "Puntos",         Catalog::Basketball::Statistics.val(:pts)
+		end
+	end
+
+	test "every catalog in Catalog::Basketball is basketball-scoped" do
+		Catalog::Basketball.constants(false).each do |cname|
+			klass = Catalog::Basketball.const_get(cname)
+			next unless klass.is_a?(Class) && klass < Catalog::Base
+
+			assert_equal "sport.basketball", klass.catalog_domain,
+									"#{klass} must inherit the basketball domain"
+			assert klass.i18n_candidate_scopes.first.start_with?("sport.basketball."),
+						"#{klass} first candidate must be sport.basketball.*"
+		end
+	end
+
+	test "generic Sport catalogs remain sport-scoped" do
+		assert_equal "sport",          Catalog::Sport::Base.catalog_domain
+		refute_match(/\Abasketball/,   Catalog::Sport::CourtModes.i18n_scope)
+		refute Catalog::Sport::CourtModes.catalog_domain.to_s.start_with?("sport.basketball"),
+					"const_added on Basketball must not leak into Sport::*"
+	end
+
+	test "every CATALOGS key has a working accessor on Sport" do
+		sport = Basketball.new
+		sport.class::CATALOGS.each_key do |name|
+			assert_respond_to sport, name, "Sport##{name} missing for CATALOGS[:#{name}]"
+			assert_equal sport.class::CATALOGS[name], sport.public_send(name)
+		end
+	end
+
+	# ---------------------------------------------------------------
 	# Regression — parse_stats recursion
 	# ---------------------------------------------------------------
 
@@ -134,6 +180,40 @@ class BasketballTest < ActiveSupport::TestCase
 															concept: b.statistics.enum[:fga])
 		assert_equal 6,  fgm.value
 		assert_equal 12, fga.value
+	end
+
+	# ---------------------------------------------------------------
+	# Localisation is wired properly
+	# ---------------------------------------------------------------
+	test "option_list returns localized pairs, not humanized keys" do
+		I18n.with_locale(:en) do
+			list = Catalog::Basketball::CourtModes.option_list
+			assert_equal(
+				[ [ "Full court",           :full ],
+					[ "Offensive half court", :half_off ],
+					[ "Defensive half court", :half_def ] ],
+				list
+			)
+		end
+	end
+
+	test "presenter stats header uses catalog labels" do
+		I18n.with_locale(:en) do
+			presenter = Presenters::BasketballMatch.new(basketball)
+			head      = presenter.send(:match_stats_header)
+			labels    = head.map { |f| f[:value] }.compact
+
+			assert_includes labels, "PTS"
+			assert_includes labels, "REB"
+		end
+	end
+
+	test "training s_label delegates to catalog val" do
+		I18n.with_locale(:en) do
+			pres = Presenters::BasketballTraining.new(basketball)
+			assert_equal "PTS", pres.send(:s_label, :pts)
+			assert_equal "Points", pres.send(:s_label, :pts, short: false)
+		end
 	end
 
 	private

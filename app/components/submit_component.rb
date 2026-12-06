@@ -51,13 +51,13 @@ class SubmitComponent < ApplicationComponent
 		def build_close(kind, submit, retlnk, frame)
 			return nil unless kind
 
-			label =
-				case kind
-				when :close  then submit == :save ? UI::Action.act(:cancel) : UI::Action.act(:close)
-				when :cancel then nil
-				end
+			cfg  = { url: retlnk, frame: kind == :cancel ? frame : nil }
+			case kind
+			when :close   then cfg[:label] = UI::Action.act(submit == :save ? :cancel: :close)
+			when :discard then cfg.merge!({ name: :continue_to, value: :discard })
+			end
 
-			ButtonComponent.new(kind:, label:, url: retlnk, frame: kind == :cancel ? frame : nil)
+			ButtonComponent.new(kind:, **cfg)
 		end
 
 		def build_submit(submit, frame)

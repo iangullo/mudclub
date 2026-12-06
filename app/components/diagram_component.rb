@@ -102,7 +102,7 @@ class DiagramComponent < ApplicationComponent
 				data   = { action: "click->diagram-editor##{btn[:action]}", button_target: true }
 			else
 				symbol_id = [ @sport.name, "object", btn[:object], "default" ].join(".")
-				title     = @sport.t_path(:objects, :values, btn[:object])
+				title     = @sport.diagram_elements.val(btn[:object])
 				options   = { namespace: @sport.name, type: :object }
 				options.merge!(btn[:options]) if btn[:options]
 				symbol    = { concept: btn[:object], options: }

@@ -183,6 +183,9 @@ en:
       messages:
         img_missing: Image not found
         access_denied: Access denied
+        draft_saved: Draft saved
+        draft_discarded: Draft discarded
+        draft_published: Draft finalized
 
     question:
       gender: female

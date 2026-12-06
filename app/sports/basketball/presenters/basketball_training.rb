@@ -48,19 +48,18 @@ module Presenters
 
 		private
 			def header
-				res = [ [ { kind: :gap }, { kind: :side_cell, value: @sport.t_path("training.stats.plural"), align: "middle", cols: 5 } ] ]
+				res = [ [ { kind: :gap }, { kind: :side_cell, value: @sport.statistics.label(:plural), align: "middle", cols: 5 } ] ]
 				res << [
 					{ kind: :gap },
-					topcell(@sport.t_path(:shot, :many)),
-					topcell(@sport.t_path(:shot, :scored)),
+					topcell(@sport.statistics.val(:shot, :many)),
+					topcell(@sport.t_path(:statistics, :values, :shot_made)),
 					topcell("/"),
-					topcell(@sport.t_path(:shot, :attempt))
+					topcell(@sport.t_path(:statistics, :values, :shot_attempted))
 				]
 			end
 
 			def s_label(stat, short: true)
-				tail = short ? "_short" : ""
-				@sport.t_path(:stats, "#{stat}#{tail}".to_sym)
+				@sport.statistics.val(stat, short ? :short : :label)
 			end
 
 			def topcell(value, cols: nil, rows: nil, align: :center)

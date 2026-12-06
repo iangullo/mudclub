@@ -45,49 +45,138 @@
 # => :save: save form
 # => :stimulus: trigger for stimulus action
 # => :whatsapp: open whatsapp chat
-# ButtonComponent - ViewComponent to manage regular buttons used in views
+#
 class ButtonComponent < ApplicationComponent
-	KIND_STYLES = {
-		anonymize:  "hover:bg-red-200 text-red-700",
-		delete:     "hover:bg-red-200 text-red-700",
-		remove:     "hover:bg-red-200 text-red-700",
-		clear:      "hover:bg-red-200 text-red-700",
-		close:      "hover:bg-red-200 text-red-700",
-		cancel:     "hover:bg-red-200 text-red-700",
-		discard:    "hover:bg-red-200 text-red-700",
-
-		edit:       "hover:bg-yellow-200 text-yellow-700",
-		attach:     "hover:bg-yellow-200 text-yellow-700",
-
-		save:       "hover:bg-green-200 text-green-700",
-		import:     "hover:bg-green-200 text-green-700",
-		export:     "hover:bg-green-200 text-green-700",
-		add:        "hover:bg-green-200 text-green-700",
-		add_nested: "hover:bg-green-200 text-green-700",
-		publish:    "hover:bg-green-200 text-green-700",
-
-		jump:       "hover:bg-blue-100",
-		link:       "hover:bg-blue-100",
-		location:   "hover:bg-blue-100",
-
-		back:       "hover:bg-gray-200 text-gray-700",
-		forward:    "hover:bg-gray-200 text-gray-700",
-
-		menu:       "bg-blue-900 text-gray-200 hover:bg-blue-700 hover:text-white focus:bg-blue-700 focus:text-white focus:ring-2 focus:border-blue-700",
-		login:      "bg-blue-900 text-gray-200 hover:bg-blue-700 hover:text-white focus:bg-blue-700 focus:text-white focus:ring-2 focus:border-blue-700",
-
-		action:     "bg-gray-100 text-gray-700 hover:bg-gray-300 hover:text-gray-700 focus:bg-gray-300 focus:text-gray-700 focus:ring-2 focus:border-gray-300",
-		call:       "bg-gray-100 text-gray-700 hover:bg-gray-300 hover:text-gray-700 focus:bg-gray-300 focus:text-gray-700 focus:ring-2 focus:border-gray-300",
-		email:      "bg-gray-100 text-gray-700 hover:bg-gray-300 hover:text-gray-700 focus:bg-gray-300 focus:text-gray-700 focus:ring-2 focus:border-gray-300",
-		whatsapp:   "bg-gray-100 text-gray-700 hover:bg-gray-300 hover:text-gray-700 focus:bg-gray-300 focus:text-gray-700 focus:ring-2 focus:border-gray-300",
-		stimulus:   "bg-gray-100 text-gray-700 hover:bg-gray-300 hover:text-gray-700 focus:bg-gray-300 focus:text-gray-700 focus:ring-2 focus:border-gray-300"
+	STYLES = {
+		action:    "bg-gray-100 text-gray-700 hover:bg-gray-300 hover:text-gray-700 focus:bg-gray-300 focus:text-gray-700 focus:ring-2 focus:border-gray-300",
+		danger:    "hover:bg-red-200 text-red-700",
+		menu:      "bg-blue-900 text-gray-200 hover:bg-blue-700 hover:text-white focus:bg-blue-700 focus:text-white focus:ring-2 focus:border-blue-700",
+		navigation: "hover:bg-blue-100",
+		neutral:   "hover:bg-gray-200 text-gray-700",
+		success:   "hover:bg-green-200 text-green-700",
+		warning:   "hover:bg-yellow-200 text-yellow-700"
 	}.freeze
+
+	KINDS = {
+
+		# Generic action button
+		action: { style: :action, bold: true },
+
+		# CRUD
+
+		add: { style: :success, symbol: :add },
+
+		add_nested: {
+			style: :success, action: "nested-form#add",
+			symbol: :add
+		},
+
+		anonymize: {
+			style: :danger, frame: "_top", method: :patch, confirm: :anonymize,
+			auto_label: true, bold: true
+		},
+
+		clear: {
+			style: :danger, frame: "_top", method: :delete, confirm: :clear,
+			auto_label: true, bold: true, symbol: :clear
+		},
+
+		delete: {
+			style: :danger, frame: "_top", method: :delete, confirm: :delete,
+			symbol: :delete
+		},
+
+		edit: {
+			style: :warning, auto_label: true, flip: true, bold: true,
+			symbol: :edit
+		},
+
+		remove: {
+			style: :danger, action: "nested-form#remove",
+			symbol: :remove
+		},
+
+		# Navigation
+
+		back: {
+			style: :neutral, frame: "_top",
+			auto_label: true, bold: true, replace: true, symbol: :back
+		},
+
+		forward: {
+			style: :neutral, frame: "_top",
+			auto_label: true, bold: true, symbol: :forward
+		},
+
+		jump: { style: :navigation, frame: "_top", size: "50x50" },
+
+		link: { style: :navigation },
+
+		location: { style: :navigation, tab: true, symbol: :location },
+
+		# Forms
+
+		cancel: {
+			style: :danger, frame: "_top",
+			auto_label: true, bold: true, replace: true,
+			symbol: :cancel
+		},
+
+		close: {
+			style: :danger, action: "turbo-modal#hideModal",
+			auto_label: true, bold: true, replace: true,
+			symbol: :close
+		},
+
+		discard: {
+			style: :danger, method: :post, confirm: :discard_changes,
+			auto_label: true, bold: true, replace: true,
+			symbol: :cancel
+		},
+
+		save: {
+			style: :success, type: :submit, confirm: :save_changes,
+			auto_label: true, flip: true, bold: true, replace: true,
+			symbol: :save
+		},
+
+		login: {
+			style: :menu, type: :submit, bold: true,
+			symbol: :login
+		},
+
+		# Import / Export
+
+		import: {
+			style: :success, type: :submit, confirm: :import,
+			auto_label: true, flip: true, bold: true, symbol: :import
+		},
+
+		export: {
+			style: :success,
+			auto_label: true, flip: true, bold: true, symbol: :export
+		},
+
+		# External communication
+
+		call: { style: :action, symbol: :call },
+		email: { style: :action, symbol: :email },
+		whatsapp: { style: :action, tab: true, symbol: :whatsapp },
+
+		# Menus
+
+		menu: { style: :menu },
+		stimulus: { style: :action, type: :button, bold: true }
+
+	}.freeze
+
+	EMPTY_KIND = {}.freeze
 
 	def initialize(**attrs)
 		validate(attrs)
-		@input  = attrs
+
 		@button = attrs.deep_dup
-		parse_button
+		prepare_button
 	end
 
 	# generate html content
@@ -115,6 +204,16 @@ class ButtonComponent < ApplicationComponent
 	end
 
 	private
+
+	# use the configuration to determine default attributes
+	def apply_kind_defaults
+		kind.each do |key, value|
+			@button[key] = value unless @button.key?(key)
+		end
+		@button[:label] ||= UI::Action.act(@button[:kind]) if kind[:auto_label]
+		@button[:name]  ||= @button[:kind].to_s
+	end
+
 	# label-icon content for the button
 	def button_content
 		c_class = "#{(@button[:kind] == :jump) ? '' : 'inline-flex '}items-center "
@@ -145,48 +244,112 @@ class ButtonComponent < ApplicationComponent
 		@button[:icon].present? || @button[:symbol].present?
 	end
 
+	# return button kind attributes
+	def kind
+		@kind ||= KINDS.fetch(@button[:kind], EMPTY_KIND)
+	end
+
 	# determine class of item depending on kind
-	def parse_button
-		hashify_symbol(@button)
+	def prepare_button
+		apply_kind_defaults
+		set_transport
+		set_confirm
 		set_bclass
 		set_dclass
 		set_iclass
 		set_icon
 		set_data
-		@button[:align] ||= "center"
+	end
+
+	# define confirmation dialog if needed
+	def set_confirm
+		question = kind[:confirm]
+		return @button[:confirm] if @button.key?(:confirm) && @button[:confirm] != question
+		return unless question
+
+		@button[:confirm] =
+			case question
+			when :anonymize, :clear, :delete
+				"#{UI::Question.que(question).chop} '#{@button[:name]}'?"
+
+			when :save_changes
+				if @button[:name] == :continue_to && @button[:value] != :publish_draft
+					nil
+				else
+					UI::Question.que(question)
+				end
+			else
+				UI::Question.que(question)
+			end
+	end
+
+	# set button higlight (if needed)
+	def set_colour
+		" rounded-md #{STYLES[kind[:style]]}"
+	end
+
+	# set the turbo data frame if required
+	def set_data
+		res = @button[:data]&.dup || {}
+		res[:action]        = @button[:action]  if @button.key?(:action)
+		res[:turbo_action]  = "replace"         if @button.key?(:replace)
+		res[:turbo_confirm] = @button[:confirm] if @button.key?(:confirm)
+		if (method = set_method)
+			res[:turbo_method]  = method
+		end
+
+		if @button[:kind] == :stimulus
+			res[:active_class] = "bg-blue-600 text-white ring ring-blue-300"
+		else
+			res[:turbo_frame] ||= @button[:frame] || "_top"
+		end
+
+		if @button[:working] || @button[:type] == :submit
+			unless @button[:working] == false
+				@button[:controller] = "processing"
+				@button[:working]  ||= true
+				res[:action]         = "processing#submit" unless @button[:type] == :submit
+			end
+		else
+			res[:controller]  = @button[:controller] if @button[:controller]
+		end
+
+		@button[:data] = res unless res.empty?
 	end
 
 	# determine button icon depending on kind
 	def set_icon
-		case @button[:kind]
-		when :back, :forward, :cancel
-			@button[:turbo]   = "_top"
-		when :call
-			@button[:url]     = "tel:#{@button[:value]}"
-		when :anonymize, :clear, :delete
-			@button[:turbo]   = "_top"
-			@button[:confirm] = UI::Question.que(@button[:kind]).chop + " \'#{@button[:name]}\'?"
-		when :discard
-			@button[:confirm] = UI::Question.que(:discard_changes)
-		when :email
-			@button[:url]     = "mailto:#{@button[:value]}"
-		when :import
-			@button[:confirm] = UI::Question.que(:import)
-		when :jump
-			@button[:size]  ||= "50x50"
-			@button[:turbo] ||= "_top"
-		when :publish, :save
-			@button[:confirm] = UI::Question.que(:save_changes)
-		when :whatsapp
-			@button[:url]  = @button[:web] ? "https://web.whatsapp.com/" : "whatsapp://"
-			@button[:url] += "send?phone=#{@button[:value].delete(' ')}"
+		@button[:size] ||= "25x25"
+
+		return if @button[:icon] || @button[:kind] == :link
+		@button[:symbol] ||= kind[:symbol]
+		hashify_symbol(@button)
+	end
+
+	def set_method
+		if @button.key?(:method)
+			@button[:method]
+		else
+			kind[:method]
 		end
-		@button[:label]  ||= UI::Action.act(@button[:kind]) if [ :anonymize, :back, :cancel, :clear, :edit, :export, :import, :save, :discard, :publish ].include?(@button[:kind])
-		@button[:size]   ||= "25x25"
-		@button[:symbol] ||= { concept: @button[:kind].to_s, options: { type: :button } } unless @button[:icon] || @button[:kind] == :link
-		if @button[:symbol]
-			@button[:symbol][:options][:size] ||= @button[:size]
-			@button[:symbol][:options][:css]  ||= @button[:i_class]
+	end
+
+	# handle outgoing messaging
+	def set_transport
+		case @button[:kind]
+		when :call
+				@button[:url] = "tel:#{@button[:value]}"
+
+		when :email
+				@button[:url] = "mailto:#{@button[:value]}"
+
+		when :whatsapp
+				prefix = @button[:web] ? "https://web.whatsapp.com/" : "whatsapp://"
+
+				@button[:url] =
+						"#{prefix}send?phone=#{@button[:value].delete(' ')}"
+
+				@button[:tab] = true
 		end
 	end
 
@@ -194,38 +357,15 @@ class ButtonComponent < ApplicationComponent
 	def set_bclass
 		b_start  = "#{@button[:kind]}-btn z-40 pointer-events-auto"
 		b_start += " #{@button[:b_class]}" if @button[:b_class]
-		@button[:name] ||= @button[:kind].to_s
-		case @button[:kind]
-		when :add_nested
-			@button[:action] ||= "nested-form#add"
-		when :anonymize, :cancel, :clear, :save, :import, :export, :login, :back, :forward, :publish, :discard
-			b_start += " font-bold"
-		when :close
-			@button[:action] ||= "turbo-modal#hideModal"
-			b_start += " font-bold"
-		when :remove
-			@button[:action] ||= "nested-form#remove"
-		when :stimulus
-			@button[:type] = "button"
-		end
-		@button[:flip] ||= true if [ :edit, :export, :import, :publish, :save ].include? @button[:kind]
-		unless @button[:title]
-			case @button[:kind]
-			when :add, :add_nested, :back, :cancel, :clear, :close, :delete, :edit, :email, :export, :forward, :import, :login, :logout, :remove, :save
-				@button[:title] = UI::Action.act(@button[:kind])
-			else
-				@button[:title] = @button[:label]
-			end
-		end
-		@button[:type]  ||= :submit if @button[:kind].to_s =~ /^(save|import|login)$/
-		@button[:replace] = true if @button[:kind].to_s =~ /^(cancel|close|save|back|publish|discard)$/
+		b_start += " font-bold" if kind[:bold]
 		@button[:b_class] = b_start + (@button[:kind]!= :jump ? " m-1 inline-flex align-middle" : "")
 	end
 
 	# set the buttonn d_class depending on button type
 	def set_dclass
 		unless @button[:d_class]
-			b_colour = set_colour
+			b_colour  = set_colour
+			b_colour += " font-bold" if kind[:bold]
 			@button[:d_class] = "inline-flex align-middle"
 			case @button[:kind]
 			when :jump
@@ -234,8 +374,6 @@ class ButtonComponent < ApplicationComponent
 			when :location, :whatsapp
 				@button[:tab]     = true
 				@button[:d_class] = @button[:d_class] + " text-sm" if has_icon?
-			when :action, :back, :call, :cancel, :clear, :close, :discard, :edit, :email, :export, :forward, :import, :login, :publish, :save, :stimulus
-				b_colour += " font-bold"
 			else
 				@button[:d_class] += " font-semibold"
 			end
@@ -257,56 +395,12 @@ class ButtonComponent < ApplicationComponent
 		end
 	end
 
-	# set button higlight (if needed)
-	def set_colour
-		" rounded-md " + (KIND_STYLES[@button[:kind]] || "")
-	end
-
-	# set the turbo data frame if required
-	def set_data
-		res = @button[:data] ? @button[:data] : {}
-		res[:action]        = @button[:action]  if @button.key?(:action)
-		res[:turbo_action]  = "replace"         if @button.key?(:replace)
-		res[:turbo_confirm] = @button[:confirm] if @button.key?(:confirm)
-		if (method = set_method)
-			res[:turbo_method] = method
-		end
-
-		if @button[:kind] == :stimulus
-			res[:active_class] = "bg-blue-600 text-white ring ring-blue-300"
-		else
-			res[:turbo_frame] = (@button[:frame] ? @button[:frame] : "_top")
-		end
-
-		if @button[:working] || @button[:type] == :submit
-			unless @button[:working] == false
-				@button[:controller] = "processing"
-				@button[:working]  ||= true
-				res[:action]         = "processing#submit" unless @button[:type] == :submit
-			end
-		else
-			res[:controller]  = @button[:controller] if @button[:controller]
-		end
-
-		@button[:data] = res unless res.empty?
-	end
-
-	def set_method
-		return @button[:method] if @button.key?(:method)
-
-		case @button[:kind]
-		when :anonymize         then :patch
-		when :clear, :delete    then :delete
-		when :discard, :publish then :post
-		end
-	end
-
 	# validate the button attributes received are well defined
 	def validate(attrs)
 		required_keys = [ :kind ] # Add other keys that are required
 		required_keys << :url if [
-			:add, :anonymize, :back, :clear, :delete, :discard, :edit,
-			:export, :forward, :jump, :link, :menu, :publish
+			:add, :anonymize, :back, :clear, :delete, :discard,
+			:edit, :export, :forward, :jump, :link, :menu
 		].include?(attrs[:kind])
 		required_keys.each do |key|
 			unless attrs.key?(key)

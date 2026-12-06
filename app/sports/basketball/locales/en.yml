@@ -106,7 +106,6 @@ en:
           inbound_short: Inb.
           play: Play
           play_short: Play
-
           one_v_zero: "1x0"
           one_v_one: "1x1"
           one_v_one_plus_one: "1x1+1"
@@ -126,7 +125,8 @@ en:
           fiba_three_v_three: "Fiba 3x3"
           system: System
           system_short: Sys.
-      objects:
+
+      diagram_elements:
         values:
           attacker: Attacker
           defender: Defender
@@ -140,71 +140,80 @@ en:
           pick: Pick/Screen
           handoff: Hand-off
 
-      stats:
-        sec: Time
-        sec_short: T.
-        sec_desc: Total playing time.
-        pts: Points
-        pts_short: PTS
-        pts_desc: Total points scored.
-        pta: Points attempted
-        pta_short: PTA
-        ft: Free throws
-        ft_short: FT
-        fta: Free throws attempted
-        fta_short: FTA
-        ftm: Free throws made
-        ftm_short: FTM
-        fg: Field goals
-        fg_short: FG
-        fga: Field goals attempted
-        fga_short: FGA
-        fgm: Field goals made
-        fgm_short: FGM
-        t2: 2P shots
-        t2_short: 2P
-        t2a: Two-point attempts
-        t2a_short: 2PA
-        t2m: Two-point made
-        t2m_short: 2PM
-        tz: Shots near basket
-        tz_short: ZP
-        tza: Close-range attempts
-        tza_short: ZA
-        tzm: Close-range made
-        tzm_short: ZM
-        tm: Mid-range shots
-        tm_short: MR
-        tma: Mid-range attempts
-        tma_short: MRA
-        tmm: Mid-range made
-        tmm_short: MRM
-        t3: 3P shots
-        t3_short: 3P
-        t3a: Three-point attempts
-        t3a_short: 3PA
-        t3m: Three-point made
-        t3m_short: 3PM
-        orb: Offensive rebounds
-        orb_short: ORB
-        drb: Defensive rebounds
-        drb_short: DRB
-        trb: Total rebounds
-        trb_short: REB
-        ast: Assists
-        ast_short: AST
-        stl: Steals
-        stl_short: STL
-        to: Turnovers
-        to_short: TO
-        blk: Blocks
-        blk_short: BLK
-        bla: Shots blocked
-        bla_short: BLA
-        pfc: Fouls committed
-        pfc_short: FC
-        pfr: Fouls received
-        pfr_short: FR
+      statistics:
+        label:
+          single: Statistic
+          plural: Statistics
+          short: Stat
+        values:
+          sec: Time
+          sec_short: T.
+          sec_desc: Total playing time.
+          shot: Shot
+          shot_plural: Shots
+          shot_attempted: A.
+          shot_made: M.
+          pts: Points
+          pts_short: PTS
+          pts_desc: Total points scored.
+          pta: Points attempted
+          pta_short: PTA
+          ft: Free throws
+          ft_short: FT
+          fta: Free throws attempted
+          fta_short: FTA
+          ftm: Free throws made
+          ftm_short: FTM
+          fg: Field goals
+          fg_short: FG
+          fga: Field goals attempted
+          fga_short: FGA
+          fgm: Field goals made
+          fgm_short: FGM
+          t2: 2P shots
+          t2_short: 2P
+          t2a: Two-point attempts
+          t2a_short: 2PA
+          t2m: Two-point made
+          t2m_short: 2PM
+          tz: Shots near basket
+          tz_short: ZP
+          tza: Close-range attempts
+          tza_short: ZA
+          tzm: Close-range made
+          tzm_short: ZM
+          tm: Mid-range shots
+          tm_short: MR
+          tma: Mid-range attempts
+          tma_short: MRA
+          tmm: Mid-range made
+          tmm_short: MRM
+          t3: 3P shots
+          t3_short: 3P
+          t3a: Three-point attempts
+          t3a_short: 3PA
+          t3m: Three-point made
+          t3m_short: 3PM
+          orb: Offensive rebounds
+          orb_short: ORB
+          drb: Defensive rebounds
+          drb_short: DRB
+          trb: Total rebounds
+          trb_short: REB
+          ast: Assists
+          ast_short: AST
+          stl: Steals
+          stl_short: STL
+          to: Turnovers
+          to_short: TO
+          blk: Blocks
+          blk_short: BLK
+          bla: Shots blocked
+          bla_short: BLA
+          pfc: Fouls committed
+          pfc_short: FC
+          pfr: Fouls received
+          pfr_short: FR
 
       skill:
         label:
