@@ -152,6 +152,33 @@ class ButtonComponentTest < ActiveSupport::TestCase
 		assert_includes html, "person"
 	end
 
+	test ":link with a bare symbol normalizes it and renders without errors" do
+			html = render_inline(
+					ButtonComponent.new(kind: :link, url: "/x", symbol: :calendar)
+			).to_html
+
+			refute_includes html, "A UI component failed to render"
+			# symbol hash should have been built, so an <svg>/<i> is emitted (SymbolComponent)
+			assert_match(/<svg|<i /, html)
+	end
+
+	test ":jump with a bare symbol still normalizes it and renders" do
+			html = render_inline(
+					ButtonComponent.new(kind: :jump, url: "/x", label: "Go", symbol: :home)
+			).to_html
+
+			refute_includes html, "A UI component failed to render"
+	end
+
+	test "icon + symbol combination does not crash render_image" do
+			html = render_inline(
+					ButtonComponent.new(kind: :action, icon: "x.svg", symbol: :person)
+			).to_html
+
+			refute_includes html, "A UI component failed to render"
+	end
+
+	# ─── confirmations, attributes & turbo method ───
 	test "never emits legacy data-confirm alongside data-turbo-confirm" do
 		confirm_kinds = {
 			anonymize: { url: "/x", name: "item" },

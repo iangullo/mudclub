@@ -321,8 +321,10 @@ class ButtonComponent < ApplicationComponent
 	def set_icon
 		@button[:size] ||= "25x25"
 
-		return if @button[:icon] || @button[:kind] == :link
-		@button[:symbol] ||= kind[:symbol]
+		# Only fill in the default symbol from the kind configuration.
+		unless @button[:icon] || @button[:kind] == :link
+			@button[:symbol] ||= kind[:symbol]
+		end
 		hashify_symbol(@button)
 	end
 

@@ -16,10 +16,10 @@
 #
 # contact email - iangullo@gmail.com.
 #
-# app/models/concerns/drill_target_like.rb
+# app/models/concerns/target_bearing.rb
 # Shared behaviour for DrillTarget-related models
 # ================================================
-module DrillTargetLike
+module TargetBearing
 	extend ActiveSupport::Concern
 
 	# -------------------------------------------------------------------------
