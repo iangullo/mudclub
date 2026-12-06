@@ -473,18 +473,12 @@ class Team < ApplicationRecord
 		#-------------------------------------
 
 		# ensure we get the right targets
-		def check_targets(t_array)
-			a_targets = Target.passed(t_array)
-			a_targets.each do |t| # second pass - manage associations
-				if t[:_destroy] == "1"	# remove team_target
-					TeamTarget.find(t[:id].to_i).delete
-					@modified = true
-				else	# ensure creation of team_targets
-					tt = TeamTarget.fetch(t)
-					tt.save unless tt.persisted?
-					@modified = true unless self.team_targets.include?(tt)
-					self.team_targets ? self.team_targets << tt : self.team_targets |= tt
-				end
+		def check_targets(params)
+			@modified ||= TeamTarget.synchronize_from_params(
+				collection: team_targets,
+				params:
+			) do |record|
+				record.team = self
 			end
 		end
 

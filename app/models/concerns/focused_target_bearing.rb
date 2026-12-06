@@ -16,35 +16,58 @@
 #
 # contact email - iangullo@gmail.com.
 #
-# app/models/concerns/drill_target_bearing.rb
+# app/models/concerns/focused_target_bearing.rb
 # ================================================
-# Shared behaviour for DrillTarget & DraftDrillTargets
-module DrillTargetBearing
+# Shared behaviour for Objects that add focused/aspec to targets
+# namely DrillTarget, DraftDrillTarget, EventTarget & TeamTarget
+module FocusedTargetBearing
 	extend ActiveSupport::Concern
 
+	#-------------------------------------
+	# Included Modules
+	#-------------------------------------
 	include TargetBearing
 
-	class_methods do
-		def assign_target_attributes(target, attrs)
-			t = attrs[:target_attributes] || {}
+	# -------------------------------------------------------------------------
+	# Public API
+	# -------------------------------------------------------------------------
 
+	# wrapper to get aspect of associated Target
+	def aspect
+		self.target.aspect_before_type_cast
+	end
+
+	# wrapper to get focus of associated Target
+	def focus
+		self.target.focus_before_type_cast
+	end
+
+	class_methods do
+		# Map received attrs to a related Target
+		def assign_target_attributes(target, attrs)
+			super
+
+			t = attrs.fetch(:target_attributes, {})
 			target.focus  = enum_value(t[:focus])  if t[:focus].present?
 			target.aspect = enum_value(t[:aspect]) if t[:aspect].present?
 		end
 
-		def target_lookup_attributes(attrs)
-			target = attrs[:target_attributes] || {}
-
-			{
-				id:      target[:id],
-				concept: target[:concept],
-				focus:   target[:focus],
-				aspect:  target[:aspect]
-			}
+		# ensure correct definition of required attributes
+		def canonical_target_attributes(attrs)
+			t = attrs.fetch(:target_attributes, {})
+			super.merge(focus:  t[:focus], aspect: t[:aspect])
 		end
 
-			protected
+		# ensure creation of associated target if required
+		def nest_create(**attrs)
+			new(**attrs.except(:aspect, :focus)).tap do |bearing|
+				bearing.build_target
+				bearing.target.aspect = attrs[:aspect]
+				bearing.target.focus  = attrs[:focus]
+			end
+		end
 
+		protected
 
 			def uniqueness_key(attrs)
 				target = attrs[:target_attributes] || {}

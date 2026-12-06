@@ -146,7 +146,7 @@ class DraftDrill < ApplicationRecord
 		# checks targets_attributes array received and manages adding/removing
 		# from the target collection - remove duplicates from list # rubocop:disable Layout/CommentIndentation
 		def check_targets(target_params)
-			DraftDrillTarget.synchronize_from_params(
+			@modified ||= DraftDrillTarget.synchronize_from_params(
 				collection: drill_targets,
 				params: target_params
 			) do |record|

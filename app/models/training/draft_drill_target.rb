@@ -24,7 +24,7 @@ class DraftDrillTarget < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include DrillTargetBearing
+	include FocusedTargetBearing
 	include Publishable
 
 	#-------------------------------------

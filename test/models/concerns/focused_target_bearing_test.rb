@@ -1,8 +1,8 @@
-# test/models/concernts/drill_target_bearing_test.rb
+# test/models/concerns/focused_target_bearing_test.rb
 
 require "test_helper"
 
-class DrillTargetBearingTest < ActiveSupport::TestCase
+class FocusedTargetBearingTest < ActiveSupport::TestCase
 	fixtures \
 		:targets,
 		:drills,

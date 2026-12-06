@@ -49,4 +49,62 @@ class TaskAndTeamTargetTest < ActiveSupport::TestCase
 		assert_equal "offense", nested.target.focus
 		assert_equal "individual", nested.target.aspect
 	end
+
+	test "TeamTarget fetch assigns bearing attributes" do
+		tt = TeamTarget.fetch(
+			month: 3,
+			completion: 75,
+			priority: 2,
+			target_attributes: {
+				concept: "Transition",
+				focus: "offense",
+				aspect: "collective"
+			}
+		)
+
+		assert_equal 3, tt.month
+		assert_equal 75, tt.completion
+		assert_equal 2, tt.priority
+		assert_equal "Transition", tt.target.concept
+		assert_equal "offense", tt.target.focus
+		assert_equal "collective", tt.target.aspect
+	end
+
+	test "TeamTarget fetch reuses existing Target" do
+		target = targets(:transition)
+
+		tt = TeamTarget.fetch(
+			month: 3,
+			completion: 75,
+			priority: 2,
+			target_attributes: {
+				concept: target.concept,
+				focus: target.focus,
+				aspect: target.aspect
+			}
+		)
+
+		assert_equal target, tt.target
+		assert_equal 3, tt.month
+		assert_equal 75, tt.completion
+		assert_equal 2, tt.priority
+	end
+
+	test "TeamTarget fetch creates missing Target" do
+		@tt = TeamTarget.fetch(
+			collection: @team.team_targets,
+			month: 5,
+			completion: 20,
+			priority: 1,
+			target_attributes: {
+				concept: "__NewTeamTarget__",
+				focus: :defense,
+				aspect: :individual
+			}
+		)
+
+		assert_difference -> { Target.count }, +1 do
+			@tt.save!
+		end
+	end
 end

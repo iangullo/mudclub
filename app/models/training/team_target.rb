@@ -16,49 +16,36 @@
 #
 # contact email - iangullo@gmail.com.
 #
+# app/models/training/team_target.rb
+# ================================================
+# Team targets for monthly and yearly development
 class TeamTarget < ApplicationRecord
-	localized_as "training.target"
+	#-------------------------------------
+	# Included Modules
+	#-------------------------------------
+	include FocusedTargetBearing
 
 	#-------------------------------------
 	# Class relationships
 	#-------------------------------------
-	self.inheritance_column = "not_sti"
 	belongs_to :team
-	belongs_to :target
+
+
+	#-------------------------------------
+	# Convenience scopes
+	#-------------------------------------
 	scope :global, -> { where(month: 0) }
 	scope :plan, -> { where("month>0") }
 	scope :monthly, ->(month) { where(month: month) }
-	accepts_nested_attributes_for :target, reject_if: :all_blank
 
 	#-------------------------------------
 	# Validations
 	#-------------------------------------
 	validates :completion, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }
 
-
 	# -------------------------------------
 	# General API
 	# -------------------------------------
-	def to_s
-		if self.priority
-			cad = (self.priority > 0) ? "(" + self.priority.to_s + ") " : ""
-		else
-			cad = ""
-		end
-		cad = cad + self.target.concept
-	end
-
-	# wrapper to get aspect of associated Target
-	def aspect
-		self.target.aspect_before_type_cast
-	end
-
-	# wrapper to get focus of associated Target
-	def focus
-		self.target.focus_before_type_cast
-	end
-
-
 	# Traffic light status helper
 	def status
 		case completion
@@ -70,31 +57,24 @@ class TeamTarget < ApplicationRecord
 		end
 	end
 
-	# Takes the input received from target_form (f_object)
-	# and either reads or creates a matching drill_target
-	def self.fetch(f_object)
-		tid = (f_object[:id] and f_object[:id].to_i) > 0 ? f_object[:id].to_i : nil
-		res = tid ? TeamTarget.find(tid) : TeamTarget.new
-		t   = f_object[:target_attributes]
-		tgt = Target.fetch(**t.slice(:id, :concept, :focus, :aspect))
-		tgt = Target.new unless tgt # ensure we have a target
-		tgt.concept  = t[:concept]&.strip	# accept concept edition
-		tgt.focus    = t[:focus].length==1 ? t[:focus].to_i : t[:focus].to_sym  # accept focus edition
-		tgt.aspect   = t[:aspect].length==1 ? t[:aspect].to_i : t[:aspect].to_sym  # accept aspect edition
-		tgt.save unless tgt.persisted?
-		res.target   = tgt
-		res.priority = f_object[:priority].to_i
-		res.month    = f_object[:month].to_i
-		res.completion = f_object[:completion].to_i if f_object[:completion]
-		res
-	end
+	class << self
+		# Let TargetBearing handle TeamTarget attributes
+		def assign_bearing_attributes(bearing, attrs)
+			bearing.month      = attrs[:month]      if attrs.key?(:month)
+			bearing.completion = attrs[:completion] if attrs.key?(:completion)
+		end
 
-	# ensure creation of associated target if required
-	def self.nest_create(month:, aspect:, focus:)
-		res = TeamTarget.new(month:)
-		res.build_target
-		res.target.aspect = aspect
-		res.target.focus  = focus
-		res
+		protected
+
+		def uniqueness_key(attrs)
+			t = attrs.fetch(:target_attributes, {})
+
+			[
+				attrs[:month].to_i,
+				t[:concept].to_s.downcase,
+				t[:focus].to_s,
+				t[:aspect].to_s
+			]
+		end
 	end
 end

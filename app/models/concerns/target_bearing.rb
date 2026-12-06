@@ -37,8 +37,13 @@ module TargetBearing
 	# -------------------------------------------------------------------------
 	# Public API
 	# -------------------------------------------------------------------------
+	def assign_bearing_attributes(attrs)
+		self.class.assign_bearing_attributes(self, attrs)
+	end
+
 	def assign_from(attrs)
 		assign_order(attrs[:priority]) if attrs.key?(:priority)
+		assign_bearing_attributes(attrs)
 		assign_target_from(attrs)
 		self
 	end
@@ -54,7 +59,13 @@ module TargetBearing
 
 	class_methods do
 		# Hook: assign extra Target attributes.
-		def assign_target_attributes(_target, _attrs)
+		def assign_target_attributes(target, attrs)
+			t = attrs[:target_attributes] || {}
+
+			target.concept = t[:concept]&.strip if t[:concept].present?
+		end
+
+		def assign_bearing_attributes(_bearing, _attrs)
 		end
 
 		# returns normalised enum value for a form passed value
@@ -106,14 +117,16 @@ module TargetBearing
 		# Aligns the passed TargetBearing collection with
 		# input from a form submission
 		def synchronize_from_params(collection:, params:)
-			rows = sanitize(params)
-			keep = []
+			rows     = sanitize(params)
+			keep     = []
+			modified = false
 
 			transaction do
 				rows.each.with_index(1) do |attrs, priority|
 					if destroying?(attrs)
 						if attrs[:id].present?
 							collection.find_by(id: attrs[:id])&.destroy!
+							modified = true
 						end
 						next
 					end
@@ -123,12 +136,19 @@ module TargetBearing
 
 					yield(bearing) if block_given?
 
+					was_new = bearing.new_record?
 					bearing.save!
+					modified ||= was_new || bearing.previous_changes.present?
+
 					keep << bearing.id
 				end
 
-				collection.where.not(id: keep.compact).find_each(&:destroy!)
+				collection.where.not(id: keep.compact).find_each do |bearing|
+					bearing.destroy!
+					modified = true
+				end
 			end
+			modified
 		end
 
 		protected
@@ -143,8 +163,8 @@ module TargetBearing
 			end
 
 			# Hook: attributes to build or locate the Target.
-			def target_lookup_attributes(attrs)
-				target = attrs[:target_attributes] || {}
+			def canonical_target_attributes(attrs)
+				target = attrs.fetch(:target_attributes, {})
 
 				{
 					id:      target[:id],
@@ -181,10 +201,10 @@ module TargetBearing
 	end
 
 	def find_or_build_target(attrs)
-		lookup = self.class.target_lookup_attributes(attrs)
+		attributes = self.class.canonical_target_attributes(attrs)
 
-		Target.fetch(**lookup) ||
-		Target.new(concept: lookup[:concept]).tap do |target|
+		Target.fetch(**attributes) ||
+		Target.new.tap do |target|
 			self.class.assign_target_attributes(target, attrs)
 		end
 	end

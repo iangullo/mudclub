@@ -170,6 +170,36 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 		assert_equal 14, score.dig(:q1, :opps)
 	end
 
+	# ─── Update Targets ──────────────────────────────────────
+
+	test "PATCH update creates EventTarget from nested params" do
+		training = training = Event.create!(
+			club: @club,
+			team: @team,
+			kind: :training,
+			location: @location,
+			start_time: 1.day.from_now
+		)
+
+		assert_difference -> { EventTarget.count }, +1 do
+			patch club_team_event_path(@club, @team, training), params: {
+				event: {
+					event_targets_attributes: {
+						"0" => {
+							target_attributes: {
+								concept: "__ControllerEventTarget__",
+								focus: :defense,
+								aspect: :collective
+							}
+						}
+					}
+				}
+			}
+		end
+
+		assert_redirected_to club_team_event_path(@club, @team, training)
+	end
+
 	# ─── Destroy ─────────────────────────────────────────────
 
 	test "DELETE destroy removes event and redirects to team" do

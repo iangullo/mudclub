@@ -153,4 +153,38 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
 		assert_select "input[type='checkbox'][value='#{assignment.id}']", { count: 0 },
 			"assignment IDs must not appear in the roster form"
 	end
+
+	# ______________ Team Targets checks ___________
+	test "PATCH update creates new TeamTarget and Target from nested params" do
+		assert_difference -> { Target.count }, +1 do
+			assert_difference -> { @team.team_targets.count }, +1 do
+				patch club_team_path(@club, @team), params: {
+					team: {
+						team_targets_attributes: {
+							"0" => {
+								priority: 1,
+								month: 5,
+								completion: 20,
+								target_attributes: {
+									concept: "__ControllerTarget__",
+									focus: :offense,
+									aspect: :individual
+								}
+							}
+						}
+					}
+				}
+			end
+		end
+
+		created = Target.find_by!(concept: "__ControllerTarget__")
+
+		assert_equal "offense", created.focus
+		assert_equal "individual", created.aspect
+
+		tt = @team.team_targets.reload.last
+		assert_equal created, tt.target
+
+		assert_redirected_to plan_club_team_path(@club, @team)
+	end
 end
