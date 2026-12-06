@@ -87,25 +87,47 @@ class Sport < ApplicationRecord
 		becomes(klass)
 	end
 
-	# Automatically scopes queries when called on a subclass (e.g., Basketball.fetch)
-	def self.fetch(sport = nil)
-		scope = (self == Sport) ? all : where(name: default_sport_name)
+	# Returns the specific subclass instance, or `self` when the sport name
+	# has no registered implementation subclass. Safe for callers that just
+	# need "a Sport I can call".
+	def specific_or_self
+		specific
+	rescue NameError
+		self
+	end
 
-		record =
-			case sport
-			when self    then sport
-			when Sport   then sport.specific
-			when Integer then scope.find_by(id: sport)
-			when String, Symbol
-				str = sport.to_s
-				str.match?(/\A\d+\z/) ? scope.find_by(id: str.to_i) : scope.find_by(name: str.downcase)
-			when nil
-				scope.first
-			else
-				raise ArgumentError, "Unsupported sport lookup: #{sport.class}"
-			end
+	# class-wide method for all Sports
+	class << self
+		# Automatically scopes queries when called on a subclass (e.g., Basketball.fetch)
+		def fetch(sport = nil)
+			scope = (self == Sport) ? all : where(name: default_sport_name)
 
-		record&.specific
+			record =
+				case sport
+				when self    then sport
+				when Sport   then sport.specific
+				when Integer then scope.find_by(id: sport)
+				when String, Symbol
+					str = sport.to_s
+					str.match?(/\A\d+\z/) ? scope.find_by(id: str.to_i) : scope.find_by(name: str.downcase)
+				when nil
+					scope.first
+				else
+					raise ArgumentError, "Unsupported sport lookup: #{sport.class}"
+				end
+
+			record&.specific
+		end
+
+		# Cast +Sport.first+ / +Sport.first(n)+ results to their specific
+		# implementations, mirroring +Sport.fetch+. Subclasses keep the standard
+		# AR behaviour — they aren't STI, so callers should use +.fetch+ on them.
+		def first(...)
+			result = super
+			return result unless self == Sport
+
+			result.is_a?(Array) ? result.map(&:specific_or_self) : result&.specific_or_self
+		end
 	end
 
 	# --------------------------------------------------------------------------

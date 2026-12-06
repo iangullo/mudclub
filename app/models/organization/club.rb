@@ -247,7 +247,7 @@ class Club < ApplicationRecord
 
 	# club sports
 	def sports
-		ClubSport.where(club: self)
+		super.map(&:specific_or_self)
 	end
 
 	# Returns the club's published template for a given document kind, or nil.

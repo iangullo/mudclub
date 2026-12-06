@@ -504,4 +504,55 @@ class SportTest < ActiveSupport::TestCase
 		assert_nil @match.stats.find_by(period: 0, kind: "rival", concept: 23),
 							"athlete fouls must not create a rival foul total"
 	end
+
+	# ─── specific_or_self ───────────────────────────────────────────────
+
+	test "specific_or_self returns the specific subclass" do
+		assert_instance_of Basketball, @sport.specific_or_self
+		assert_equal @sport.id, @sport.specific_or_self.id
+	end
+
+	test "specific_or_self falls back to self when no subclass is registered" do
+		orphan = Sport.create!(name: "quidditch")
+		assert_equal orphan,  orphan.specific_or_self
+		assert_instance_of Sport, orphan.specific_or_self
+	end
+
+	test "specific_or_self is idempotent on an already-specific instance" do
+		b = Basketball.new(name: "basketball")
+		assert_same b, b.specific_or_self,
+			"calling on an already-specific instance must return self unchanged"
+	end
+
+	test "specific raises while specific_or_self does not" do
+		orphan = Sport.create!(name: "quidditch")
+		assert_raises(NameError) { orphan.specific }
+		assert_nothing_raised    { orphan.specific_or_self }
+	end
+
+	test "specific_or_self preserves persisted attributes through the cast" do
+		@sport.update_columns(settings: { "scoring" => { "points" => "goals" } })
+
+		casted = @sport.specific_or_self
+
+		# Identity — becomes() must not lose the row.
+		assert_equal @sport.id, casted.id
+
+		# Persisted attribute — becomes() copies @attributes, so the raw JSONB
+		# must survive verbatim. read_attribute deliberately bypasses the
+		# HasSettings symbolisation, so this compares exactly what the DB holds.
+		assert_equal @sport.read_attribute(:settings),
+								casted.read_attribute(:settings),
+								"becomes() must preserve the persisted settings row verbatim"
+
+		# Sanity check on the raw shape — documents that the column is
+		# string-keyed JSONB (HasSettings symbolises this on read).
+		assert_equal({ "scoring" => { "points" => "goals" } },
+								casted.read_attribute(:settings))
+
+		# Behaviour — the specific subclass is live on the cast instance and
+		# its symbolised, enriched reader works immediately.
+		assert_equal :goals, casted.scoring[:points],
+								"the subclass's symbol-mapped scoring is available immediately"
+	end
 end
