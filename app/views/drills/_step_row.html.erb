@@ -13,6 +13,7 @@
 
 			<!-- Hidden fields -->
 			<%= form.hidden_field :id, value: step.id %>
+			<%= form.hidden_field :order %>
 
 			<!-- Content area -->
 			<div class="step-content">
@@ -26,15 +27,17 @@
 						<div class="relative group">
 							<%= render DiagramComponent.new(court: @court, svgdata: step.svgdata) %>
 							<div class="overlay rounded absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex justify-center items-center" >
-								<% # if device != "mobile" %>
-									<%= link_to edit_diagram_drill_path(id: @drill&.id.to_i, step_id: step&.id&.to_i, order: step&.order&.to_i), title: I18n.t("step.edit_diagram") do %>
-										<%= render SymbolComponent.new("edit", options: {size: "50x50"})  %>
-									<% end %>
-								<% #end %>
+								<%= render ButtonComponent.new(
+										kind: :save, symbol: :edit, label: "",
+										name: :continue_to, title: Step.act(:edit_diagram),
+										value: draft_path(action: :edit_diagram, order: step.order)
+									) %>
 								<% unless step.svgdata.present? %>
-									<%= link_to load_diagram_drill_path(id: @drill&.id.to_i, step_id: step&.id&.to_i, order: step&.order&.to_i), title: I18n.t("step.load_diagram"), data: {turbo_frame: "modal"} do %>
-										<%= render SymbolComponent.new("add", options: {size: "50x50"})  %>
-									<% end %>
+									<%= render ButtonComponent.new(
+											kind: :save, symbol: :add, label: "",
+											name: :continue_to, title: Step.act(:load_diagram),
+											value: draft_path(action: :load_diagram, order: step.order, frame: :modal)
+										) %>
 								<% end %>
 							</div>
 						</div>

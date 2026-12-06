@@ -145,34 +145,12 @@ class DraftDrill < ApplicationRecord
 
 		# checks targets_attributes array received and manages adding/removing
 		# from the target collection - remove duplicates from list # rubocop:disable Layout/CommentIndentation
-		def check_targets(t_array)
-			a_targets = Target.passed(t_array) # deduplicated input
-
-			DraftDrillTarget.transaction do
-				priority = 1
-
-				a_targets.each do |t|
-					target_id = t.dig(:target_attributes, :id)&.to_i
-					destroy_flag = t[:_destroy] == "1"
-
-					if destroy_flag && target_id.present?
-						# Remove and destroy the drill_target link
-						drill_target = drill_targets.find_by(target_id: target_id)
-						drill_target&.destroy!
-						next
-					end
-
-					# Skip empty or invalid entries
-					next unless t.dig(:target_attributes, :concept).present?
-
-					# Fetch or build drill_target (assuming `DrillTarget.fetch` finds or builds properly)
-					drill_target = DraftDrillTarget.fetch(t)
-					drill_target.priority = priority
-					drill_target.draft_drill = self
-					drill_target.save!
-
-					priority += 1
-				end
+		def check_targets(target_params)
+			DraftDrillTarget.synchronize_from(
+				collection: drill_targets,
+				params: target_params
+			) do |record|
+				record.draft_drill = self
 			end
 		end
 

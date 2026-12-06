@@ -66,7 +66,7 @@ module TargetBearing
 
 		# Find or build one TargetBearing object.
 		def fetch(collection: nil, **attrs)
-			attrs   = attrs.to_h
+			attrs = attrs.to_h.deep_symbolize_keys
 			bearing =
 				collection&.find_by(id: attrs[:id]) ||
 				find_by(id: attrs[:id]) ||
@@ -155,7 +155,7 @@ module TargetBearing
 
 		private
 			def normalize(attrs)
-				attrs = attrs.deep_dup
+				attrs = attrs.to_h.deep_symbolize_keys
 
 				target = attrs[:target_attributes] ||= {}
 				target[:concept] = target[:concept].to_s.strip
@@ -184,9 +184,9 @@ module TargetBearing
 		lookup = self.class.target_lookup_attributes(attrs)
 
 		Target.fetch(**lookup) ||
-			Target.new(concept: lookup[:concept]).tap do |target|
-				self.class.assign_target_attributes(target, attrs)
-			end
+		Target.new(concept: lookup[:concept]).tap do |target|
+			self.class.assign_target_attributes(target, attrs)
+		end
 	end
 
 	private

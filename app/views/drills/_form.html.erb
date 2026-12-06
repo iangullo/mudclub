@@ -1,5 +1,12 @@
 <div class="w-full">
-	<%= form_with model: @drill, authenticity_token: true, data: {controller: "mandatory-fields", turbo_frame: "_top"} do |form| %>
+	<%= form_with model: @draft,
+              url: draft_path(action: :update_draft),
+              method: :patch,
+              authenticity_token: true,
+              data: {
+                controller: "mandatory-fields",
+                turbo_frame: "_top"
+              } do |form| %>
 		<% @fields.form   = form %>
 		<% @playbook.form = form %>
 		<% @formdata.form = form %>

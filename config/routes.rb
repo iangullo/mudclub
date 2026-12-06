@@ -167,17 +167,35 @@ Rails.application.routes.draw do
 	#-------------------------------------
 	# Training domain routes
 	#-------------------------------------
-	resources :drills do
+	resources :drills, only: %i[index show destroy new edit] do
 		member do
 			get :versions
-			get :edit_diagram	# /drills/:id/edit_diagram?step_id=X&order=Y
-			get :load_diagram # /drills/:id/load_diagram?step_id=X&order=Y
-			patch :update_diagram # /drills/:id/update_diagram?step_id=X
+		end
+
+		collection do
+			scope "drafts/:draft_id" do
+				patch :update_draft
+				post  :discard_draft
+				get   :edit_diagram
+				get   :load_diagram
+				patch :update_diagram
+			end
 		end
 	end
 
 	mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 
+	#-------------------------------------
+	# Testing hooks
+	#-------------------------------------
+	if Rails.env.test?
+		get "/_test_button_confirmation",
+				to: "button_confirmation#show"
+
+		match "/_test_button_submit",
+				to: "button_confirmation#show",
+				via: %i[post patch delete]
+	end
 
 	#-------------------------------------
 	# Failsafe sink (must remain the very last route)

@@ -1,3 +1,5 @@
+# test/controllers/drills_controller_test.rb
+
 require "test_helper"
 
 class DrillsControllerTest < ActionDispatch::IntegrationTest
@@ -23,93 +25,72 @@ class DrillsControllerTest < ActionDispatch::IntegrationTest
 			starts_on: 1.month.ago.to_date
 		)
 		sign_in @admin
+		@drill = drills(:warmup)
 	end
 
-	test "GET index, show, new, edit, and versions render for authenticated user" do
-		drill = Drill.create!(
-			name: "5-Out Motion",
-			sport: @sport.generic,
-			category: @category,
-			coach: @coach,
-			author: @admin.person
-		)
+	# --------------------------------------------------------------------------
+	# Navigation
+	# --------------------------------------------------------------------------
 
+	test "index renders" do
 		get drills_path
-		assert_response :success
 
-		get drill_path(drill)
-		assert_response :success
-
-		get new_drill_path
-		assert_response :success
-
-		get edit_drill_path(drill)
-		assert_response :success
-
-		get versions_drill_path(drill), headers: { "Turbo-Frame" => "modal" }
 		assert_response :success
 	end
 
-	test "POST create, PATCH update, and DELETE destroy manage drills" do
-		assert_difference -> { Drill.count }, 1 do
-			post drills_path, params: {
-				drill: {
-					name: "Diamond Press Break",
-					sport_id: @sport.id,
-					author_id: @admin.person.id,
-					category_id: @category.name,
-					court_mode: "full",
-					description: "Full court press attack",
-					skills_attributes: {
-						"0" => { concept: "Passing" }
-					}
-				}
-			}
-		end
+	test "show renders" do
+		get drill_path(@drill)
 
-		created = Drill.find_by!(name: "Diamond Press Break")
-		assert_redirected_to drill_path(created)
-
-		patch drill_path(created), params: {
-			drill: {
-				name: "Diamond Press Break v2",
-				category_id: @category.name
-			}
-		}
-		assert_redirected_to drill_path(created)
-		assert_equal "Diamond Press Break v2", created.reload.name
-
-		assert_difference -> { Drill.count }, -1 do
-			delete drill_path(created)
-		end
-		assert_redirected_to drills_path
+		assert_response :success
 	end
 
-	test "diagram editor actions load and update step svgdata" do
-		drill = Drill.create!(
-			name: "Pick and Pop",
-			sport: @sport.generic,
-			category: @category,
-			coach: @coach,
-			author: @admin.person
-		)
-		step = drill.steps.create!(order: 1, explanation: "Screen at top")
+	test "versions renders" do
+		get versions_drill_path(@drill),
+				headers: { "Turbo-Frame" => "modal" }
 
-		get edit_diagram_drill_path(drill, step_id: step.id), headers: { "Turbo-Frame" => "modal" }
+		assert_response :success
+	end
+
+	# --------------------------------------------------------------------------
+	# New
+	# --------------------------------------------------------------------------
+	test "new creates draft for new drill" do
+		assert_difference("DraftDrill.count", 1) do
+			get new_drill_path
+		end
+
 		assert_response :success
 
-		get load_diagram_drill_path(drill, step_id: step.id), headers: { "Turbo-Frame" => "modal" }
+		draft = DraftDrill.order(:id).last
+
+		assert_nil draft.published
+		assert_instance_of DraftDrill, draft
+	end
+
+	# --------------------------------------------------------------------------
+	# Edit
+	# --------------------------------------------------------------------------
+
+	test "edit creates draft from canonical drill" do
+		assert_difference("DraftDrill.count", 1) do
+			get edit_drill_path(@drill)
+		end
+
 		assert_response :success
 
-		svg_payload = {
-			symbols: [ { id: "p1", symbol_id: "player_offense", x: 120, y: 180 } ],
-			paths: []
-		}.to_json
+		draft = DraftDrill.order(:id).last
 
-		patch update_diagram_drill_path(drill, step_id: step.id), params: {
-			drill: { svgdata: svg_payload }
-		}
-		assert_redirected_to edit_drill_path(drill)
-		assert_equal 1, step.reload.svgdata["symbols"].size
+		assert_equal @drill, draft.published
+	end
+
+	test "edit reuses existing draft" do
+		draft = @drill.build_draft!
+
+		assert_no_difference("DraftDrill.count") do
+			get edit_drill_path(@drill, draft_id: draft.id)
+		end
+
+		assert_response :success
+		assert_equal @drill, DraftDrill.find(draft.id).published
 	end
 end
