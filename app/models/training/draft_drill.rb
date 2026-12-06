@@ -50,17 +50,25 @@ class DraftDrill < ApplicationRecord
 	# TODO: Transitional compatibility. Remove after nested forms
 	#       are complete and working.
 	def rebuild(f_data)
-		self.name        = f_data[:name]
-		self.description = f_data[:description]
-		self.material    = f_data[:material]
-		self.author      = Person.find_by(id: f_data[:author_id]) || self.author
-		self.court_mode  = f_data[:court_mode]
-		cid              = DrillCategory.fetch(f_data[:category_id]&.strip)&.id
-		self.category_id = cid || 0
-		self.playbook    = f_data[:playbook]
-		self.check_steps(f_data[:steps_attributes]) if f_data[:steps_attributes]
-		self.check_skills(f_data[:skills_attributes]) if f_data[:skills_attributes]
-		self.check_targets(f_data[:drill_targets_attributes]) if f_data[:drill_targets_attributes]
+		assign_attributes(
+			f_data.slice(
+				:name, :description, :material, :court_mode, :playbook
+			)
+		)
+
+		if f_data.key?(:author_id)
+			self.author = Person.find_by(id: f_data[:author_id]) || author
+		end
+
+		if f_data.key?(:category_id)
+			cid = DrillCategory.fetch(f_data[:category_id]&.strip)&.id
+			self.category_id = cid || 0
+		end
+
+		check_steps(f_data[:steps_attributes])                 if f_data[:steps_attributes]
+		check_skills(f_data[:skills_attributes])               if f_data[:skills_attributes]
+		check_targets(f_data[:drill_targets_attributes])       if f_data[:drill_targets_attributes]
+
 		self
 	end
 
@@ -101,29 +109,35 @@ class DraftDrill < ApplicationRecord
 		# checks skills array received and manages adding/removing
 		# from the drill collection - remove duplicates from list
 		def check_steps(s_array)
-			a_steps = Step.passed(s_array) # remove duplicates, your custom method
+			a_steps = DraftStep.passed(s_array)
 
-			Step.transaction do
+			DraftStep.transaction do
 				a_steps.each do |attrs|
-					id = attrs[:id].to_i if attrs[:id].present?
-					step = id ? Step.find_by(id: id) : nil
+					step =
+						if attrs[:id].present?
+							steps.find_by(order: attrs[:order])
+						else
+							steps.build
+						end
+
+					next unless step
 
 					if attrs[:_destroy] == "1"
-						step&.destroy!
+						step.destroy!
 						next
 					end
 
-					# Find or build a step
-					step ||= self.steps.build(order: attrs[:order].presence) if attrs[:order].presence
-					step.diagram = attrs[:diagram].presence if attrs[:diagram].presence
-					step.svgdata = attrs[:svgdata].presence if attrs[:svgdata].presence
-					step.explanation = attrs[:explanation].presence
-					step.save!	# unless step.persisted?
-					self.steps << step unless self.steps.include?(step)
+					step.assign_attributes(
+						order: attrs[:order],
+						diagram: attrs[:diagram],
+						svgdata: attrs[:svgdata],
+						explanation: attrs[:explanation]
+					)
+
+					step.save!
 				end
 
-				# Reorder steps sequentially
-				self.steps.order(:order).each.with_index(1) do |step, index|
+				steps.order(:order).each.with_index(1) do |step, index|
 					step.update_column(:order, index) unless step.order == index
 				end
 			end
@@ -134,7 +148,7 @@ class DraftDrill < ApplicationRecord
 		def check_targets(t_array)
 			a_targets = Target.passed(t_array) # deduplicated input
 
-			DrillTarget.transaction do
+			DraftDrillTarget.transaction do
 				priority = 1
 
 				a_targets.each do |t|
@@ -152,9 +166,9 @@ class DraftDrill < ApplicationRecord
 					next unless t.dig(:target_attributes, :concept).present?
 
 					# Fetch or build drill_target (assuming `DrillTarget.fetch` finds or builds properly)
-					drill_target = DrillTarget.fetch(t)
+					drill_target = DraftDrillTarget.fetch(t)
 					drill_target.priority = priority
-					drill_target.drill = self
+					drill_target.draft_drill = self
 					drill_target.save!
 
 					priority += 1

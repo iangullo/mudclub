@@ -1,10 +1,10 @@
 <table>
 	<tr>
 		<th rowspan="2" align="right" class="align-center text-indigo-900"><%= t("target.abbr") %></th>
-		<%= render "targets_form", form: form, event_targets: @event.def_targets, aspect: 0, focus: 2, label: t("target.focus.def_a") %>
-		<th align="left" class="bg-indigo-900 text-gray-300 align-center border px-1 py-1"><%= t("train.duration") %></th>
+		<%= render "targets_form", form: form, event_targets: @event.def_targets, aspect: 0, focus: 2, label: Target.t_path(:focus, :values:, :defense_short) %>
+		<th align="left" class="bg-indigo-900 text-gray-300 align-center border px-1 py-1"><%= Event.fld(:duration, :short) %></th>
 	</tr><tr>
-		<%= render "targets_form", form: form, event_targets: @event.off_targets, aspect: 0, focus: 1, label: t("target.focus.att_a") %>
+		<%= render "targets_form", form: form, event_targets: @event.off_targets, aspect: 0, focus: 1, label: Target.t_path(:focus, :values:, :offense_short) %>
 		<th align="center" class="border px-1 py-1">
 			<%= form.number_field :duration, value: @event.duration, min: 60, max: 120, size: 3, step: 15, class: "rounded px-1 shadow-inner text-right border-gray-200 bg-gray-50 focus:ring-blue-700 focus:border-blue-700"%>
 		</th>
@@ -15,7 +15,7 @@
 <table>
 	<% if @event.id # only allow editing tasks if we're not creating it from scratch %>
 		<tr>
-			<th colspan="2" align="left" class="text-indigo-900 align-center"><%= t("task.many") %></th>
+			<th colspan="2" align="left" class="text-indigo-900 align-center"><%= Task..label(:plural) %></th>
 		</tr><tr>
 			<td colspan="2" align="left" class="align-top">
 				<%= render SortableComponent.new(form: form, key: "tasks", order: :order, row: "task_row") %>
@@ -24,7 +24,7 @@
 			<td align="left">
 				<%= render @btn_add if @btn_add %>
 			</td>
-			<th align="left"><%= t("stat.total_a") + " " + @event.work_duration %></th>
+			<th align="left"><%= UI::Stat.fld(:total, :short) + " " + @event.work_duration %></th>
 		</tr>
 	<% end %>
 </table>

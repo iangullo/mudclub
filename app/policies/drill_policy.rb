@@ -39,16 +39,23 @@ class DrillPolicy < ApplicationPolicy
 	alias new? create?
 
 	def update?
-		allowed?(@record.author_id == actor_person&.id || manages_author?)
+		allowed?(
+			@record.author_id == actor_person&.id ||
+			manages_author?
+		)
 	end
-	alias edit? update?
-	alias edit_diagram? update?
-	alias load_diagram? update?
+	alias edit?           update?
+	alias edit_diagram?   update?
+	alias load_diagram?   update?
 	alias update_diagram? update?
+	alias update_draft?   update?
 
-	def destroy?
-		admin?
+	def discard_draft?
+		@record.persisted? ? update? : create?
 	end
+	alias publish_draft? discard_draft?
+
+	def destroy? = admin?
 
 	private
 

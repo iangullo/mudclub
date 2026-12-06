@@ -278,9 +278,11 @@ class FieldItemComponent < ApplicationComponent
 			when :side_cell
 				item[:align] ||= "right"
 				item[:class]   = "font-semibold text-indigo-900"
+=begin
 			when :string
-				# item[:class] ||= "align-center"
-				# item[:align] ||= "center"
+				item[:class] ||= "align-center"
+				item[:align] ||= "center"
+=end
 			when :subtitle
 				item[:class]   = "font-bold"
 			when :title

@@ -17,7 +17,7 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/concerns/target_bearing.rb
-# Shared behaviour for DrillTarget-related models
+# Shared behaviour for Target-related models
 # ================================================
 module TargetBearing
 	extend ActiveSupport::Concern
@@ -26,8 +26,10 @@ module TargetBearing
 	# Ensure loading of...
 	# -------------------------------------------------------------------------
 	included do
-		localized_as "training.drill_target"
+		localized_as "training.target"
+
 		self.inheritance_column = "not_sti"
+
 		belongs_to :target
 		accepts_nested_attributes_for :target, reject_if: :all_blank
 	end
@@ -35,31 +37,119 @@ module TargetBearing
 	# -------------------------------------------------------------------------
 	# Public API
 	# -------------------------------------------------------------------------
+
 	def to_s
-		prefix = priority.present? && priority > 0 ? "(#{priority}) " : ""
-		"#{prefix}#{target&.concept}"
+		"#{priority_text}#{target&.concept}"
 	end
 
 	class_methods do
+		# Find or build one TargetBearing object.
 		def fetch(attrs)
-			res = attrs[:id].present? ? find_by(id: attrs[:id]) : new
-			t   = attrs[:target_attributes] || {}
+			attrs ||= {}
 
-			tgt = Target.fetch(t[:id], t[:concept], t[:focus], t[:aspect]) || Target.new
-			tgt.concept = t[:concept]&.strip
+			bearing = find_by(id: attrs[:id]) || new
+			bearing.assign_target(attrs)
 
-			if t[:focus].present?
-				tgt.focus = t[:focus].to_s.length == 1 ? t[:focus].to_i : t[:focus].to_sym
-			end
-
-			if t[:aspect].present?
-				tgt.aspect = t[:aspect].to_s.length == 1 ? t[:aspect].to_i : t[:aspect].to_sym
-			end
-
-			res.target   = tgt
-			res.priority = attrs[:priority].to_i
-
-			res
+			bearing
 		end
+
+		# Normalize nested form parameters.
+		def sanitize(params)
+			seen = {}
+			result = []
+
+			params.each_value do |attrs|
+				attrs = normalize(attrs)
+
+				if destroying?(attrs)
+					result << attrs
+					next
+				end
+
+				next if blank?(attrs)
+
+				key = uniqueness_key(attrs)
+				next if seen[key]
+
+				seen[key] = true
+				result << attrs
+			end
+
+			result
+		end
+
+		protected
+
+			# Hook: determine duplicate rows.
+			def uniqueness_key(attrs)
+				target = attrs[:target_attributes] || {}
+
+				[
+					target[:concept].to_s.downcase
+				]
+			end
+
+			# Hook: build or locate the Target.
+			def target_lookup(attrs)
+				target = attrs[:target_attributes] || {}
+
+				{
+					id:      target[:id],
+					concept: target[:concept]
+				}
+			end
+
+			# Hook: assign extra Target attributes.
+			def assign_target_attributes(_target, _attrs)
+			end
+
+		private
+
+			def normalize(attrs)
+				attrs = attrs.deep_dup
+
+				target = attrs[:target_attributes] ||= {}
+				target[:concept] = target[:concept].to_s.strip
+
+				attrs
+			end
+
+			def destroying?(attrs)
+				attrs[:_destroy] == "1"
+			end
+
+			def blank?(attrs)
+				attrs.dig(:target_attributes, :concept).blank?
+			end
 	end
+
+	# -------------------------------------------------------------------------
+	# Internal support
+	# -------------------------------------------------------------------------
+
+	def assign_target(attrs)
+		self.priority = attrs[:priority].to_i if respond_to?(:priority=)
+
+		lookup = self.class.target_lookup(attrs)
+
+		self.target =
+			Target.fetch(**lookup) || Target.new.tap do |target|
+				target.concept = lookup[:concept]
+				self.class.assign_target_attributes(target, attrs)
+			end
+
+		self
+	end
+
+	private
+
+		def priority_text
+			if respond_to?(:priority) &&
+				priority.present? &&
+				priority.positive?
+				"(#{priority}) "
+			else
+				""
+			end
+		end
 end

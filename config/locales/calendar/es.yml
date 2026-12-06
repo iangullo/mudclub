@@ -139,6 +139,8 @@ es:
         description: Descripción
         starts_on: Inicio
         ends_on: Fin
+        duration: Duración
+        duration_short: Dur.
         slot: Franja horaria
         kind: Tipo de evento
         metadata: Metadatos

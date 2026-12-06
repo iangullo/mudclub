@@ -20,7 +20,7 @@ class DrillTarget < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include TargetBearing
+	include DrillTargetBearing
 	include Draftable
 
 	#-------------------------------------

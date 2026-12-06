@@ -128,6 +128,8 @@ en:
         description: Description
         starts_on: Starts
         ends_on: Ends
+        duration: Duration
+        duration_short: Dur.
         slot: Time slot
         kind: Event kind
         metadata: Metadata

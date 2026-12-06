@@ -142,7 +142,9 @@ class Drill < ApplicationRecord
 
 	# filter for targets
 	def self.search_target(res = Drill.all, s_t)
-		res = res.joins(:targets).where(targets: Target.fetch(nil, s_t)).distinct
+		res = res.joins(:targets)
+						.where(targets: Target.fetch(concept: s_t))
+						.distinct
 	end
 
 	private

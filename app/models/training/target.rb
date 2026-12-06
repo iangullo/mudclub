@@ -17,6 +17,8 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/training/target.rb
+# Targets can be associated to different concepts:
+# Teams, Events, Drills, maybe others in future.
 # ================================================
 class Target < ApplicationRecord
 	localized_as "training.target"
@@ -60,28 +62,44 @@ class Target < ApplicationRecord
 	# return array of aspect strings & values for select boxes
 	def self.aspects
 		res = Array.new
-		res << [ I18n.t("target.aspect.gen"), 0 ]
-		res << [ I18n.t("target.aspect.ind"), 1 ]
-		res << [ I18n.t("target.aspect.col"), 2 ]
-			# res << [ I18n.t("target.aspect.str"), 3 ]
+		val = [ :aspect, :values ]
+		res << [ Target.t_path(*val, :general), 0 ]
+		res << [ Target.t_path(*val, :individual), 1 ]
+		res << [ Target.t_path(*val, :collective), 2 ]
 	end
 
-	# Search target matching. returns either nil or a Target
-	def self.fetch(id, concept, focus = nil, aspect = nil)
-		res = id ? Target.find(id.to_i) : nil
-		if res == nil and concept
-			res = Target.search(concept, focus:, aspect:)
-			res = res ? res.first : nil
+	# Search target matching. Returns either nil or a Target.
+	#
+	# Accepts either:
+	#   fetch(id, concept, focus, aspect)
+	# or
+	#   fetch(id:, concept:, focus:, aspect:)
+	def self.fetch(*args, **kwargs)
+		if kwargs.present?
+			id      = kwargs[:id]
+			concept = kwargs[:concept]
+			focus   = kwargs[:focus]
+			aspect  = kwargs[:aspect]
+		else
+			id, concept, focus, aspect = args
 		end
+
+		res = id.present? ? find_by(id:) : nil
+
+		if res.nil? && concept.present?
+			res = search(concept, focus:, aspect:).first
+		end
+
 		res
 	end
 
 	# return array of kind strings & values for select boxes
 	def self.kinds
 		res = Array.new
-		res << [ I18n.t("target.focus.fit"), 0 ]
-		res << [ I18n.t("target.focus.att"), 1 ]
-		res << [ I18n.t("target.focus.def"), 2 ]
+		val = [ :focus, :values ]
+		res << [ Target.t_path(*val, :physical), 0 ]
+		res << [ Target.t_path(*val, :offense), 1 ]
+		res << [ Target.t_path(*val, :defense), 2 ]
 	end
 
 	# return list of registered Targets ordered by concept
