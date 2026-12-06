@@ -108,9 +108,9 @@ class DrillTargetBearingTest < ActiveSupport::TestCase
 	end
 
 	# ===============================================================
-	# synchronize_from
+	# synchronize_from_params
 	# ===============================================================
-	test "synchronize_from creates missing target" do
+	test "synchronize_from_params creates missing target" do
 		params = drill.drill_targets.each_with_index.to_h do |dt, i|
 			[
 				i.to_s,
@@ -137,7 +137,7 @@ class DrillTargetBearingTest < ActiveSupport::TestCase
 
 		assert_difference -> { Target.count }, +1 do
 			assert_difference -> { drill.drill_targets.count }, +1 do
-				DrillTarget.synchronize_from(
+				DrillTarget.synchronize_from_params(
 					collection: drill.drill_targets,
 					params: params
 				) do |record|
@@ -155,7 +155,7 @@ class DrillTargetBearingTest < ActiveSupport::TestCase
 		assert_includes drill.reload.targets, target
 	end
 
-	test "synchronize_from binds existing Target to new drill target" do
+	test "synchronize_from_params binds existing Target to new drill target" do
 		params = drill.drill_targets.each_with_index.to_h do |dt, i|
 			[
 				i.to_s,
@@ -181,7 +181,7 @@ class DrillTargetBearingTest < ActiveSupport::TestCase
 		}
 
 		assert_difference -> { drill.drill_targets.count }, +1 do
-			DrillTarget.synchronize_from(
+			DrillTarget.synchronize_from_params(
 				collection: drill.drill_targets,
 				params: params
 			) do |record|
@@ -197,7 +197,7 @@ class DrillTargetBearingTest < ActiveSupport::TestCase
 		assert_equal drill, target.drill
 	end
 
-	test "synchronize_from removes deleted target" do
+	test "synchronize_from_params removes deleted target" do
 		target = drill.drill_targets.first
 
 		params = {
@@ -213,7 +213,7 @@ class DrillTargetBearingTest < ActiveSupport::TestCase
 			}
 		}
 
-		DrillTarget.synchronize_from(
+		DrillTarget.synchronize_from_params(
 			collection: drill.drill_targets,
 			params: params
 		)
@@ -221,7 +221,7 @@ class DrillTargetBearingTest < ActiveSupport::TestCase
 		refute DrillTarget.exists?(target.id)
 	end
 
-	test "synchronize_from is idempotent" do
+	test "synchronize_from_params is idempotent" do
 		params = drill.drill_targets.each_with_index.to_h do |target, i|
 			[
 				i.to_s,
@@ -237,7 +237,7 @@ class DrillTargetBearingTest < ActiveSupport::TestCase
 			]
 		end
 
-		DrillTarget.synchronize_from(
+		DrillTarget.synchronize_from_params(
 			collection: drill.drill_targets,
 			params: params
 		)
@@ -248,7 +248,7 @@ class DrillTargetBearingTest < ActiveSupport::TestCase
 			:target_id
 		)
 
-		DrillTarget.synchronize_from(
+		DrillTarget.synchronize_from_params(
 			collection: drill.drill_targets,
 			params: params
 		)

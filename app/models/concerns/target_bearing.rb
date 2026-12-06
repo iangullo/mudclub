@@ -105,7 +105,7 @@ module TargetBearing
 
 		# Aligns the passed TargetBearing collection with
 		# input from a form submission
-		def synchronize_from(collection:, params:)
+		def synchronize_from_params(collection:, params:)
 			rows = sanitize(params)
 			keep = []
 
