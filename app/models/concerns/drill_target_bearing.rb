@@ -17,26 +17,34 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/concerns/drill_target_bearing.rb
-# Shared behaviour for DrillTarget & DraftDrillTargets
 # ================================================
+# Shared behaviour for DrillTarget & DraftDrillTargets
 module DrillTargetBearing
 	extend ActiveSupport::Concern
 
 	include TargetBearing
 
 	class_methods do
-		protected
+		def assign_target_attributes(target, attrs)
+			t = attrs[:target_attributes] || {}
 
-			def target_lookup(attrs)
-				target = attrs[:target_attributes] || {}
+			target.focus  = enum_value(t[:focus])  if t[:focus].present?
+			target.aspect = enum_value(t[:aspect]) if t[:aspect].present?
+		end
 
-				{
-					id:      target[:id],
-					concept: target[:concept],
-					focus:   target[:focus],
-					aspect:  target[:aspect]
-				}
-			end
+		def target_lookup_attributes(attrs)
+			target = attrs[:target_attributes] || {}
+
+			{
+				id:      target[:id],
+				concept: target[:concept],
+				focus:   target[:focus],
+				aspect:  target[:aspect]
+			}
+		end
+
+			protected
+
 
 			def uniqueness_key(attrs)
 				target = attrs[:target_attributes] || {}
@@ -46,17 +54,6 @@ module DrillTargetBearing
 					target[:focus].to_s,
 					target[:aspect].to_s
 				]
-			end
-
-			def assign_target_attributes(target, attrs)
-				t = attrs[:target_attributes] || {}
-
-				target.focus  = parse_enum(t[:focus])  if t[:focus].present?
-				target.aspect = parse_enum(t[:aspect]) if t[:aspect].present?
-			end
-
-			def parse_enum(value)
-				value.to_s.length == 1 ? value.to_i : value.to_sym
 			end
 	end
 end

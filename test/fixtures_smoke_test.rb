@@ -16,7 +16,7 @@ class FixturesSmokeTest < ActiveSupport::TestCase
 		Task:     2,
 		Step:     2,
 		Skill:    2,
-		Target:   2
+		Target:   3
 	}.freeze
 
 	test "all fixtures load with the expected counts" do

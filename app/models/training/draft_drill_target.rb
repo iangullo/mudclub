@@ -16,7 +16,7 @@
 #
 # contact email - iangullo@gmail.com.
 #
-# app/models/training/draft_target.rb
+# app/models/training/draft_drill_target.rb
 #
 # Handle draft copies of Drill targets
 # ================================================
@@ -24,7 +24,7 @@ class DraftDrillTarget < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include DrillTargetLike
+	include DrillTargetBearing
 	include Publishable
 
 	#-------------------------------------

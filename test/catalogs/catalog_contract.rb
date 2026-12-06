@@ -10,7 +10,7 @@
 #
 module CatalogContract
 	def test_catalog_declares_a_domain
-		assert catalog.instance_variable_get(:@domain).present?,
+		assert catalog.catalog_domain.present?,
 			"#{catalog} does not declare a domain"
 	end
 
@@ -82,7 +82,7 @@ module CatalogContract
 	end
 
 	def test_catalog_i18n_scope_is_domain_prefixed
-		domain = catalog.instance_variable_get(:@domain)
+		domain = catalog.catalog_domain
 		assert catalog.i18n_scope.start_with?("#{domain}."),
 			"#{catalog}.i18n_scope = #{catalog.i18n_scope.inspect} does not start with #{domain}."
 		assert catalog.i18n_scope.end_with?(catalog.name.demodulize.underscore)

@@ -3,6 +3,11 @@ attack:
   focus: 1
   aspect: 1
 
+passing:
+  concept: Passing
+  focus: 1
+  aspect: 2
+
 transition:
   concept: Transition
   focus: 1

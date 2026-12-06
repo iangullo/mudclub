@@ -17,8 +17,8 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/concerns/target_bearing.rb
-# Shared behaviour for Target-related models
 # ================================================
+# Shared behaviour for Target-related models
 module TargetBearing
 	extend ActiveSupport::Concern
 
@@ -37,18 +37,43 @@ module TargetBearing
 	# -------------------------------------------------------------------------
 	# Public API
 	# -------------------------------------------------------------------------
+	def assign_from(attrs)
+		assign_order(attrs[:priority]) if attrs.key?(:priority)
+		assign_target_from(attrs)
+		self
+	end
+
+	# by default, TargetBearing objects use :priority to order collections
+	def assign_order(position)
+		self.priority = position if self.respond_to?(:priority=)
+	end
 
 	def to_s
 		"#{priority_text}#{target&.concept}"
 	end
 
 	class_methods do
-		# Find or build one TargetBearing object.
-		def fetch(attrs)
-			attrs ||= {}
+		# Hook: assign extra Target attributes.
+		def assign_target_attributes(_target, _attrs)
+		end
 
-			bearing = find_by(id: attrs[:id]) || new
-			bearing.assign_target(attrs)
+		# returns normalised enum value for a form passed value
+		def enum_value(value)
+			value.to_s.match?(/\A\d+\z/) ?
+				value.to_i :
+				value.to_sym
+		end
+
+		# Find or build one TargetBearing object.
+		def fetch(collection: nil, **attrs)
+			attrs   = attrs.to_h
+			bearing =
+				collection&.find_by(id: attrs[:id]) ||
+				find_by(id: attrs[:id]) ||
+				collection&.build ||
+				new
+
+			bearing.assign_from(attrs)
 
 			bearing
 		end
@@ -78,6 +103,34 @@ module TargetBearing
 			result
 		end
 
+		# Aligns the passed TargetBearing collection with
+		# input from a form submission
+		def synchronize_from(collection:, params:)
+			rows = sanitize(params)
+			keep = []
+
+			transaction do
+				rows.each.with_index(1) do |attrs, priority|
+					if destroying?(attrs)
+						if attrs[:id].present?
+							collection.find_by(id: attrs[:id])&.destroy!
+						end
+						next
+					end
+
+					bearing = fetch(collection:, **attrs)
+					bearing.assign_order(priority)
+
+					yield(bearing) if block_given?
+
+					bearing.save!
+					keep << bearing.id
+				end
+
+				collection.where.not(id: keep.compact).find_each(&:destroy!)
+			end
+		end
+
 		protected
 
 			# Hook: determine duplicate rows.
@@ -89,8 +142,8 @@ module TargetBearing
 				]
 			end
 
-			# Hook: build or locate the Target.
-			def target_lookup(attrs)
+			# Hook: attributes to build or locate the Target.
+			def target_lookup_attributes(attrs)
 				target = attrs[:target_attributes] || {}
 
 				{
@@ -99,12 +152,8 @@ module TargetBearing
 				}
 			end
 
-			# Hook: assign extra Target attributes.
-			def assign_target_attributes(_target, _attrs)
-			end
 
 		private
-
 			def normalize(attrs)
 				attrs = attrs.deep_dup
 
@@ -127,29 +176,26 @@ module TargetBearing
 	# Internal support
 	# -------------------------------------------------------------------------
 
-	def assign_target(attrs)
-		self.priority = attrs[:priority].to_i if respond_to?(:priority=)
+	def assign_target_from(attrs)
+		self.target = find_or_build_target(attrs)
+	end
 
-		lookup = self.class.target_lookup(attrs)
+	def find_or_build_target(attrs)
+		lookup = self.class.target_lookup_attributes(attrs)
 
-		self.target =
-			Target.fetch(**lookup) || Target.new.tap do |target|
-				target.concept = lookup[:concept]
+		Target.fetch(**lookup) ||
+			Target.new(concept: lookup[:concept]).tap do |target|
 				self.class.assign_target_attributes(target, attrs)
 			end
-
-		self
 	end
 
 	private
 
 		def priority_text
-			if respond_to?(:priority) &&
-				priority.present? &&
-				priority.positive?
-				"(#{priority}) "
-			else
-				""
-			end
+			return "" unless respond_to?(:priority)
+			return "" unless priority.present?
+			return "" unless priority.positive?
+
+			"(#{priority}) "
 		end
 end
