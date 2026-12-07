@@ -137,13 +137,14 @@ class DraftDrill < ApplicationRecord
 						next
 					end
 
-					step.assign_attributes(
+					updates = {
 						order:       attrs[:order],
-						diagram:     attrs[:diagram],
-						svgdata:     attrs[:svgdata],
 						explanation: attrs[:explanation]
-					)
+					}
+					updates[:svgdata] = attrs[:svgdata] if attrs.key?(:svgdata)
+					updates[:diagram] = attrs[:diagram] if attrs.key?(:diagram)
 
+					step.assign_attributes(updates)
 					step.save!
 				end
 

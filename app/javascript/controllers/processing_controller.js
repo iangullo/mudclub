@@ -14,15 +14,6 @@ export default class extends Controller {
 
     this.form = this.element.closest("form");
     if (this.form) {
-      // Turbo reads data-turbo-confirm from <form>, not <button type="submit">
-      const btnWithConfirm = this.element.querySelector("[data-turbo-confirm]");
-      if (btnWithConfirm) {
-        if (!this.form.dataset.turboConfirm) {
-          this.form.dataset.turboConfirm = btnWithConfirm.dataset.turboConfirm;
-        }
-        delete btnWithConfirm.dataset.turboConfirm;
-      }
-
       this.startHandler = () => this.showProcessingCue();
       this.endHandler = () => this.hideProcessingCue();
       this.form.addEventListener("turbo:submit-start", this.startHandler);

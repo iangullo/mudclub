@@ -340,7 +340,7 @@ class DraftDrillsControllerTest < ActionDispatch::IntegrationTest
 			order: step.order
 		),
 		params: {
-			step: {
+			draft_step: {
 				svgdata: svg.to_json
 			}
 		}

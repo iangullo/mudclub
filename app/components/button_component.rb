@@ -293,7 +293,12 @@ class ButtonComponent < ApplicationComponent
 		res = @button[:data]&.dup || {}
 		res[:action]        = @button[:action]  if @button.key?(:action)
 		res[:turbo_action]  = "replace"         if @button.key?(:replace)
-		res[:turbo_confirm] = @button[:confirm] if @button.key?(:confirm)
+		if @button[:confirm].present?
+			res[:turbo_confirm] = @button[:confirm]
+		else
+			res.delete(:turbo_confirm)
+		end
+
 		if (method = set_method)
 			res[:turbo_method]  = method
 		end

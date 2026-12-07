@@ -206,7 +206,7 @@ module DrillsHelper
 		return [ [] ] if @drill.steps.empty?
 
 		# return a special component
-		[ [ { kind: :steps, steps: @drill.steps, court: @drill.court_mode } ] ]
+		[ [ { kind: :steps, steps: @drill.steps, court: @drill.court_key } ] ]
 	end
 
 	# return tail Field Component definition for drill show

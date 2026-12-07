@@ -142,12 +142,12 @@ class DrillsController < ApplicationController
 	def update_diagram
 		return redirect_to(draft_path, data: { turbo_action: "replace" }) unless @step
 
-		diagfile = step_params[:diagram].presence
+		diagfile = diagram_params[:diagram].presence
 		updated =
 			if diagfile
 				@step.update(diagram: diagfile)
 			else
-				raw_data = step_params[:svgdata].to_s.strip
+				raw_data = diagram_params[:svgdata].to_s.strip
 				parsed   = raw_data.present? ? JSON.parse(raw_data) : nil
 				parsed && @step.update(svgdata: parsed)
 			end
@@ -183,7 +183,7 @@ class DrillsController < ApplicationController
 			pdf_label_text(label: Drill.fld(:description), text: @drill.description) if @drill.description.present?
 			pdf_label_text(label: Target.label(:plural), text: @drill.print_targets(array: false))
 			pdf_separator_line
-			pdf_label_text(label: Drill.sport.specific.term(:skill, :plural), text: @drill.print_skills)
+			pdf_label_text(label: @drill.sport.specific.term(:skill, :plural), text: @drill.print_skills)
 			pdf_separator_line
 			@drill.steps.each do |step|
 				pdf_rich_text(step.explanation) if step.explanation.present?
@@ -242,7 +242,7 @@ class DrillsController < ApplicationController
 		# separate method from #draft_drill_params because it permits a different
 		# slice — the diagram editor never touches name/material/etc.
 		def diagram_params
-				params.require(:draft_drill).permit(:diagram, :svgdata)
+				params.require(:draft_step).permit(:diagram, :svgdata)
 		end
 
 		def draft_drill_params
@@ -260,10 +260,6 @@ class DrillsController < ApplicationController
 						target_attributes: [ :id, :aspect, :focus, :concept ]
 					]
 			)
-		end
-
-		def step_params
-			params.require(:step).permit(:diagram, :svgdata)
 		end
 
 		# Only allow a list of trusted search parameters through.
