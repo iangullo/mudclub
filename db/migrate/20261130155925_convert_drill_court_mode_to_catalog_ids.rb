@@ -3,9 +3,13 @@ class ConvertDrillCourtModeToCatalogIds < ActiveRecord::Migration[8.0]
 		self.table_name = "drills"
 	end
 
-	class Sport < ApplicationRecord
-		self.table_name = "sports"
-	end
+	COURT_MODE_TO_ID = {
+		"full"     => 0,
+		"half_off" => 1,
+		"half_def" => 2
+	}.freeze
+
+	ID_TO_COURT_MODE = COURT_MODE_TO_ID.invert.freeze
 
 	def up
 		add_column :drills, :court_mode_new, :integer
@@ -13,15 +17,11 @@ class ConvertDrillCourtModeToCatalogIds < ActiveRecord::Migration[8.0]
 		Drill.reset_column_information
 
 		Drill.find_each do |drill|
-			sport = Sport.find(drill.sport_id).specific
+			id = COURT_MODE_TO_ID.fetch(drill[:court_mode]) do
+				raise "Unknown court_mode #{drill[:court_mode].inspect} for Drill ##{drill.id}"
+			end
 
-			entry = sport.court_modes[drill[:court_mode]&.to_sym]
-
-			raise <<~MSG unless entry
-        Unknown court_mode '#{drill[:court_mode]}' for Drill ##{drill.id}
-			MSG
-
-			drill.update_columns(court_mode_new: entry.id)
+			drill.update_columns(court_mode_new: id)
 		end
 
 		remove_column :drills, :court_mode
@@ -37,15 +37,11 @@ class ConvertDrillCourtModeToCatalogIds < ActiveRecord::Migration[8.0]
 		Drill.reset_column_information
 
 		Drill.find_each do |drill|
-			sport = Sport.find(drill.sport_id).specific
+			key = ID_TO_COURT_MODE.fetch(drill[:court_mode]) do
+				raise "Unknown court_mode id #{drill[:court_mode]} for Drill ##{drill.id}"
+			end
 
-			entry = sport.court_modes.fetch(drill[:court_mode])
-
-			raise <<~MSG unless entry
-        Unknown court_mode id #{drill[:court_mode]} for Drill ##{drill.id}
-			MSG
-
-			drill.update_columns(court_mode_key: entry.key.to_s)
+			drill.update_columns(court_mode_key: key)
 		end
 
 		remove_column :drills, :court_mode
