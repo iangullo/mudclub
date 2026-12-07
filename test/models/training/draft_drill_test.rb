@@ -14,6 +14,18 @@ class DraftDrillTest < ActiveSupport::TestCase
 		:drill_targets,
 		:drills_skills
 
+		setup do
+		@author = Person.create!(
+			name: "Tmp", surname: "Author", birthday: 30.years.ago.to_date
+		)
+		@draft  = DraftDrill.create!(
+			sport:  sports(:basketball),
+			author: @author,
+			name:   "Tmp",
+			category: drill_categories(:warmup)
+		)
+	end
+
 	# ------------------------------------------------------------------
 	# Helpers
 	# ------------------------------------------------------------------
@@ -112,6 +124,40 @@ class DraftDrillTest < ActiveSupport::TestCase
 		step  = draft.build_blank_step
 
 		assert_equal max + 1, step.order
+	end
+
+	test "build_blank_step appends to the association" do
+		step = @draft.build_blank_step
+
+		assert_equal 1, step.order
+		assert_equal 1, @draft.steps.size,       "build_blank_step must append"
+		assert_equal @draft.id, step.draft_drill_id
+	end
+
+	test "new_step_placeholder does NOT append to the association" do
+		step = @draft.new_step_placeholder
+
+		assert_equal 1, step.order
+		assert_empty @draft.steps,                "must not pollute the collection"
+		assert_equal @draft.id, step.draft_drill_id,
+			"placeholder should still be owned so initialize_new_step can copy svgdata"
+	end
+
+	test "both methods use the same ordering logic" do
+			@draft.steps.create!(order: 1)
+			@draft.steps.create!(order: 2)
+			@draft.reload
+
+			assert_equal 3, @draft.build_blank_step.order
+
+			@draft.reload                                   # ← restore the pre-mutation view
+			assert_equal 3, @draft.new_step_placeholder.order,
+					"same ordering source, so they must agree on the same state"
+	end
+
+	test "repeated new_step_placeholder calls do not grow the collection" do
+		3.times { @draft.new_step_placeholder }
+		assert_empty @draft.steps
 	end
 
 	test "editing draft leaves canonical unchanged" do
@@ -314,6 +360,47 @@ class DraftDrillTest < ActiveSupport::TestCase
 		draft.publish!
 
 		refute drill.reload.playbook.attached?
+	end
+
+	# ==================================================================
+	# Rebuild
+	# ==================================================================
+
+	test "rebuild creates new categories scoped to the draft's sport" do
+		draft = DraftDrill.create!(sport: sports(:basketball), author: @author)
+
+		assert_difference -> { DrillCategory.where(sport: sports(:basketball)).count }, 1 do
+			draft.rebuild(category: "Horns")
+			draft.save!                    # ← mirror what the controller does
+		end
+
+		assert_nil DrillCategory.find_by(name: "Horns", sport: nil),
+			"new categories must not default to the shared pool"
+
+		draft.reload
+		assert_equal "Horns",             draft.category.name
+		assert_equal sports(:basketball), draft.category.sport,
+			"the created category must belong to the draft's sport, not nil"
+	end
+
+	test "identified? requires name, positive category_id, and sport" do
+		draft = DraftDrill.new
+
+		refute draft.identified?
+		draft.name = "Tmp"
+		refute draft.identified?
+		draft.category_id = drill_categories(:warmup).id
+		refute draft.identified?, "sport still missing"
+		draft.sport = sports(:basketball)
+		assert draft.identified?
+	end
+
+	test "ready_for_commit? short-circuits for unidentified drafts" do
+		draft = DraftDrill.new   # nothing set
+
+		# If the fast path works, publication_candidate is never built
+		# (assert via absence of Drill instantiation, or just check return value)
+		refute draft.ready_for_commit?
 	end
 
 	# ==================================================================

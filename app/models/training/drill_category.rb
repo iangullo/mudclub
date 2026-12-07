@@ -31,7 +31,7 @@ class DrillCategory < ApplicationRecord
 	belongs_to :sport, optional: true
 	has_many :drills
 
-	scope :real,		-> { where("id>0").order(:name) }
+	scope :real,		-> { where("id>0").order(:name).distinct }
 	scope :seeded,  -> { where.not(catalog_key: nil) }
 	scope :orphans, -> { left_outer_joins(:drills).where("drills.id IS NULL OR drills.id = 0") }
 	pg_search_scope :search,
@@ -48,7 +48,7 @@ class DrillCategory < ApplicationRecord
 	# -------------------------------------------------------------------------
 
 	def self.fetch(name, sport: nil)
-		key = name.to_s.strip.mb_chars.titleize.to_s
+		key = name.to_s.strip.mb_chars.titleize.gsub(/'[A-Z]/) { |m| m.downcase }
 		return nil if key.blank?
 		find_or_create_by!(sport:, name: key)
 	end

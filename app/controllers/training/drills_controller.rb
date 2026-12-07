@@ -214,7 +214,9 @@ class DrillsController < ApplicationController
 				case action_name
 				when "new"
 					DraftDrill.create!(
-						sport: @club&.sports&.first || Sport.first,
+						sport: SportResolver.new(
+							user: current_user, params:, session:
+							).resolve || Sport.first,
 						author: u_person
 						)
 				when "edit"
@@ -235,9 +237,17 @@ class DrillsController < ApplicationController
 			@drill = Drill.find(params[:id])
 		end
 
+		# The diagram editor form is built on the draft (form_with model: @draft),
+		# so the SVG / uploaded-file fields submit under `draft_drill`. Kept as a
+		# separate method from #draft_drill_params because it permits a different
+		# slice — the diagram editor never touches name/material/etc.
+		def diagram_params
+				params.require(:draft_drill).permit(:diagram, :svgdata)
+		end
+
 		def draft_drill_params
 			params.require(:draft_drill).permit(
-				:author_id, :name, :category_id, :court_mode, :description,
+				:author_id, :name, :category, :court_mode, :description,
 				:material, :order, :playbook,
 				skills: [],
 				skill_ids: [],

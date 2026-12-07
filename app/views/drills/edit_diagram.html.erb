@@ -1,10 +1,9 @@
 <%= form_with model: @draft,
 	authenticity_token: true,
-	url: draft_path(action: :update_diagram, step_id: @step.id, order: @step.order),
+	url: draft_path(action: :update_diagram, draft_id: @draft.id, order: @step.order),
 	method: :patch,
 	local: true,
 	data: {controller: "diagram-editor", diagram_editor_target: "form", action: "submit->diagram-editor#serialize"} do |form| %>
-	<% @editor.form = form %>
-	<%= render @editor %>
+	<%= render @editor, form: form %>
 	<%= render @submit %>
 <% end %>

@@ -39,10 +39,20 @@ class DraftDrill < ApplicationRecord
 	#-------------------------------------
 	# Public API
 	#-------------------------------------
-	# required for nested for building of new steps
+
+	# Appends a new blank step to the association. Kept as the canonical
+	# entry point for callers that want to work with the step via
+	# +draft.steps+ (e.g. a server-side "add step" action).
 	def build_blank_step
-		next_order = (steps.map(&:order).compact.max || 0) + 1
-		steps.build(order: next_order)
+			steps.build(order: next_step_order, draft_drill_id: id)
+	end
+
+	# Returns an ordered, unsaved step WITHOUT appending it to +steps+.
+	# Used as the NEW_RECORD placeholder in NestedComponent: appending
+	# would leak the placeholder into the rendered collection and grow the
+	# association by one on every re-render.
+	def new_step_placeholder
+			DraftStep.new(order: next_step_order, draft_drill_id: id)
 	end
 
 	# build new @draft from raw input hash given by form submittal
@@ -60,8 +70,8 @@ class DraftDrill < ApplicationRecord
 			self.author = Person.find_by(id: f_data[:author_id]) || author
 		end
 
-		if f_data.key?(:category_id)
-			cid = DrillCategory.fetch(f_data[:category_id]&.strip)&.id
+		if f_data.key?(:category)
+			cid = DrillCategory.fetch(f_data[:category]&.strip, sport: self.sport)&.id
 			self.category_id = cid || 0
 		end
 
@@ -128,9 +138,9 @@ class DraftDrill < ApplicationRecord
 					end
 
 					step.assign_attributes(
-						order: attrs[:order],
-						diagram: attrs[:diagram],
-						svgdata: attrs[:svgdata],
+						order:       attrs[:order],
+						diagram:     attrs[:diagram],
+						svgdata:     attrs[:svgdata],
 						explanation: attrs[:explanation]
 					)
 
@@ -172,5 +182,11 @@ class DraftDrill < ApplicationRecord
 
 		def copy_skills!(src, dest)
 			dest.skills = src.skills
+		end
+
+		# Shared ordering source — the only thing the two public builders
+		# above have in common.
+		def next_step_order
+				(steps.map(&:order).compact.max || 0) + 1
 		end
 end

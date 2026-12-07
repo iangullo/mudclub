@@ -42,6 +42,11 @@ module DrillLike
 		# Attached files
 		has_one_attached :playbook
 		has_rich_text :explanation	# DEPRECATED
+
+		# Determine whether the object is identifiable
+		def identified?
+			name.present? && category_id.to_i.positive? && sport.present?
+		end
 	end
 
 	# -------------------------------------------------------------------------

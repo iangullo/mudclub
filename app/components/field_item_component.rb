@@ -178,7 +178,7 @@ class FieldItemComponent < ApplicationComponent
 			when "optional_section"
 				render_optional_section
 			when "pdf"
-				render PdfComponent.new(file: @item[:value], height: @item[:height], width: @item[:width], zoom: @item[:zoom], css:    @item[:css])
+				render PdfComponent.new(file: @item[:value], height: @item[:height], width: @item[:width], zoom: @item[:zoom], css: @item[:css])
 			when "roles"
 				@item[:symbols].each { |symbol| concat(render_image(symbol)) }
 			when "separator"

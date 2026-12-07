@@ -12,7 +12,6 @@ class ButtonConfirmationTest < ApplicationSystemTestCase
 	].each do |btn_class|
 		test "clicking .#{btn_class} triggers window.confirm only once" do
 			visit "/_test_button_confirmation"
-save_and_open_page
 			page.execute_script(<<~JS)
         window.__confirmCount = 0;
 

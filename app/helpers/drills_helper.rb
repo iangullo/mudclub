@@ -28,7 +28,7 @@ module DrillsHelper
 				{ kind: :text_box, key: :material, size: 40, value: @draft.material, label: "#{Drill.fld(:material)}:" }
 			],
 			[
-				{ kind: :text_area, key: :description, size: 40, lines: 2, value: @draft.description, mandatory: { length: 7 }, label: "#{Drill.fld(:description_short)}:" }
+				{ kind: :text_area, key: :description, size: 40, lines: 2, value: @draft.description, label: "#{Drill.fld(:description_short)}:" }
 			]
 		]
 	end
@@ -78,7 +78,11 @@ module DrillsHelper
 		res = [
 			[ label_item("#{Step.label(:plural)}:") ],
 			[
-				{ kind: :nested_form, model: "draft_drill", key: :steps, child: -> { DraftStep.new }, row: "step_row" }
+				{ kind: :nested_form,
+					model: "draft_drill",
+					key: :steps,
+					child: -> { @draft.new_step_placeholder },
+					row: "step_row" }
 			]
 		]
 		res
@@ -117,7 +121,7 @@ module DrillsHelper
 		res << [ { kind: :text_box, key: :name, placeholder: Drill.val(:default), value: @draft.name, mandatory: { length: 3 }, size: 31, cols: 3 } ]
 		res << [
 			gap_item,
-			{ kind: :text_box, key: :category_id, options: DrillCategory.list(sport: @draft.sport), value: @draft.category_id.present? ? @draft.category.name : nil, placeholder: DrillCategory.val(:default), mandatory: { length: 3 } },
+			{ kind: :text_box, key: :category, options: DrillCategory.list(sport: @draft.sport), value: @draft.category&.name, placeholder: DrillCategory.val(:default), mandatory: { length: 3 } },
 			gap_item(2),
 			{ kind: :select_box, key: :court_mode, options: drill_court_list, value: @draft.court_key }
 		]

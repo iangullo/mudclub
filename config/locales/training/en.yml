@@ -25,7 +25,7 @@ en:
       fields:
         name: Name
         description: Description
-        description_short: Desc.
+        description_short: Descrip.
         author: Author
         kind: Drill category
         kind_short: Kind

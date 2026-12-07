@@ -86,6 +86,7 @@ module StepLike
 	private
 		# only called if new_record => setup order and copy prior svgdata
 		def initialize_new_step
+			return if order.present?
 			return unless owner
 
 			# Get last active step in a single query (persisted + non-destroyed)
@@ -133,9 +134,13 @@ module StepLike
 			end
 
 			symbols.each do |sym|
+				unless sym.is_a?(Hash)
+						errors.add(:svgdata, "each symbol must be an object")
+						next
+				end
+
 				sym = sym.with_indifferent_access
 				id = sym[:id] || "unnamed"
-
 				validate_symbol(id, sym)
 			end
 		end
@@ -152,9 +157,13 @@ module StepLike
 			allowed_endings = %w[arrow tee none]
 
 			paths.each do |path|
+				unless path.is_a?(Hash)
+						errors.add(:svgdata, "each path must be an object")
+						next
+				end
+
 				path = path.with_indifferent_access
 				id = path[:id] || "unnamed"
-
 				validate_path(id, path, allowed_styles, allowed_endings)
 			end
 		end

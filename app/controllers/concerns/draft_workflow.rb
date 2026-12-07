@@ -37,17 +37,15 @@ module DraftWorkflow
 		end
 	end
 
-	def draft_notice(modified:, action:)
+	def draft_notice(action, modified: false)
+		msg = UI::Message.msg(action)
+
 		if modified
-			helpers.flash_message(
-				"#{UI::Message.msg(action)} '#{@draft.name}'",
-				:success
-			)
+			msg += " '#{@draft.name}'"
+			helpers.flash_message(msg, :success)
 		else
-			helpers.flash_message(
-				UI::Status.msg(:no_data),
-				:info
-			)
+			msg = UI::Status.msg(:no_data) unless action == :draft_discarded
+			helpers.flash_message(msg, :info)
 		end
 	end
 
@@ -57,7 +55,7 @@ module DraftWorkflow
 
 	def discard_draft!(fallback_path:)
 		url    = @draft.published? ? path_for(@draft.published) : fallback_path
-		notice = draft_notice(modified: true, action: :draft_discarded)
+		notice = draft_notice(:draft_discarded)
 		@draft.discard!
 		redirect_to url, notice:, data: { turbo_action: "replace" }
 	end
@@ -66,7 +64,7 @@ module DraftWorkflow
 		published = @draft.publish!
 		@draft.discard!
 		url = path_for(published)
-		notice = draft_notice(modified:, action: :draft_published)
+		notice = draft_notice(:draft_published, modified:)
 		redirect_to url, notice:, data: { turbo_action: "replace" }
 	end
 
@@ -83,7 +81,7 @@ module DraftWorkflow
 			redirect_to continue_to, data:
 		else
 			redirect_to draft_path(action: default_action),
-									notice: draft_notice(modified:, action: :draft_saved),
+									notice: draft_notice(:draft_saved, modified:),
 									data:
 		end
 	end

@@ -61,7 +61,10 @@ module Publishable
 	def draft?            = true
 	def new_publication?  = published.blank?
 	def published?        = published.present?
-	def ready_for_commit? = publication_candidate.valid?
+	def ready_for_commit?
+		return false if respond_to?(:identified?) && !identified?
+		publication_candidate.valid?
+	end
 
 	# Commit to published a Draft of an object
 	def publish!

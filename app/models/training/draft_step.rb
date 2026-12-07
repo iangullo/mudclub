@@ -35,6 +35,15 @@ class DraftStep < ApplicationRecord
 	has_one_attached :diagram
 	has_rich_text :explanation
 
+
+	#-------------------------------------
+	# Data validations
+	#-------------------------------------
+	validate :draft_prerequisites_met, on: :create
+
+	#-------------------------------------
+	# Private support methods
+	#-------------------------------------
 	private
 		def copy_children!(src, dest)
 			if src.diagram.attached?
@@ -44,6 +53,12 @@ class DraftStep < ApplicationRecord
 			end
 
 			dest.explanation = src.explanation.body.to_s
+		end
+
+		def draft_prerequisites_met
+			return true if draft_drill&.identified?
+
+			errors.add(:base, "Drill missing mandatory fields")
 		end
 
 		def owner = draft_drill
