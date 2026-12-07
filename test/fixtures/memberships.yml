@@ -1,0 +1,6 @@
+alice_coach:
+  club: north
+  person: alice
+  kind: coach
+  status: active
+  joined_on: 2020-01-01

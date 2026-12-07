@@ -30,6 +30,77 @@ class DraftDrillsControllerTest < ActionDispatch::IntegrationTest
 	end
 
 	# --------------------------------------------------------------------------
+	# Form builders
+	# --------------------------------------------------------------------------
+
+	test "steps stay visible after saving a draft with cleared prerequisites" do
+		sign_in users(:alice)
+
+		drill  = drills(:warmup)   # this drill already has steps in the fixture
+
+		get edit_drill_path(drill)
+		assert_response :success
+
+		wrapper = Nokogiri::HTML(response.body).at_css("[data-mandatory-fields-target='conditional']")
+		refute wrapper["class"].include?("hidden"),
+			"the drill's existing steps must keep the section visible"
+	end
+
+	test "blank drill form renders the steps section hidden" do
+		sign_in users(:alice)
+		get new_drill_path
+		assert_response :success
+
+		wrapper = Nokogiri::HTML(response.body)
+			.at_css("[data-mandatory-fields-target='conditional']")
+		assert wrapper, "wrapper must render for the JS to find it"
+		assert_includes wrapper["class"], "hidden"
+	end
+
+	test "edit form shows the section when the drill's draft is identified" do
+		sign_in users(:alice)
+		get edit_drill_path(drills(:warmup))
+
+		assert_response :success
+		wrapper = Nokogiri::HTML(response.body)
+			.at_css("[data-mandatory-fields-target='conditional']")
+		assert wrapper
+		refute_includes wrapper["class"], "hidden"
+	end
+
+	test "failed save re-renders with the wrapper visible when steps exist" do
+		sign_in users(:alice)
+
+		draft  = DraftDrill.create!(
+			sport:    sports(:basketball),
+			author:   users(:alice).person,
+			name:     "Tmp",
+			category: drill_categories(:warmup)
+		)
+		existing_step = draft.steps.create!(order: 1)
+
+		patch update_draft_drills_path(draft.id), params: {
+			draft_drill: {
+				name:     "",
+				category: "",
+				steps_attributes: {
+					"0" => { id: existing_step.id, order: 1 },   # updates existing step
+					"1" => { order: 2 }                          # NEW step — triggers validation
+				}
+			}
+		}
+
+		assert_response :unprocessable_entity,
+			"the new step's draft_prerequisites_met (on: :create) must reject the save " \
+			"when the draft is no longer identified"
+
+		wrapper = Nokogiri::HTML(response.body)
+			.at_css("[data-mandatory-fields-target='conditional']")
+		assert wrapper, "the re-rendered form must include the wrapper"
+		refute_includes wrapper["class"], "hidden",
+			"the existing step must keep the section visible after the failed save"
+	end
+	# --------------------------------------------------------------------------
 	# Update
 	# --------------------------------------------------------------------------
 

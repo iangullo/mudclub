@@ -16,8 +16,10 @@
 		<%= render @playbook %>
 		<hr>
 		<%= render @formdata %>
-		<div class="step-wrapper">
-			<%= render @formsteps %>
+		<% steps_hidden = !@draft.identified? && @draft.steps.empty? %>
+		<div class="step-wrapper <%= "hidden" if steps_hidden %>"
+			data-mandatory-fields-target="conditional">
+		<%= render @formsteps %>
 		</div>
 		<hr>
 		<%= render @formtail %>
