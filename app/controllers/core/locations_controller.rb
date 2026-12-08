@@ -27,7 +27,7 @@ class LocationsController < ApplicationController
 
 		title  = helpers.location_title(title: Location.label(:plural))
 		title << helpers.location_search_bar(search_in: crud_return)
-		page   = paginate(@locations, 1.5)	# paginate results
+		page   = paginate(@locations, 1.6)	# paginate results
 		table  = helpers.location_table(locations: page)
 		create_index(title:, table:, page:, retlnk: back_link(default: path_for(@club)))
 	end

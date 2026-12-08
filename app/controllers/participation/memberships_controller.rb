@@ -39,7 +39,7 @@ class MembershipsController < ApplicationController
 			).by_age
 
 		title  = prepare_index_title
-		page   = paginate(@members, 1.7)
+		page   = paginate(@members, 1.6)
 		table  = helpers.memberships_table(members: page)
 		retlnk = path_for(@club)
 		create_index(title:, table:, page:, retlnk:)

@@ -24,7 +24,7 @@ class ClubsController < ApplicationController
 		@policy = check_policy!(ClubPolicy)
 
 		@clubs  = Club.search(params[:search], current_user, @club)
-		page    = paginate(@clubs, 1.9)
+		page    = paginate(@clubs, 2)
 		title   = u_manager? ? Club.fld(:rivals) : Club.label(:plural)
 		title   = @club ? helpers.club_header(title:, icon: { concept: "rivals" }) : [ [ { kind: :side_cell, value: title, cols: 3 } ] ]
 		title << [ { kind: :search_text, key: :search, value: params[:search] || session.dig("club_filters", "search"), url: clubs_path, size: 10, cols: 3 } ]

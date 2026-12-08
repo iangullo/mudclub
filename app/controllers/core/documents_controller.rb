@@ -35,7 +35,7 @@ class DocumentsController < ApplicationController
 		@documents = @owner.documents
 
 		title  = helpers.document_title(subtitle: Document.label(:plural))
-		page   = paginate(@documents, 1.5)
+		page   = paginate(@documents, 1.6)
 		table  = helpers.document_table(documents: page)
 		retlnk = path_for(@owner)
 		create_index(title:, table:, retlnk:)
