@@ -5,7 +5,7 @@ class BasketballTest < ActiveSupport::TestCase
 	fixtures :all
 
 	setup do
-		@club     = clubs(:test_club)
+		@club     = clubs(:mudclub)
 		@team     = teams(:senior_a)
 		@location = locations(:home_court)
 

@@ -7,7 +7,7 @@ class TeamTest < ActiveSupport::TestCase
 					:locations, :teams
 
 	setup do
-		@club       = clubs(:test_club)
+		@club       = clubs(:mudclub)
 		@sport      = sports(:basketball)
 		@season     = seasons(:current)
 		@category   = categories(:senior_mixed)
