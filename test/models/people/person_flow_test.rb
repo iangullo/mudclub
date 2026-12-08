@@ -8,7 +8,7 @@ class PersonFormFlowTest < ActiveSupport::TestCase
 		alice.update!(address: nil)
 
 		membership = Membership.new(
-			club: clubs(:test_club),
+			club: clubs(:mudclub),
 			kind: :athlete,
 			status: :active,
 			joined_on: Date.current
@@ -31,7 +31,7 @@ class PersonFormFlowTest < ActiveSupport::TestCase
 	test "prepare_person returns :conflict when strong identifier matches a different name" do
 		alice = people(:alice)
 		membership = Membership.new(
-			club: clubs(:test_club),
+			club: clubs(:mudclub),
 			kind: :athlete,
 			status: :active,
 			joined_on: Date.current
@@ -52,7 +52,7 @@ class PersonFormFlowTest < ActiveSupport::TestCase
 	test "prepare_person shifts nested avatar onto the PersonBearing record and bubbles up on save" do
 		bob = people(:bob)
 		membership = Membership.new(
-			club: clubs(:test_club),
+			club: clubs(:mudclub),
 			kind: :athlete,
 			status: :active,
 			joined_on: Date.current
@@ -107,7 +107,7 @@ class PersonFormFlowTest < ActiveSupport::TestCase
 		alice = people(:alice)
 		membership = Membership.create!(
 			person: alice,
-			club: clubs(:test_club),
+			club: clubs(:mudclub),
 			kind: :athlete,
 			status: :active,
 			joined_on: Date.current
@@ -131,7 +131,7 @@ class PersonFormFlowTest < ActiveSupport::TestCase
 
 		membership = Membership.create!(
 			person: minor,
-			club: clubs(:test_club),
+			club: clubs(:mudclub),
 			kind: :athlete,
 			status: :active,
 			joined_on: Date.current
@@ -154,7 +154,7 @@ class PersonFormFlowTest < ActiveSupport::TestCase
 
 		membership = Membership.create!(
 			person: minor,
-			club: clubs(:test_club),
+			club: clubs(:mudclub),
 			kind: :athlete,
 			status: :active,
 			joined_on: Date.current

@@ -4,7 +4,7 @@ class CalendarComponentTest < ActiveSupport::TestCase
 	include ViewComponent::TestHelpers
 
 	setup do
-		@club     = clubs(:test_club)
+		@club     = clubs(:mudclub)
 		@team     = teams(:senior_a)
 		@location = locations(:home_court)
 		@start    = Date.current.beginning_of_month

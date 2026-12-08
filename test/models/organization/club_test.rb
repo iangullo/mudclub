@@ -8,7 +8,7 @@ class ClubTest < ActiveSupport::TestCase
 			enabled_modules:      [],
 			public_clubs_enabled: false
 		)
-		@club = clubs(:test_club)
+		@club = clubs(:mudclub)
 		# Reset module state so tests are independent
 		@club.update_settings!(enabled_modules: [])
 	end

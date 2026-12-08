@@ -2,7 +2,7 @@ require "test_helper"
 
 class EventTest < ActiveSupport::TestCase
 	setup do
-		@club     = clubs(:test_club)
+		@club     = clubs(:mudclub)
 		@team     = teams(:senior_a)
 		@location = locations(:home_court)
 

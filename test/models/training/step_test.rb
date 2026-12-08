@@ -2,7 +2,7 @@ require "test_helper"
 
 class StepTest < ActiveSupport::TestCase
 	setup do
-		@coach    = Coach.first || Coach.create!(club: clubs(:test_club), name: "Test Coach")
+		@coach    = Coach.first || Coach.create!(club: clubs(:mudclub), name: "Test Coach")
 		@sport    = Basketball.find_or_create_by!(name: "basketball")
 		@category = DrillCategory.create!(name: "Tactics", sport: @sport.generic)
 		@drill    = Drill.create!(name: "Horns Set", sport: @sport.generic, category: @category, coach: @coach)

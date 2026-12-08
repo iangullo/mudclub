@@ -2,7 +2,7 @@ require "test_helper"
 
 class TaskAndTeamTargetTest < ActiveSupport::TestCase
 	setup do
-		@coach    = Coach.first || Coach.create!(club: clubs(:test_club), name: "Test Coach")
+		@coach    = Coach.first || Coach.create!(club: clubs(:mudclub), name: "Test Coach")
 		@team     = teams(:senior_a)
 		@sport    = @team.sport
 		@category = DrillCategory.create!(name: "Conditioning", sport: @sport.generic)

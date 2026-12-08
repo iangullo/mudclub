@@ -3,7 +3,7 @@ admin_user:
   email: "admin@mudclub.test"
   encrypted_password: "$2a$04$abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXZ"
   person: bob
-  club: test_club
+  club: mudclub
   role: 0
 
 alice:

@@ -252,7 +252,7 @@ class PersonTest < ActiveSupport::TestCase
 	end
 
 	test "absorb! reassigns user, merges matching memberships, and moves distinct memberships" do
-		club      = clubs(:test_club)
+		club      = clubs(:mudclub)
 		target    = people(:alice)
 		duplicate = people(:bob)
 
@@ -348,7 +348,7 @@ class PersonTest < ActiveSupport::TestCase
 
 		membership = Membership.create!(
 			person: person,
-			club: clubs(:test_club),
+			club: clubs(:mudclub),
 			kind: :athlete,
 			status: :active,
 			joined_on: Date.current

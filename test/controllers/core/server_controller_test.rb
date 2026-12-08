@@ -60,7 +60,7 @@ class ServerControllerTest < ActionDispatch::IntegrationTest
 	# ─── Global Audit Log & Clearance ────────────────────────
 
 	test "GET log and DELETE clear_log manage global server audit log" do
-		club = clubs(:test_club)
+		club = clubs(:mudclub)
 		UserAction.create!(user: @admin, club: nil, kind: :created, description: "Global server action")
 		UserAction.create!(user: @admin, club: club, kind: :updated, description: "Club scoped action")
 

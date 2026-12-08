@@ -3,7 +3,7 @@ require "test_helper"
 class ParticipatoryTest < ActiveSupport::TestCase
 	setup do
 		@person = people(:bob)
-		@club   = clubs(:test_club)
+		@club   = clubs(:mudclub)
 		@member = Membership.create!(
 			person: @person,
 			club: @club,

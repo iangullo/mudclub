@@ -69,7 +69,7 @@ class DocumentKindsTest < ActiveSupport::TestCase
 	# -------- Document integration (fixtures :all) --------
 
 	def test_document_kind_list_for_club_fixture
-		club  = clubs(:test_club)
+		club  = clubs(:mudclub)
 		kinds = Document.kind_list(club).map(&:last)
 		assert_includes kinds, :athlete_terms
 		refute_includes kinds, :photo

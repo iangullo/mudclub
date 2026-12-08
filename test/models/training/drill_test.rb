@@ -2,7 +2,7 @@ require "test_helper"
 
 class DrillTest < ActiveSupport::TestCase
 	setup do
-		@coach    = Coach.first || Coach.create!(club: clubs(:test_club), name: "Test Coach")
+		@coach    = Coach.first || Coach.create!(club: clubs(:mudclub), name: "Test Coach")
 		@sport    = Basketball.find_or_create_by!(name: "basketball")
 		@category = DrillCategory.create!(name: "Shooting", sport: @sport.generic)
 	end

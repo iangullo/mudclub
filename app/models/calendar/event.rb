@@ -69,15 +69,15 @@ class Event < ApplicationRecord
 									using: { tsearch: { prefix: true } }
 
 	scope :chronological, -> { order(:start_time) }
-	scope :between, ->(from, to) { where(start_time: from..to) }
-	scope :for_club, ->(club) { filter_by_id(:club_id, club).chronological }
-	scope :for_team, ->(team) { filter_by_id(:team_id, team).chronological }
-	scope :for_season, ->(season) { between(season.start_date, season.end_date) }
-	scope :club_events, -> { where(team_id: nil) }
-	scope :team_events, -> { where.not(team_id: nil) }
+	scope :between,       ->(from, to) { where(start_time: from..to) }
+	scope :for_club,      ->(club) { filter_by_id(:club_id, club).chronological }
+	scope :for_location,  ->(location) { filter_by_id(:location_id, location) }
+	scope :for_team,      ->(team) { filter_by_id(:team_id, team).chronological }
+	scope :for_season,    ->(season) { between(season.start_date, season.end_date) }
+	scope :club_events,   -> { where(team_id: nil) }
+	scope :team_events,   -> { where.not(team_id: nil) }
 	scope :past, -> { where("start_time < ?", Time.current) }
 	scope :upcoming, -> { where("start_time > ?", Time.current) }
-
 	scope :last7, -> { between(Date.today - 7, Date.today + 1) }
 	scope :last30, -> { between(Date.today - 30, Date.today + 1) }
 	scope :this_week, -> { between(Time.current.at_beginning_of_week, Time.current.at_end_of_week) }

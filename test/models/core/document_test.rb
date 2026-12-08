@@ -2,12 +2,12 @@
 require "test_helper"
 
 class DocumentTest < ActiveSupport::TestCase
-	# Known fixture: test/fixtures/clubs.yml -> :test_club, :north
+	# Known fixture: test/fixtures/clubs.yml -> :mudclub, :north
 	# No documents or registrations fixtures exist → we build them in-test.
 	# No people fixture required: single_owner only checks *_id presence.
 
 	setup do
-		@club              = clubs(:test_club)
+		@club              = clubs(:mudclub)
 		@north             = clubs(:north)
 		@club_kind         = kind_key_for(Club)
 		@person_kind       = kind_key_for(Person)

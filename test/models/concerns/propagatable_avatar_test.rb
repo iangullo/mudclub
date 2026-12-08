@@ -23,7 +23,7 @@ class PropagatableAvatarTest < ActiveSupport::TestCase
 
 		member = Membership.create!(
 			person: person,
-			club: clubs(:test_club),
+			club: clubs(:mudclub),
 			kind: :athlete,
 			status: :active,
 			joined_on: Date.current
@@ -39,7 +39,7 @@ class PropagatableAvatarTest < ActiveSupport::TestCase
 
 		member = Membership.new(
 			person: person,
-			club: clubs(:test_club),
+			club: clubs(:mudclub),
 			kind: :athlete,
 			status: :active,
 			joined_on: Date.current
@@ -56,7 +56,7 @@ class PropagatableAvatarTest < ActiveSupport::TestCase
 		person = Person.create!(name: "Diego", surname: "Ruiz")
 		member = Membership.create!(
 			person: person,
-			club: clubs(:test_club),
+			club: clubs(:mudclub),
 			kind: :athlete,
 			status: :active,
 			joined_on: Date.current
@@ -87,7 +87,7 @@ class PropagatableAvatarTest < ActiveSupport::TestCase
 		canonical.absorb!(person)
 		member = Membership.create!(
 			person: person,
-			club: clubs(:test_club),
+			club: clubs(:mudclub),
 			kind: :athlete,
 			status: :active,
 			joined_on: Date.current

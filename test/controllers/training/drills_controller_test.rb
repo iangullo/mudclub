@@ -5,7 +5,7 @@ require "test_helper"
 class DrillsControllerTest < ActionDispatch::IntegrationTest
 	setup do
 		Server.reload!
-		@coach    = Coach.first || Coach.create!(club: clubs(:test_club), name: "Coach")
+		@coach    = Coach.first || Coach.create!(club: clubs(:mudclub), name: "Coach")
 		@sport    = Basketball.find_or_create_by!(name: "basketball")
 		@category = DrillCategory.create!(name: "Offense", sport: @sport.generic)
 		@admin    = users(:admin_user)

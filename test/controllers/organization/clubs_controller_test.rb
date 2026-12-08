@@ -2,7 +2,7 @@ require "test_helper"
 
 class ClubsControllerTest < ActionDispatch::IntegrationTest
 	setup do
-		@club  = clubs(:test_club)
+		@club  = clubs(:mudclub)
 		@admin = users(:admin_user)
 		@admin.update!(role: :admin)
 		sign_in @admin

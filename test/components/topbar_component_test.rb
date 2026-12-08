@@ -165,15 +165,15 @@ class TopbarComponentTest < ActiveSupport::TestCase
 
 	test "before_render re-syncs with controller @club instance variable" do
 		north = clubs(:north)
-		test_club = clubs(:test_club)
+		mudclub = clubs(:mudclub)
 
 		html = render_topbar(
 			user: fake_user,
 			club: north,
-			clubs: [ north, test_club ],
-			controller_club: test_club
+			clubs: [ north, mudclub ],
+			controller_club: mudclub
 		)
-		assert_includes html, test_club.nick
+		assert_includes html, mudclub.nick
 	end
 
 	test "anonymous user sees the server name" do
@@ -193,10 +193,10 @@ class TopbarComponentTest < ActiveSupport::TestCase
 
 	test "multi-club member gets a context switcher excluding the active club" do
 		north = clubs(:north)
-		test_club = clubs(:test_club)
+		mudclub = clubs(:mudclub)
 		user = fake_user(coach: true)
 
-		html = render_topbar(user: user, club: north, clubs: [ north, test_club ])
+		html = render_topbar(user: user, club: north, clubs: [ north, mudclub ])
 		doc = parsed(html)
 
 		trigger = doc.at_css("#context_switcher-btn")
@@ -204,7 +204,7 @@ class TopbarComponentTest < ActiveSupport::TestCase
 		assert_includes trigger.text, north.nick
 
 		menu = doc.at_css("#context_switcher")
-		assert menu.css("a[href='/clubs/#{test_club.id}']").any?
+		assert menu.css("a[href='/clubs/#{mudclub.id}']").any?
 		assert_empty menu.css("a[href='/clubs/#{north.id}']"),
 			"active club must be omitted from the switcher options"
 	end
@@ -337,11 +337,11 @@ class TopbarComponentTest < ActiveSupport::TestCase
 
 	test "admin belonging to multiple clubs does not see club menu when outside club context" do
 		north = clubs(:north)
-		test_club = clubs(:test_club)
+		mudclub = clubs(:mudclub)
 		user = fake_user(admin: true)
 		policies = { MembershipPolicy => true }
 
-		html = render_topbar(user: user, club: nil, clubs: [ north, test_club ], policies: policies)
+		html = render_topbar(user: user, club: nil, clubs: [ north, mudclub ], policies: policies)
 		assert_nil parsed(html).at_css("#club_mgmt-btn"),
 			"multi-club admin at server root has no single club to scope the club menu to"
 	end
@@ -361,7 +361,7 @@ class TopbarComponentTest < ActiveSupport::TestCase
 	end
 
 	test "user with teams in one club gets a flat Teams dropdown" do
-		club = clubs(:test_club)
+		club = clubs(:mudclub)
 		team = fake_team(id: 42, club: club)
 		user = fake_user(teams: [ team ], coach: true)
 		nav = parsed(render_topbar(user: user, club: nil)).at_css("div[aria-label='Navigation']")
@@ -373,26 +373,26 @@ class TopbarComponentTest < ActiveSupport::TestCase
 
 	test "user with teams in two clubs gets a nested Teams dropdown" do
 		north = clubs(:north)
-		test_club = clubs(:test_club)
+		mudclub = clubs(:mudclub)
 		north_team = fake_team(id: 1, club: north, name: "Northside U18")
-		test_team  = fake_team(id: 2, club: test_club, name: "Test Senior")
+		test_team  = fake_team(id: 2, club: mudclub, name: "Test Senior")
 		user = fake_user(teams: [ north_team, test_team ], coach: true)
 		nav = parsed(render_topbar(user: user, club: nil)).at_css("div[aria-label='Navigation']")
 		assert nav.css("a[href='/clubs/#{north.id}/teams/1']").any?
-		assert nav.css("a[href='/clubs/#{test_club.id}/teams/2']").any?
+		assert nav.css("a[href='/clubs/#{mudclub.id}/teams/2']").any?
 		assert nav.css("a[href='/clubs/#{north.id}/teams']").any?
-		assert nav.css("a[href='/clubs/#{test_club.id}/teams']").any?
+		assert nav.css("a[href='/clubs/#{mudclub.id}/teams']").any?
 	end
 
 	test "in club context, Teams menu restricts to that club" do
 		north = clubs(:north)
-		test_club = clubs(:test_club)
+		mudclub = clubs(:mudclub)
 		north_team = fake_team(id: 1, club: north)
-		test_team  = fake_team(id: 2, club: test_club)
+		test_team  = fake_team(id: 2, club: mudclub)
 		user = fake_user(teams: [ north_team, test_team ], coach: true)
 		nav = parsed(render_topbar(user: user, club: north)).at_css("div[aria-label='Navigation']")
 		assert nav.css("a[href='/clubs/#{north.id}/teams/1']").any?
-		assert_empty nav.css("a[href='/clubs/#{test_club.id}/teams/2']"),
+		assert_empty nav.css("a[href='/clubs/#{mudclub.id}/teams/2']"),
 		"other clubs' teams must not leak into a club-scoped menu"
 	end
 

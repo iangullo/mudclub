@@ -3,7 +3,7 @@ require "test_helper"
 class MembershipTest < ActiveSupport::TestCase
 	setup do
 		@person = people(:bob)
-		@club   = clubs(:test_club)
+		@club   = clubs(:mudclub)
 		@team   = teams(:senior_a)
 
 		@membership = Membership.create!(
@@ -127,7 +127,7 @@ class MembershipTest < ActiveSupport::TestCase
 		blob   = attach_test_image(person, filename: "a.png")
 
 		member = Membership.create!(
-			person: person, club: clubs(:test_club), kind: :athlete,
+			person: person, club: clubs(:mudclub), kind: :athlete,
 			status: :active, joined_on: Date.current
 		)
 
@@ -140,7 +140,7 @@ class MembershipTest < ActiveSupport::TestCase
 		attach_test_image(person, filename: "a.png")
 
 		member = Membership.new(
-			person: person, club: clubs(:test_club), kind: :athlete,
+			person: person, club: clubs(:mudclub), kind: :athlete,
 			status: :active, joined_on: Date.current
 		)
 		own_blob = attach_test_image(member, filename: "own.png")

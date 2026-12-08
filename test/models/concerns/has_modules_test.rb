@@ -10,7 +10,7 @@ class HasModulesTest < ActiveSupport::TestCase
 	end
 
 	setup do
-		@host = DummyHost.find(clubs(:test_club).id)
+		@host = DummyHost.find(clubs(:mudclub).id)
 		@host.update_columns(settings: {})
 	end
 

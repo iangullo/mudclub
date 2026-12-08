@@ -3,7 +3,7 @@
 senior_a:
   name: Test Seniors
   nick: Senior A
-  club: test_club
+  club: mudclub
   sport: basketball
   season: current
   category: senior_mixed
@@ -13,7 +13,7 @@ senior_a:
 
 u18_male:
   name: U18 Male
-  club: test_club
+  club: mudclub
   sport: basketball
   season: previous
   category: u18_male
@@ -45,7 +45,7 @@ south_senior:
 
 u14_mixed:
   name: U14 Mixed
-  club: test_club
+  club: mudclub
   sport: basketball
   season: current
   category: u14_mixed
