@@ -46,6 +46,13 @@ module HomeHelper
 	end
 
 	def home_login_button
-		normal_button({ kind: :jump, url: "/users/sign_in", data: { turbo_frame: "_top" }, symbol: symbol_hash(:login, type: :button, size: "30x30"), label: User.act(:sign_in), d_class: "rounded bg-blue-900 text-white font-semibold hover:bg-blue-700 p-1" }, cols: 2)
+		normal_button(
+			{
+				kind: :jump, url: "/users/sign_in", data: { turbo_frame: "_top" },
+				symbol: symbol_hash(:login, type: :button, size: "30x30"),
+				label: User.act(:sign_in),
+				d_class: "rounded bg-blue-900 text-white font-semibold hover:bg-blue-700 p-1 text-center" },
+				cols: 2
+			)
 	end
 end
