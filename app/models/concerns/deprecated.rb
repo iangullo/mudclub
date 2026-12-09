@@ -19,6 +19,9 @@
 # frozen_string_literal: true
 
 # app/models/concerns/deprecated.rb
+# ================================================
+# Handle messaging on deprecated elements
+# ================================================
 module Deprecated
 	MODELS = {
 		Stat:   %i[player for_players for_player by_player fetch(player_id:)],

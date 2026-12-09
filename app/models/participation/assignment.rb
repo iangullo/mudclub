@@ -60,7 +60,7 @@ class Assignment < ApplicationRecord
 	#-------------------------------------
 	include Auditable
 	include Kinded
-	include Participatory
+	include Concerns::Participatory
 	include PropagatableAvatar
 
 	#-------------------------------------

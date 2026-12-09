@@ -17,7 +17,7 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/concerns/kinded.rb
-#
+# ================================================
 # Shared interface for models whose `kind` column is backed by a Catalog.
 #
 # The catalog is derived by convention: Document → Catalog::DocumentKinds.
@@ -27,7 +27,7 @@
 #     KIND_CATALOG = Catalog::CustomKinds	# optional
 #     include Kinded
 #   end
-#
+# ================================================
 module Kinded
 	extend ActiveSupport::Concern
 

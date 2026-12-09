@@ -17,7 +17,7 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/concerns/publishable.rb
-#
+# ================================================
 # Declares that a class is to be used for Draft editions
 # and can be published once completed
 # ================================================

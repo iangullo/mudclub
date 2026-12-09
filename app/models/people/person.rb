@@ -60,7 +60,7 @@ class Person < ApplicationRecord
 	# Included Modules
 	#-------------------------------------
 	include PgSearch::Model
-	include PersonData
+	include Concerns::PersonData
 
 	#-------------------------------------
 	# Validations

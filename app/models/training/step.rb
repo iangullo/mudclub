@@ -24,8 +24,8 @@ class Step < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
+	include Concerns::StepLike
 	include Draftable
-	include StepLike
 
 	#-------------------------------------
 	# Class relationships

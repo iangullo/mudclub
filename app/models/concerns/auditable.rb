@@ -19,7 +19,9 @@
 # frozen_string_literal: true
 
 # app/models/concerns/auditable.rb
-
+# ================================================
+# Future use for audit trails
+# ================================================
 module Auditable
 	extend ActiveSupport::Concern
 

@@ -19,9 +19,11 @@
 # frozen_string_literal: true
 
 # app/models/concerns/propagatable_avatar.rb
+# ================================================
 # Handles propagation of avatars between objects that are related
 # Synchronizing upstream on updates and copying from upstream if none
 # are defined for an object
+# ================================================
 module PropagatableAvatar
 	extend ActiveSupport::Concern
 

@@ -25,7 +25,7 @@ class DraftStep < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include StepLike
+	include Concerns::StepLike
 	include Publishable
 
 	#-------------------------------------

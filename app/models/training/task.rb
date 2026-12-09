@@ -15,38 +15,23 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+# ================================================
+# Training Session Task management
+# ================================================
 class Task < ApplicationRecord
-	localized_as "training.task"
+	#-------------------------------------
+	# Included modules
+	#-------------------------------------
+	include Concerns::SessionTaskLike
 
 	#-------------------------------------
 	# Class relationships
 	#-------------------------------------
-	self.inheritance_column = "not_sti"
 	belongs_to :event
-	belongs_to :drill
-	has_rich_text :remarks
-
-	# -------------------------------------
-	# Scopes
-	# -------------------------------------
-	acts_as_list column: :order, scope: :event
 
 	# -------------------------------------
 	# General API
 	# -------------------------------------
-
-	def to_s
-		self.drill ? self.drill.nice_string : Drill.val(:default)
-	end
-
-	def s_dur
-		self.duration.to_s + "\'"
-	end
-
-	def headstring(order = true)
-		"#{order ? (self.order.to_s.rjust(2, "0") + " - ") : ""}#{self} (#{self.s_dur})"
-	end
 
 	# Takes the input received from add/edit_task (f_object)
 	# rebuilds self with the data received data
@@ -55,14 +40,5 @@ class Task < ApplicationRecord
 		self.drill_id = f_object[:drill_id].to_i
 		self.duration = f_object[:duration].to_i
 		self.remarks  = f_object[:remarks] if f_object[:remarks]
-	end
-
-	# Takes the input received from add/edit task form (f_object)
-	# and either reads or creates a matching Task
-	def self.fetch(f_object)
-		res = Task.find_by(id: f_object[:id].to_i) if f_object[:id].present?
-		res = Task.new unless res
-		res.rebuild(f_object)
-		res
 	end
 end

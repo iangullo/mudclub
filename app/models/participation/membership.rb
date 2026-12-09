@@ -62,8 +62,8 @@ class Membership < ApplicationRecord
 	#-------------------------------------
 	include Auditable
 	include Kinded
-	include Participatory
-	include PersonBearing
+	include Concerns::Participatory
+	include Concerns::PersonBearing
 
 	#-------------------------------------
 	# Convenient delegations

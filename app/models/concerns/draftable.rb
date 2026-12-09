@@ -17,7 +17,7 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/concerns/draftable.rb
-#
+# ================================================
 # Declares that a class can be edited using
 # Auxiliary Draft models
 # ================================================

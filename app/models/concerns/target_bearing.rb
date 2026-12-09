@@ -19,6 +19,7 @@
 # app/models/concerns/target_bearing.rb
 # ================================================
 # Shared behaviour for Target-related models
+# ================================================
 module TargetBearing
 	extend ActiveSupport::Concern
 

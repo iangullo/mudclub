@@ -17,14 +17,14 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/concerns/has_settings.rb
-#
+# ================================================
 # Shared storage contract for models that persist configuration in a JSON
 # `settings` column. Provides symbol-keyed reads, string-keyed storage,
 # and a merge-and-persist helper.
 #
 # Does NOT provide module logic — that lives in HasModules, which depends
 # on this concern being included first.
-
+# ================================================
 module HasSettings
 	extend ActiveSupport::Concern
 

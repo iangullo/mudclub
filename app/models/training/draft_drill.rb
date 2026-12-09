@@ -33,7 +33,7 @@ class DraftDrill < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include DrillLike
+	include Concerns::DrillLike
 	include Publishable
 
 	#-------------------------------------

@@ -17,7 +17,7 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/concerns/has_modules.rb
-#
+# ================================================
 # Shared interface for models that can be configured with
 # optional MudClub modules (Server, Club, …).
 #
@@ -25,7 +25,7 @@
 #   * a `settings` reader returning a Hash
 #   * an `update_settings!(attrs)` mutator that persists a merge
 #   * a `modules_key` class_attribute (provided below)
-
+# ================================================
 module HasModules
 	extend ActiveSupport::Concern
 

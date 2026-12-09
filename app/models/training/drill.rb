@@ -41,7 +41,7 @@ class Drill < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include DrillLike
+	include Concerns::DrillLike
 	include Draftable
 
 	#-------------------------------------

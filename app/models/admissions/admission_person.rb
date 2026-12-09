@@ -27,7 +27,7 @@ class AdmissionPerson < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include PersonData
+	include Concerns::PersonData
 
 	#-------------------------------------
 	# Validations

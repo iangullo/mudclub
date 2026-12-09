@@ -20,6 +20,7 @@
 # ================================================
 # Shared behaviour for Objects that add focused/aspec to targets
 # namely DrillTarget, DraftDrillTarget, EventTarget & TeamTarget
+# ================================================
 module FocusedTargetBearing
 	extend ActiveSupport::Concern
 

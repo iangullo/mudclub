@@ -18,7 +18,8 @@
 #
 # frozen_string_literal: true
 
-#
+#	app/models/concerns/localizable.rb
+# ================================================
 # Localizable
 #
 # Shared localization API for models, catalogs, UI concepts and other domain objects.
@@ -44,7 +45,7 @@
 #   Club.term(:athlete)
 #   Club.term(:athlete, :plural)
 #   Club.term(:coach, :short)
-#
+# ================================================
 module Localizable
 	extend ActiveSupport::Concern
 

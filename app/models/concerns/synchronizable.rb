@@ -17,7 +17,7 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/concerns/synchronizable.rb
-#
+# ================================================
 # Declares that an object can synchronize its data with
 # another of a different (published) class
 # ================================================

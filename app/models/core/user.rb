@@ -37,7 +37,7 @@ class User < ApplicationRecord
 	# Included Modules
 	#-------------------------------------
 	include HasSettings
-	include PersonBearing
+	include Concerns::PersonBearing
 
 	# ---------------------------------------------------------------------------
 	# Delegate to Person, which derives from Participation
