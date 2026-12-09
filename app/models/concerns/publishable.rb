@@ -23,7 +23,6 @@
 # ================================================
 module Publishable
 	extend ActiveSupport::Concern
-	include Synchronizable
 
 	# -------------------------------------------------------------------------
 	# Ensure loading of...
@@ -38,6 +37,11 @@ module Publishable
 
 		belongs_to :published, class_name: published_type, optional: true
 	end
+
+	#-------------------------------------
+	# Additional concerns to include
+	#-------------------------------------
+	include DomainEntity
 
 	# -------------------------------------------------------------------------
 	# Public API
@@ -54,7 +58,12 @@ module Publishable
 			draft.save!
 			draft
 		end
+
+		def published_class = name.delete_prefix("Draft").constantize
 	end
+
+	# Instance-level convenience mirror of the class method.
+	def published_class = self.class.published_class
 
 	# Status accessors
 	def canonical?        = false
@@ -91,7 +100,61 @@ module Publishable
 	  "#{action}_#{published_class.model_name.route_key}_path"
 	end
 
+	# -------------------------------------------------------------------------
+	# Publishing support
+	# -------------------------------------------------------------------------
+	def copy_from!(source, save: true)
+		raise ArgumentError, "source needs to be a #{published_class}" unless source.is_a?(published_class)
+		copy!(source, self, save:)
+	end
+
+	def copy_to!(destination, save: true)
+		raise ArgumentError, "destination needs to be a #{published_class}" unless destination.is_a?(published_class)
+		copy!(self, destination, save:)
+	end
+
 	private
+		# symmetrical copy abstraction
+		def copy!(source, destination, save: true)
+			copy_attributes!(source, destination)
+			copy_associations!(source, destination)
+			copy_children!(source, destination)
+
+			destination.save! if save
+
+			destination
+		end
+
+		def copy_associations!(source, destination)
+			source.class.reflect_on_all_associations(:belongs_to).each do |assoc|
+				next unless destination.respond_to?("#{assoc.name}=")
+
+				destination.public_send(
+					"#{assoc.name}=",
+					source.public_send(assoc.name)
+				)
+			end
+		end
+
+		# Copy ordinary ActiveRecord attributes.
+		def copy_attributes!(source, destination)
+			attrs = source.attributes.slice(
+				*(source.attribute_names & destination.attribute_names)
+			)
+
+			attrs.except!(
+				*source.class.identity_attributes,
+				*foreign_key_attributes(source)
+			)
+
+			destination.assign_attributes(attrs)
+		end
+
+		# should be overriden by any Synchronizable class
+		# to specify the right flow
+		def copy_children!(source, destination)
+		end
+
 		# uniform way to synchronize collections from source to destination
 		def copy_collection!(source_scope, destination_scope, link: false)
 			kept = []
@@ -115,6 +178,11 @@ module Publishable
 			kept.each(&:save!)
 		end
 
+		# return nil unless object is a draft
+		def draft_object(object)
+			object if object.respond_to?(:draft?) && object.draft?
+		end
+
 		# Uniform convenience method to seek the correct
 		# child to be included in a copy_collection! method
 		def find_matching_child(src, destination_scope)
@@ -122,6 +190,12 @@ module Publishable
 				destination_scope.find_by(id: src.published_id) :
 				destination_scope.find_by(published: src)
 			child || destination_scope.build
+		end
+
+		def foreign_key_attributes(record)
+			record.class.reflect_on_all_associations
+				.select { |a| a.macro == :belongs_to }
+				.map { |a| a.foreign_key.to_s }
 		end
 
 		def publication_candidate

@@ -26,6 +26,10 @@ module DomainEntity
 	extend ActiveSupport::Concern
 
 	class_methods do
+		def identity_attributes
+			%w[id uuid legacy_id]
+		end
+
 		def public_key
 			columns_hash["uuid"] ? :uuid : primary_key.to_sym
 		end

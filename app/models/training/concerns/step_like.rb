@@ -39,11 +39,6 @@ module Concerns
 		end
 
 		#-------------------------------------
-		# Additional concerns to include
-		#-------------------------------------
-		include DomainEntity
-
-		#-------------------------------------
 		# Publicly shared API
 		#-------------------------------------
 		def has_text?

@@ -41,11 +41,6 @@ module Concerns
 			acts_as_list column: :order, scope: :event
 		end
 
-		#-------------------------------------
-		# Additional concerns to include
-		#-------------------------------------
-		include DomainEntity
-
 		# -------------------------------------
 		# General API
 		# -------------------------------------

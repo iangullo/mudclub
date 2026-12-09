@@ -4,20 +4,6 @@ require "test_helper"
 # Test-only models. Defined at top level so that
 # `name.delete_prefix("Draft").constantize` resolves correctly.
 # =============================================================================
-class SyncSource < ApplicationRecord
-	self.table_name = "sync_test_sources"
-end
-
-class DraftSyncSource < ApplicationRecord
-	self.table_name = "draft_sync_test_sources"
-	include Synchronizable
-
-	belongs_to :published, class_name: "SyncSource", optional: true
-
-	def draft? = true
-	def canonical? = false
-end
-
 class PubSource < ApplicationRecord
 	self.table_name = "pub_test_sources"
 	include Draftable
@@ -35,58 +21,6 @@ end
 # =============================================================================
 class ConcernsBaseTest < ActiveSupport::TestCase
 	self.fixture_table_names = []
-end
-
-# =============================================================================
-# Synchronizable
-# =============================================================================
-class SynchronizableConcernTest < ConcernsBaseTest
-	test "published_class returns the non-draft class" do
-		assert_equal SyncSource, DraftSyncSource.published_class
-		assert_equal SyncSource, DraftSyncSource.new.published_class
-	end
-
-	test "copy_from! raises when source is not the published class" do
-		assert_raises(ArgumentError) do
-			DraftSyncSource.new.copy_from!(DraftSyncSource.new)
-		end
-	end
-
-	test "copy_to! raises when destination is not the published class" do
-		assert_raises(ArgumentError) do
-			DraftSyncSource.new.copy_to!(DraftSyncSource.new)
-		end
-	end
-
-	test "copy_from! copies common attributes" do
-		source = SyncSource.create!(name: "Alpha", notes: "body")
-		draft  = DraftSyncSource.new
-		draft.copy_from!(source)
-		assert_equal "Alpha", draft.name
-		assert_equal "body",  draft.notes
-	end
-
-	test "copy_to! copies common attributes" do
-		draft = DraftSyncSource.new(name: "Beta", notes: "payload")
-		dest  = SyncSource.new
-		draft.copy_to!(dest)
-		assert_equal "Beta",    dest.name
-		assert_equal "payload", dest.notes
-	end
-
-	test "copy_from! returns the draft" do
-		source = SyncSource.create!(name: "Alpha")
-		draft  = DraftSyncSource.new
-
-		assert_same draft, draft.copy_from!(source)
-	end
-
-	test "copy_to! returns the destination" do
-		draft = DraftSyncSource.new(name: "Alpha")
-		dest  = SyncSource.new
-
-		assert_same dest, draft.copy_to!(dest)
-	end
 end
 
 # =============================================================================
@@ -114,6 +48,57 @@ class PublishableConcernTest < ConcernsBaseTest
 		refute draft.ready_for_commit?
 	end
 
+	test "published_class returns the non-draft class" do
+		assert_equal PubSource, DraftPubSource.published_class
+		assert_equal PubSource, DraftPubSource.new.published_class
+	end
+
+	test "copy_from! raises when source is not the published class" do
+		assert_raises(ArgumentError) do
+			DraftPubSource.new.copy_from!(DraftPubSource.new)
+		end
+	end
+
+	test "copy_to! raises when destination is not the published class" do
+		assert_raises(ArgumentError) do
+			DraftPubSource.new.copy_to!(DraftPubSource.new)
+		end
+	end
+
+	test "copy_from! copies common attributes" do
+		source = PubSource.create!(name: "Alpha", notes: "Body")
+		draft  = DraftPubSource.new
+
+		draft.copy_from!(source)
+
+		assert_equal "Alpha", draft.name
+		assert_equal "Body",  draft.notes
+	end
+
+	test "copy_to! copies common attributes" do
+		draft = DraftPubSource.new(name: "Beta", notes: "Payload")
+		dest  = PubSource.new
+
+		draft.copy_to!(dest)
+
+		assert_equal "Beta",    dest.name
+		assert_equal "Payload", dest.notes
+	end
+
+	test "copy_from! returns the draft" do
+		source = PubSource.create!(name: "Alpha")
+		draft  = DraftPubSource.new
+
+		assert_same draft, draft.copy_from!(source)
+	end
+
+	test "copy_to! returns the destination" do
+		draft = DraftPubSource.new(name: "Alpha")
+		dest  = PubSource.new
+
+		assert_same dest, draft.copy_to!(dest)
+	end
+
 	test "build_from! creates a persisted draft linked to source" do
 		source = PubSource.create!(name: "Alpha", notes: "Body")
 		draft  = DraftPubSource.build_from!(source)
@@ -122,6 +107,15 @@ class PublishableConcernTest < ConcernsBaseTest
 		assert_equal source,    draft.published
 		assert_equal "Alpha",   draft.name
 		assert_equal "Body",    draft.notes
+	end
+
+	test "build_from! delegates to copy_from!" do
+		source = PubSource.create!(name: "Alpha", notes: "Body")
+
+		draft = DraftPubSource.build_from!(source)
+
+		assert_equal "Alpha", draft.name
+		assert_equal "Body",  draft.notes
 	end
 
 	test "publish! creates a new published record when none exists" do
