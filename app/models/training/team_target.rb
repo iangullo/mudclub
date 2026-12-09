@@ -21,7 +21,7 @@
 # Team targets for monthly and yearly development
 class TeamTarget < ApplicationRecord
 	#-------------------------------------
-	# Included Modules
+	# Included concerns
 	#-------------------------------------
 	include FocusedTargetBearing
 

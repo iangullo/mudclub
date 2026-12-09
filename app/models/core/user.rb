@@ -34,8 +34,9 @@ class User < ApplicationRecord
 	has_many :user_actions, dependent: :destroy
 
 	#-------------------------------------
-	# Included Modules
+	# Included concerns
 	#-------------------------------------
+	include DomainEntity
 	include HasSettings
 	include Concerns::PersonBearing
 

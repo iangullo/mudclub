@@ -24,6 +24,14 @@ module Concerns
 	module Participatory
 		extend ActiveSupport::Concern
 
+
+		#-------------------------------------
+		# Other included Concerns
+		#-------------------------------------
+		include Auditable
+		include DomainEntity
+		include Kinded
+
 		included do
 			enum :status, {
 				pending: 0,

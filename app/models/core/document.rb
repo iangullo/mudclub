@@ -47,6 +47,7 @@ class Document < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
+	include DomainEntity
 	include Kinded
 
 	#-------------------------------------

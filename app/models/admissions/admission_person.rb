@@ -25,8 +25,9 @@ class AdmissionPerson < ApplicationRecord
 	self.inheritance_column = "not_sti"
 
 	#-------------------------------------
-	# Included Modules
+	# Included Concerns
 	#-------------------------------------
+	include DomainEntity
 	include Concerns::PersonData
 
 	#-------------------------------------

@@ -1,14 +1,17 @@
 attack:
+  uuid: 00000000-0000-0000-0000-000000000001
   concept: Attack
   focus: 1
   aspect: 1
 
 passing:
+  uuid: 00000000-0000-0000-0000-000000000002
   concept: Passing
   focus: 1
   aspect: 2
 
 transition:
+  uuid: 00000000-0000-0000-0000-000000000003
   concept: Transition
   focus: 1
   aspect: 2

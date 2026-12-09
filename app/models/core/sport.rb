@@ -24,6 +24,7 @@
 #
 class Sport < ApplicationRecord
 	localized_as "core.sport"
+
 	CATALOGS = {
 		drill_categories: Catalog::Sport::DrillCategories,
 		court_modes:      Catalog::Sport::CourtModes,

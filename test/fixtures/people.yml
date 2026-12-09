@@ -1,10 +1,12 @@
 # dni / email / phone are unique per Person → distinct values per label.
 system_placeholder:
   id: 0
+  uuid: 00000000-0000-0000-0000-000000000001
   name: "System"
   surname: "Placeholder"
 
 alice:
+  uuid: 00000000-0000-0000-0000-000000000002
   name: "Alice"
   surname: "Admin"
   nick: "alice"
@@ -15,6 +17,7 @@ alice:
   user: alice
 
 bob:
+  uuid: 00000000-0000-0000-0000-000000000003
   name: "Bob"
   surname: "Player"
   nick: "bob"

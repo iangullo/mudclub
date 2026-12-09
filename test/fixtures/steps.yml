@@ -1,10 +1,12 @@
 # test/fixtures/steps.yml
 warmup_step_1:
+  uuid: 00000000-0000-0000-0000-000000000001
   drill: warmup # ← adjust to your Drill fixture label — currently `warmup`
   order: 1
   svgdata: { paths: [], symbols: [], viewBox: { width: 1000, height: 600 } }
 
 warmup_step_2:
+  uuid: 00000000-0000-0000-0000-000000000002
   drill: warmup
   order: 2
   svgdata: {}

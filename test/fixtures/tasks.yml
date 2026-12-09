@@ -1,11 +1,13 @@
 # test/fixtures/tasks.yml
 warmup_1:
+  uuid: 00000000-0000-0000-0000-000000000001
   event: train_north
   drill: warmup
   order: 1
   duration: 600
 
 warmup_2:
+  uuid: 00000000-0000-0000-0000-000000000002
   event: train_north
   drill: warmup
   order: 2

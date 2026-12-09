@@ -33,6 +33,7 @@ class Stat < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
+	include DomainEntity
 	include Kinded
 
 	#-------------------------------------

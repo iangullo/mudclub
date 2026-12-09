@@ -1,5 +1,6 @@
 # test/fixtures/clubs.yml
 mudclub:
+  uuid: 00000000-0000-0000-0000-000000000001
   name: MudClub sports
   nick: MudClub
   email: info@mudclub.org
@@ -8,6 +9,7 @@ mudclub:
   public: true
 
 north:
+  uuid: 00000000-0000-0000-0000-000000000002
   name: "Northside Sports Club"
   nick: "NSC"
   email: "info-north@mudclub.test"
@@ -16,6 +18,7 @@ north:
   public: false
 
 south:
+  uuid: 00000000-0000-0000-0000-000000000003
   name: "Southside Sports Club"
   nick: "SSC"
   email: "info-south@mudclub.test"
@@ -24,6 +27,7 @@ south:
   public: false
 
 public_approved:
+  uuid: 00000000-0000-0000-0000-000000000004
   name: Approved Club
   nick: PAC
   public: true

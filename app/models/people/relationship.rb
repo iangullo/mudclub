@@ -44,8 +44,9 @@ class Relationship < ApplicationRecord
 	validate :related_person_must_be_valid
 
 	#-------------------------------------
-	# Included Modules
+	# Included Concerns
 	#-------------------------------------
+	include DomainEntity
 	include Kinded
 
 	#-------------------------------------

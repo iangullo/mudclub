@@ -22,6 +22,11 @@ class Team < ApplicationRecord
 	before_destroy :unlink
 
 	#-------------------------------------
+	# Included concerns
+	#-------------------------------------
+	include DomainEntity
+
+	#-------------------------------------
 	# Object relationships
 	#-------------------------------------
 	belongs_to :club
@@ -61,7 +66,6 @@ class Team < ApplicationRecord
 	scope :for_season, ->(season) { filter_by_id(:season_id, season) }
 	scope :for_club,	 ->(club) { filter_by_id(:club_id, club)	}
 	FILTER_PARAMS = %i[club_id season_id].freeze
-
 
 	#-------------------------------------
 	# Team common strings

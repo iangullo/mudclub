@@ -68,6 +68,7 @@ class Club < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
+	include DomainEntity
 	include HasSettings
 	include HasModules
 

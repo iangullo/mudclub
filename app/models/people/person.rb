@@ -57,8 +57,9 @@ class Person < ApplicationRecord
 					dependent: :nullify
 
 	#-------------------------------------
-	# Included Modules
+	# Included Concerns
 	#-------------------------------------
+	include DomainEntity
 	include PgSearch::Model
 	include Concerns::PersonData
 

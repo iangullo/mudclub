@@ -24,6 +24,11 @@ class Target < ApplicationRecord
 	localized_as "training.target"
 
 	#-------------------------------------
+	# Included concerns
+	#-------------------------------------
+	include DomainEntity
+
+	#-------------------------------------
 	# Class relationships
 	#-------------------------------------
 	has_many :team_targets

@@ -1,8 +1,10 @@
 warmup_attack:
+  uuid: 00000000-0000-0000-0000-000000000001
   drill: warmup
   target: attack
   priority: 1
 warmup_transition:
+  uuid: 00000000-0000-0000-0000-000000000002
   drill: warmup
   target: transition
   priority: 2

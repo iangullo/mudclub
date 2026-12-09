@@ -21,6 +21,11 @@ class Location < ApplicationRecord
 	before_destroy :unlink
 
 	#-------------------------------------
+	# Included Concerns
+	#-------------------------------------
+	include DomainEntity
+
+	#-------------------------------------
 	# Associations
 	#-------------------------------------
 	self.inheritance_column = "not_sti"

@@ -1,6 +1,7 @@
 # test/fixtures/teams.yml
 # Teams belong to clubs via FK. Use identify(:label) — never a literal integer.
 senior_a:
+  uuid: 00000000-0000-0000-0000-000000000001
   name: Test Seniors
   nick: Senior A
   club: mudclub
@@ -12,6 +13,7 @@ senior_a:
   locked: false
 
 u18_male:
+  uuid: 00000000-0000-0000-0000-000000000002
   name: U18 Male
   club: mudclub
   sport: basketball
@@ -22,6 +24,7 @@ u18_male:
   locked: true
 
 north_senior:
+  uuid: 00000000-0000-0000-0000-000000000003
   name: "Northside Senior"
   nick: "NSC-A"
   club: north
@@ -33,6 +36,7 @@ north_senior:
   locked: false
 
 south_senior:
+  uuid: 00000000-0000-0000-0000-000000000004
   name: "Southside Senior"
   nick: "SSC-A"
   club: south
@@ -44,6 +48,7 @@ south_senior:
   locked: false
 
 u14_mixed:
+  uuid: 00000000-0000-0000-0000-000000000005
   name: U14 Mixed
   club: mudclub
   sport: basketball

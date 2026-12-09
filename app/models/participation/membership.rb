@@ -57,11 +57,10 @@ class Membership < ApplicationRecord
 
 	validate :kind_cannot_change, on: :update
 
+
 	#-------------------------------------
-	# Included Modules
+	# Included Concerns
 	#-------------------------------------
-	include Auditable
-	include Kinded
 	include Concerns::Participatory
 	include Concerns::PersonBearing
 

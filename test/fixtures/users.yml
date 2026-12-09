@@ -1,5 +1,6 @@
 # tests/fixtures/users.yml
 admin_user:
+  uuid: 00000000-0000-0000-0000-000000000001
   email: "admin@mudclub.test"
   encrypted_password: "$2a$04$abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXZ"
   person: bob
@@ -7,6 +8,7 @@ admin_user:
   role: 0
 
 alice:
+  uuid: 00000000-0000-0000-0000-000000000002
   email: "alice@mudclub.test"
   encrypted_password: "$2a$04$abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY"
   person: alice

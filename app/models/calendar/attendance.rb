@@ -24,6 +24,11 @@ class Attendance < ApplicationRecord
 	localized_as "calendar.attendance"
 
 	#-------------------------------------
+	# Included concerns
+	#-------------------------------------
+	include DomainEntity
+
+	#-------------------------------------
 	# Associations
 	#-------------------------------------
 	belongs_to :event

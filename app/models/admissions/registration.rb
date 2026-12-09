@@ -23,6 +23,11 @@
 class Registration < ApplicationRecord
 	localized_as "admissions.registration"
 
+	#-------------------------------------
+	# Included Concerns
+	#-------------------------------------
+	include DomainEntity
+
 	before_create :set_access_token_expiry
 
 	# Only registrations that are still in play for anonymous access.

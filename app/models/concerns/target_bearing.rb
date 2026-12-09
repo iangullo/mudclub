@@ -35,6 +35,11 @@ module TargetBearing
 		accepts_nested_attributes_for :target, reject_if: :all_blank
 	end
 
+	#-------------------------------------
+	# Additional concerns to include
+	#-------------------------------------
+	include DomainEntity
+
 	# -------------------------------------------------------------------------
 	# Public API
 	# -------------------------------------------------------------------------

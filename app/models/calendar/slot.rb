@@ -21,6 +21,11 @@ class Slot < ApplicationRecord
 	before_destroy :unlink
 
 	#-------------------------------------
+	# Included concerns
+	#-------------------------------------
+	include DomainEntity
+
+	#-------------------------------------
 	# Associations
 	#-------------------------------------
 	self.inheritance_column = "not_sti"

@@ -24,6 +24,11 @@ class RegistrationMessage < ApplicationRecord
 	localized_as "admissions.registration_message"
 
 	#-------------------------------------
+	# Included concerns
+	#-------------------------------------
+	include DomainEntity
+
+	#-------------------------------------
 	# Class relationships
 	#-------------------------------------
 	belongs_to :registration, inverse_of: :messages

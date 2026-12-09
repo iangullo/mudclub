@@ -56,10 +56,8 @@ class Assignment < ApplicationRecord
 					 to: :membership
 
 	#-------------------------------------
-	# Included Modules
+	# Included Concerns
 	#-------------------------------------
-	include Auditable
-	include Kinded
 	include Concerns::Participatory
 	include PropagatableAvatar
 

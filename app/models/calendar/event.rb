@@ -58,6 +58,7 @@ class Event < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
+	include DomainEntity
 	include Kinded
 
 	#-------------------------------------

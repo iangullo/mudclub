@@ -20,6 +20,11 @@ class UserAction < ApplicationRecord
 	localized_as "core.user_action"
 
 	#-------------------------------------
+	# Included concerns
+	#-------------------------------------
+	include DomainEntity
+
+	#-------------------------------------
 	# Associations
 	#-------------------------------------
 	self.inheritance_column = "not_sti"

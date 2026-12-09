@@ -23,6 +23,7 @@ class EventTarget < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
+	include DomainEntity
 	include FocusedTargetBearing
 
 	#-------------------------------------

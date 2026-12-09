@@ -20,7 +20,7 @@
 # ================================================
 class Task < ApplicationRecord
 	#-------------------------------------
-	# Included modules
+	# Included concerns
 	#-------------------------------------
 	include Concerns::SessionTaskLike
 
