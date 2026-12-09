@@ -17,12 +17,12 @@
 # contact email - iangullo@gmail.com.
 #
 
-# app/models/training/concerns/session_task_like.rb
+# app/models/training/concerns/task_like.rb
 # ================================================
 # Shared behaviour for Training Session task-related models
 # ================================================
 module Concerns
-	module SessionTaskLike
+	module TaskLike
 		extend ActiveSupport::Concern
 
 		#-------------------------------------

@@ -22,7 +22,8 @@ class Task < ApplicationRecord
 	#-------------------------------------
 	# Included concerns
 	#-------------------------------------
-	include Concerns::SessionTaskLike
+	include Concerns::TaskLike
+	include Draftable
 
 	#-------------------------------------
 	# Class relationships
