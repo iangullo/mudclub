@@ -117,7 +117,7 @@ class EventPresenter
 			if task.drill.steps.empty?
 				res << [ { kind: :text, value: task.drill.description } ]
 			else
-				res << [ { kind: :steps, steps: task.drill.steps, court: task.drill.court_mode } ]
+				res << [ { kind: :steps, steps: task.drill.steps, court: task.drill.court_key } ]
 			end
 
 			if task.remarks?
