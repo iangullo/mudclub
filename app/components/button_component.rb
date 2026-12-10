@@ -73,7 +73,7 @@ class ButtonComponent < ApplicationComponent
 
 		anonymize: {
 			style: :danger, frame: "_top", method: :patch, confirm: :anonymize,
-			auto_label: true, bold: true
+			auto_label: true, bold: true, symbol: :anonymize
 		},
 
 		clear: {
