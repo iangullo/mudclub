@@ -1,9 +1,9 @@
 require "test_helper"
 
-class EventPresenter::MatchTest < ActiveSupport::TestCase
+class Calendar::EventPresenter::MatchTest < ActiveSupport::TestCase
 	def setup
 		@event = FakeEvent.new(kind: :match, label: "Match", date_string: "15/01/2026")
-		@kind  = EventPresenter::Match.new(@event)
+		@kind  = Calendar::EventPresenter::Match.new(@event)
 	end
 
 	test "#created_notice includes kind label and title" do
@@ -13,10 +13,10 @@ class EventPresenter::MatchTest < ActiveSupport::TestCase
 	end
 end
 
-class EventPresenter::CompetitionTest < ActiveSupport::TestCase
+class Calendar::EventPresenter::CompetitionTest < ActiveSupport::TestCase
 	test "inherits Match#created_notice" do
 		event = FakeEvent.new(kind: :competition,
 			label: "Competition", date_string: "15/01/2026")
-		assert_includes EventPresenter::Competition.new(event).created_notice, "Competition"
+		assert_includes Calendar::EventPresenter::Competition.new(event).created_notice, "Competition"
 	end
 end

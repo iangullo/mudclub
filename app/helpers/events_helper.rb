@@ -41,11 +41,11 @@ module EventsHelper
 	def event_attendance_form
 		res = [ [
 			gap_item(2),
-			{ kind: :side_cell, value: @event.kind_match? ? @event.term(:match, :roster) : Attendance.label, align: :left }
+			{ kind: :side_cell, value: @event.kind_match? ? @event.term(:match, :roster) : Calendar::Attendance.label, align: :left }
 		] ]
 		res << [
 			gap_item(2),
-			{ kind: :select_checkboxes, key: :athlete_assignment_ids, options: @team.athletes.active.by_number }
+			{ kind: :select_checkboxes, key: :athlete_assignment_ids, options: @team.athletes(on: @event.start_date).by_number }
 		]
 		res << [ hidden_input(:rdx, @rdx) ] if @rdx
 		res << [ hidden_input(:team_id, @teamid) ] if @teamid
@@ -118,7 +118,7 @@ module EventsHelper
 
 	# return icon and top of fields definition
 	def event_index_title(team: nil, season: nil)
-		title    = (team ? team.nick : (season ? season.name : Calendar.label))
+		title    = (team ? team.nick : (season ? season.name : Calendar::I18n.label))
 		subtitle = (team ? team.category.name : Category.val(:all))
 		res      = title_start(icon: symbol_hash(:calendar), title:, subtitle:)
 		res     += [ [ gap_item(1), string_item(team.division.name + " (#{team.season.name})") ] ] if team
@@ -139,9 +139,9 @@ module EventsHelper
 		end
 
 		title = [
-			{ kind: :normal, value: Calendar.fld(:date), align: :center },
-			{ kind: :normal, value: Calendar.fld(:time), align: :center },
-			{ kind: :normal, value: Event.label, cols: 4 }
+			{ kind: :normal, value: Calendar::I18n.fld(:date), align: :center },
+			{ kind: :normal, value: Calendar::I18n.fld(:time), align: :center },
+			{ kind: :normal, value: Calendar::Event.label, cols: 4 }
 		]
 		rows    = event_rows(events:, season_id:)
 		[ event_list_toprow(obj), [ table_item(title:, rows:, cols: 4) ] ]
@@ -191,7 +191,7 @@ module EventsHelper
 			calendurl = clubevent ? club_events_path(obj, season_id: @season&.id) : club_team_events_path(obj.club, obj)
 			toprow = [	#  top row above the table
 				normal_button(
-					{ kind: :link, symbol: :calendar, label: Calendar.label, size: "30x30", url: calendurl },
+					{ kind: :link, symbol: :calendar, label: Calendar::I18n.label, size: "30x30", url: calendurl },
 					class: "align-middle text-indigo-900"
 				)
 			]
@@ -201,7 +201,7 @@ module EventsHelper
 			toprow += [	# team events--> add a team_attendance button
 				gap_item(8),
 				normal_button(
-					{ kind: :link, symbol: :attendance, label: Attendance.label, flip: true, size: "30x30", url: path_for(obj, action: :attendance), align: :right, frame: :modal },
+					{ kind: :link, symbol: :attendance, label: Calendar::Attendance.label, flip: true, size: "30x30", url: path_for(obj, action: :attendance), align: :right, frame: :modal },
 					class: "align-middle text-indigo-900"
 				)
 			] unless clubevent
@@ -242,11 +242,11 @@ module EventsHelper
 				h_fields << hidden_input(:kind, @event.kind)
 				res << h_fields
 			else
-				res[0] << normal_button({ kind: :link, symbol: symbol_hash(:calendar), url: path_for(@event, format: :ics), title: Event.act(:add) })
+				res[0] << normal_button({ kind: :link, symbol: symbol_hash(:calendar), url: path_for(@event, format: :ics), title: Calendar::Event.act(:add) })
 				res[0] << { kind: :string, value: @event.date_string }
 				if @event.specific.has_time?
 					res[1] << gap_item if @task
-					res[1] << symbol_item(:clock, { title: Calendar.fld(:time) })
+					res[1] << symbol_item(:clock, { title: Calendar::I18n.fld(:time) })
 					res[1] << { kind: :string, value: @event.time_string }
 				end
 			end
@@ -261,9 +261,9 @@ module EventsHelper
 				normal_button({ kind: :add, url: new_path_for(@club, :event, kind: :holiday), frame: :modal })
 			when Team # new team event
 				button = { kind: :add, name: "add-event", options: [] }
-				button[:options] << { label: Event.kind_label(:training), url: new_path_for(@team, :event, kind: :training), data: { turbo_frame: :modal } }
-				button[:options] << { label: Event.kind_label(:match), url: new_path_for(@team, :event, kind: :match), data: { turbo_frame: :modal } }
-				button[:options] << { label: Event.kind_label(:holiday), url: new_path_for(@team, :event, kind: :holiday), data: { turbo_frame: :modal } }
+				button[:options] << { label: Calendar::Event.kind_label(:training), url: new_path_for(@team, :event, kind: :training), data: { turbo_frame: :modal } }
+				button[:options] << { label: Calendar::Event.kind_label(:match), url: new_path_for(@team, :event, kind: :match), data: { turbo_frame: :modal } }
+				button[:options] << { label: Calendar::Event.kind_label(:holiday), url: new_path_for(@team, :event, kind: :holiday), data: { turbo_frame: :modal } }
 				dropdown_button(button, class: "bg-white")
 			else
 				nil

@@ -17,17 +17,17 @@
 # contact email - iangullo@gmail.com.
 #
 # Managament of training slots for clubs - timetables
-class SlotsController < ApplicationController
+class Calendar::SlotsController < ApplicationController
 	before_action :set_slot, only: [ :show, :edit, :update, :destroy ]
 
 
 	# GET /clubs/x/slots or /clubs/x/slots.json
 	def index
-		@policy = check_policy!(SlotPolicy, club: @club)
+		@policy = check_policy!(Calendar::SlotPolicy, club: @club)
 
 		@locations = Location.search(club_id: @club&.id).practice.order(name: :asc)
 		@location  = Location.find_by_id(params[:location_id]) || @locations.first
-		title      = helpers.slot_title(title: Slot.label(:plural))
+		title      = helpers.slot_title(title: Calendar::Slot.label(:plural))
 		title     << helpers.slot_search_bar(true)
 		@title    = create_fields(title)
 		week_view if @location
@@ -37,7 +37,7 @@ class SlotsController < ApplicationController
 
 	# GET /clubs/x/slots/1 or /clubs/x/slots/1.json
 	def show
-		@policy = check_policy!(SlotPolicy, club: @club, record: @slot)
+		@policy = check_policy!(Calendar::SlotPolicy, club: @club, record: @slot)
 
 		@title   = create_fields(helpers.slot_title(title: @slot.team.to_s, subtitle: @slot.team.season.name))
 		@fields  = create_fields(helpers.slot_show)
@@ -46,30 +46,37 @@ class SlotsController < ApplicationController
 
 	# GET /clubs/x/slots/new
 	def new
-		@policy = check_policy!(SlotPolicy, club: @club)
+		@policy = check_policy!(Calendar::SlotPolicy, club: @club)
 
 		set_location
-		@slot = Slot.new(season_id: @season.id, location_id: @location.id, wday: 1, start: Time.new(2021, 8, 30, 17, 00), duration: 90, team_id: 0)
+		@slot = Calendar::Slot.new(
+			season_id:   @season.id,
+			location_id: @location.id,
+			wday:        1,
+			start:       Time.new(2021, 8, 30, 17, 00),
+			duration:    90,
+			team_id:      0
+		)
 		prepare_form(:new)
 	end
 
 	# GET /clubs/x/slots/1/edit
 	def edit
-		@policy = check_policy!(SlotPolicy, club: @club, record: @slot)
+		@policy = check_policy!(Calendar::SlotPolicy, club: @club, record: @slot)
 
 		prepare_form(:edit)
 	end
 
 	# POST /clubs/x/slots or /clubs/x/slots.json
 	def create
-		@policy = check_policy!(SlotPolicy, club: @club)
+		@policy = check_policy!(Calendar::SlotPolicy, club: @club)
 
-		@slot = Slot.new(start: Time.new(2021, 8, 30, 17, 00)) unless @slot
+		@slot = Calendar::Slot.new(start: Time.new(2021, 8, 30, 17, 00)) unless @slot
 		respond_to do |format|
 			@slot.rebuild(slot_params) # rebuild @slot
 			if @slot.changed?
 				if @slot.save # try to store
-					a_desc = "#{Slot.msg(:created)} '#{@slot}'"
+					a_desc = "#{Calendar::Slot.msg(:created)} '#{@slot}'"
 					register_action(:created, a_desc, url: path_for(@slot), modal: true)
 					format.html { redirect_to crud_return, notice: helpers.flash_message(a_desc, "success"), data: { turbo_action: "replace" } }
 					format.json { render :index, status: :created, location: @slot }
@@ -87,14 +94,14 @@ class SlotsController < ApplicationController
 
 	# PATCH/PUT /clubs/x/slots/1 or /clubs/x/slots/1.json
 	def update
-		@policy = check_policy!(SlotPolicy, club: @club, record: @slot)
+		@policy = check_policy!(Calendar::SlotPolicy, club: @club, record: @slot)
 
 		respond_to do |format|
 			@slot.rebuild(slot_params) # rebuild @slot
 			retlnk = crud_return
 			if @slot.changed?
 				if @slot.save
-					a_desc = "#{Slot.msg(:updated)} '#{@slot}'"
+					a_desc = "#{Calendar::Slot.msg(:updated)} '#{@slot}'"
 					register_action(:updated, a_desc, url: path_for(@slot, rdx: 2), modal: true)
 					format.html { redirect_to retlnk, notice: helpers.flash_message(a_desc, "success"), data: { turbo_action: "replace" } }
 					format.json { render :index, status: :ok, location: @slot }
@@ -112,13 +119,13 @@ class SlotsController < ApplicationController
 
 	# DELETE /clubs/x/slots/1 or /clubs/x/slots/1.json
 	def destroy
-		@policy = check_policy!(SlotPolicy, club: @club, record: @slot)
+		@policy = check_policy!(Calendar::SlotPolicy, club: @club, record: @slot)
 
 		s_name = @slot.to_s
 		retlnk = crud_return
 		@slot.destroy
 		respond_to do |format|
-			a_desc = "#{Slot.msg(:deleted)} '#{s_name}'"
+			a_desc = "#{Calendar::Slot.msg(:deleted)} '#{s_name}'"
 			register_action(:deleted, a_desc)
 			format.html { redirect_to retlnk, status: :see_other, notice: helpers.flash_message(a_desc), data: { turbo_action: "replace" } }
 			format.json { head :no_content }
@@ -163,7 +170,7 @@ class SlotsController < ApplicationController
 			s_time  = Time.new(2021, 9, 1, 16, 0)
 			e_time  = Time.new(2021, 9, 1, 22, 30)
 			t_time  = s_time
-			d_slots = Slot.by_wday(wday, @w_slots)
+			d_slots = Calendar::Slot.by_wday(wday, @w_slots)
 			while t_time < e_time do	# check the full day
 				s_count = 0
 				d_slots.each { |slot|
@@ -177,7 +184,7 @@ class SlotsController < ApplicationController
 
 		# prepare fields to render edit/new slot form
 		def prepare_form(action)
-			@fields = create_fields(helpers.slot_form(title: Slot.act(action)))
+			@fields = create_fields(helpers.slot_form(title: Calendar::Slot.act(action)))
 			@submit = create_submit
 		end
 
@@ -192,15 +199,15 @@ class SlotsController < ApplicationController
 		# create the timetable view table
 		# requires that @location & @season defined
 		def week_view
-			@w_slots = Slot.search({ season_id: @season.id, location_id: @location.id })
+			@w_slots = Calendar::Slot.search({ season_id: @season.id, location_id: @location.id })
 			@slices  = create_slices # each slice is a hash {time:, label:, chunks:} Chunks are <td>
 			@d_cols  = [ 1 ]  # day columns
 			1.upto(5) { |i|
-				@d_cols << { name: Calendar.val(:daynames_short)[i], cols: day_cols(@season.id, @location.id, i) }
-				d_slots = Slot.by_wday(i, @w_slots) # check only daily slots
+				@d_cols << { name: Calendar::I18n.val(:daynames_short)[i], cols: day_cols(@season.id, @location.id, i) }
+				d_slots = Calendar::Slot.by_wday(i, @w_slots) # check only daily slots
 				@slices.each { |slice| # create slice chunks for this day
 					gap     = nil
-					s_slots = Slot.at_time(slice[:time], d_slots) # slots working on this slice
+					s_slots = Calendar::Slot.at_time(slice[:time], d_slots) # slots working on this slice
 					unless s_slots.empty?
 						s_slots.each { |t_slot| # slots working on this slice
 							t_cols = t_slot.timecols(@d_cols[i][:cols], w_slots: d_slots)
@@ -221,7 +228,7 @@ class SlotsController < ApplicationController
 		end
 
 		def set_slot
-			@slot   = Slot.find_by_id(params[:id].presence) unless @slot&.id == params[:id].presence.to_i
+			@slot   = Calendar::Slot.find_by_id(params[:id].presence) unless @slot&.id == params[:id].presence.to_i
 			@club   = @slot&.team&.club
 			@season = @slot&.team&.season
 			set_location

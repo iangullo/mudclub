@@ -19,7 +19,7 @@
 # Match events
 #
 # app/models/calendar/event_presenter/match.rb
-class EventPresenter
+class Calendar::EventPresenter
 	class Match < Base
 		def self.slugs = %i[match]
 		def slug       = :match

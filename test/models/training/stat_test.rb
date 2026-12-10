@@ -31,7 +31,7 @@ class StatTest < ActiveSupport::TestCase
 			homecourt: @location
 		)
 
-		@event = Event.create!(
+		@event = Calendar::Event.create!(
 			club:       @club,
 			team:       @team,
 			kind:       :match,

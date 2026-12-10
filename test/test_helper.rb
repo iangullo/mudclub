@@ -70,7 +70,7 @@ class FakeEvent
 	end
 
 	def kind_label
-		@label || Catalog::EventKinds.fetch(@kind).label
+		@label || Calendar::Catalog::EventKinds.fetch(@kind).label
 	end
 
 	def to_s(style: nil)

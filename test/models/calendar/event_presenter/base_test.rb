@@ -1,9 +1,9 @@
 require "test_helper"
 
-class EventPresenter::BaseTest < ActiveSupport::TestCase
+class Calendar::EventPresenter::BaseTest < ActiveSupport::TestCase
 	def setup
 		@event = FakeEvent.new(kind: :meeting, date_string: "15/01/2026")
-		@kind  = EventPresenter::Base.new(@event)
+		@kind  = Calendar::EventPresenter::Base.new(@event)
 	end
 
 	test "#slug falls back to the event's canonical kind" do

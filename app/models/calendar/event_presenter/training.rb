@@ -19,7 +19,7 @@
 # Training sessions
 #
 # app/models/calendar/event_presenter/training.rb
-class EventPresenter
+class Calendar::EventPresenter
 	class Training < Base
 		def self.slugs = %i[training train]
 		def slug       = :training
@@ -79,7 +79,7 @@ class EventPresenter
 				]
 				res << [ { kind: :side_cell, value: event.t_path(:kind, :training), align: :left, cols: 5, class: "align-top" } ]
 				res.last << view.normal_button(
-					{ kind: :link, symbol: :attendance, label: Attendance.label,
+					{ kind: :link, symbol: :attendance, label: Calendar::Attendance.label,
 						url: view.event_action_path(:attendance, event:), frame: :modal },
 					align: :left, cols: 2
 				) if policy.attendance?
@@ -183,7 +183,7 @@ class EventPresenter
 			end
 
 			pdf_context.pdf_new_page
-			pdf_context.pdf_subtitle(Attendance.label)
+			pdf_context.pdf_subtitle(Calendar::Attendance.label)
 			event.team.athletes.by_number.each do |athlete|
 				pdf_context.pdf_label_text(label: athlete.to_s(style: 3), text: "_")
 			end

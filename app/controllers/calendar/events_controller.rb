@@ -17,7 +17,7 @@
 # contact email - iangullo@gmail.com.
 #
 # Managament of MudClub events (training sessions, matches, rest days)
-class EventsController < ApplicationController
+class Calendar::EventsController < ApplicationController
 	include Filterable
 	include PdfGenerator
 	before_action :set_event, only: %i[ show edit add_task show_task edit_task athlete_stats edit_athlete_stats load_chart attendance copy update destroy ]
@@ -29,7 +29,7 @@ class EventsController < ApplicationController
 	def index
 		get_event_context
 
-		@policy = check_policy!(EventPolicy, club: @club, team: @team)
+		@policy = check_policy!(Calendar::EventPolicy, club: @club, team: @team)
 		start_date = (params[:start_date] ? params[:start_date] : Date.today.at_beginning_of_month).to_date
 		season     = @season || @team&.season
 		url        = events_path(season:, start_date:)
@@ -45,8 +45,8 @@ class EventsController < ApplicationController
 
 			format.ics do
 				f_name   = "#{obj.to_s.parameterize}.ics"
-				calendar = EventCalendar.new(obj.events.includes(:team, :location), name: obj.to_s, host: request.base_url)
-				register_action(:exported, "#{Event.msg(:exported, kind: obj.label)} '#{f_name}'")
+				calendar = Calendar::ICalendar.new(obj.events.includes(:team, :location), name: obj.to_s, host: request.base_url)
+				register_action(:exported, "#{Calendar::Event.msg(:exported, kind: obj.label)} '#{f_name}'")
 				send_data calendar.to_ics, filename: f_name, type: "text/calendar; charset=utf-8"
 			end
 		end
@@ -55,7 +55,7 @@ class EventsController < ApplicationController
 	# GET /events/1 or /events/1.json; /events/1.pdf to export as pdf - flunky
 	# GET /events/1.ics - add a single event to calendar apps
 	def show
-		@policy = check_policy!(EventPolicy, record: @event)
+		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
 		respond_to do |format|
 			format.html do
@@ -69,7 +69,7 @@ class EventsController < ApplicationController
 				elsif @event.kind_training? && @event.team.has_athlete?(person)	# we want to check athlete stats for a training session
 					athlete_id = (
 						@athlete ||
-						@event.team.athletes(current: true).joins(:membership)
+						@event.team.athletes(on: @event.start_time.to_date).joins(:membership)
 									.find_by(memberships: { person_id: person.id })
 					)&.id
 					redirect_to path_for(@event, action: :athlete_stats, athlete_id:, cal: @cal), data: { turbo_action: "replace" }
@@ -88,7 +88,7 @@ class EventsController < ApplicationController
 
 			format.ics do
 				f_name   = "#{@event.team.to_s.parameterize}-#{@event.start_date}.ics"
-				calendar = EventCalendar.new([ @event ], name: @event.team.to_s, host: request.base_url)
+				calendar = Calendar::ICalendar.new([ @event ], name: @event.team.to_s, host: request.base_url)
 				send_data calendar.to_ics, filename: f_name, type: "text/calendar; charset=utf-8"
 			end
 
@@ -105,9 +105,9 @@ class EventsController < ApplicationController
 	# GET /events/new
 	def new
 		get_event_context
-		@policy = check_policy!(EventPolicy, club: @club, team: @team)
+		@policy = check_policy!(Calendar::EventPolicy, club: @club, team: @team)
 
-		@event  = Event.prepare(team_id: @team&.id, club_id: @club&.id, kind: get_param(:kind))
+		@event  = Calendar::Event.prepare(team_id: @team&.id, club_id: @club&.id, kind: get_param(:kind))
 		@season = @event.team&.season unless @event.team_id.to_i == 0
 		@sport  = @event.team&.sport&.specific
 		retlnk  = anchor_lnk
@@ -120,7 +120,7 @@ class EventsController < ApplicationController
 
 	# GET /events/1/edit
 	def edit
-		@policy = check_policy!(EventPolicy, record: @event)
+		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
 		prepare_event_form(new: false)
 	end
@@ -128,10 +128,10 @@ class EventsController < ApplicationController
 	# POST /events or /events.json
 	def create
 		get_event_context
-		@policy = check_policy!(EventPolicy, club: @club, team: @team)
+		@policy = check_policy!(Calendar::EventPolicy, club: @club, team: @team)
 
 		e_data = event_params
-		@event = Event.prepare(event_params)
+		@event = Calendar::Event.prepare(event_params)
 		respond_to do |format|
 			@event.rebuild(e_data)
 			if @event.save
@@ -152,7 +152,7 @@ class EventsController < ApplicationController
 
 	# PATCH/PUT /events/1 or /events/1.json
 	def update
-		@policy = check_policy!(EventPolicy, record: @event)
+		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
 		respond_to do |format|
 			e_data   = event_params
@@ -189,7 +189,7 @@ class EventsController < ApplicationController
 
 	# DELETE /events/1 or /events/1.json
 	def destroy
-		@policy = check_policy!(EventPolicy, record: @event)
+		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
 		team       = @event.team
 		start_date = @event.start_date
@@ -206,7 +206,7 @@ class EventsController < ApplicationController
 
 	# GET /events/1/attendance
 	def attendance
-		@policy = check_policy!(EventPolicy, record: @event)
+		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
 		@header = create_fields(helpers.event_attendance_header)
 		@fields = create_fields(helpers.event_attendance_form)
@@ -215,7 +215,7 @@ class EventsController < ApplicationController
 
 	# GET /events/1/copy
 	def copy
-		@policy = check_policy!(EventPolicy, record: @event)
+		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
 		@season = Season.latest
 		@teams  = get_teams
@@ -230,21 +230,21 @@ class EventsController < ApplicationController
 
 	# GET /events/1/add_task
 	def add_task
-		@policy = check_policy!(EventPolicy, record: @event)
+		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
 		prepare_task_form(:add, search_in: event_action_path(:add_task))
 	end
 
 	# GET /events/1/edit_task
 	def edit_task
-		@policy = check_policy!(EventPolicy, record: @event)
+		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
 		prepare_task_form(:edit, search_in: event_action_path(:add_task, task_id: @task.id))
 	end
 
 	# GET /events/1/show_task
 	def show_task
-		@policy = check_policy!(EventPolicy, record: @event)
+		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
 		@fields = create_fields(@event.specific.task_show(helpers, task: @task, team: @event.team))
 		submit  = edit_task_event_path(task_id: @task.id) if @policy.edit_task?
@@ -253,7 +253,7 @@ class EventsController < ApplicationController
 
 	# GET /events/1/load_chart
 	def load_chart
-		@policy = check_policy!(EventPolicy, record: @event)
+		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
 		header = helpers.event_header(cols: @event.kind_training? ? 3 : nil, chart: true)
 		@chart = ModalPieComponent.new(header:, chart: @event.specific.workload(params[:name]))
@@ -261,7 +261,7 @@ class EventsController < ApplicationController
 
 	# GET /events/1/athlete_stats?athlete_id=X
 	def athlete_stats
-		@policy  = check_policy!(EventPolicy, record: @event, person: @athlete&.person)
+		@policy  = check_policy!(Calendar::EventPolicy, record: @event, person: @athlete&.person)
 
 		if @assignment && @event.has_athlete?(@athlete&.person)	# we do have an athlete
 			@header = create_fields(helpers.event_header(cols: @event.specific.show_cols))
@@ -274,7 +274,7 @@ class EventsController < ApplicationController
 
 	# GET /events/1/edit_athlete_stats?athlete_id=X
 	def edit_athlete_stats
-		@policy  = check_policy!(EventPolicy, record: @event, person: @athlete&.person)
+		@policy  = check_policy!(Calendar::EventPolicy, record: @event, person: @athlete&.person)
 
 		if @event.has_athlete?(@athlete&.person)	# we do have an athlete
 			@header = create_fields(helpers.event_header(cols: @event.kind_training? ? 3 : nil))
@@ -322,7 +322,7 @@ class EventsController < ApplicationController
 		# IDs failing validation are ignored — their attendance is left untouched
 		# if it exists, not created.
 		#
-		# Returns true if any Attendance row changed state.
+		# Returns true if any Calendar::Attendance row changed state.
 		def check_attendance(athlete_assignment_ids)
 			team = @event.team
 			return false unless team
@@ -408,7 +408,7 @@ class EventsController < ApplicationController
 				if @event.modified?
 					@notice = @event.msg(:updated, kind: @event.kind_label)
 				elsif	e_data[:athlete_assignment_ids].present?	# assignments to participate
-					@notice = Attendance.msg(:updated)
+					@notice = Calendar::Attendance.msg(:updated)
 				elsif params[:event][:stats_attributes].present? || params[:outings].present?	# updated stats/outings
 					@notice = Stat.msg(:updated)
 				else
@@ -531,7 +531,7 @@ class EventsController < ApplicationController
 			@submit      = create_submit(retlnk: edit_event_path)
 		end
 
-		# when copying an event, need to avoid duplicates, checking if an Event
+		# when copying an event, need to avoid duplicates, checking if an Calendar::Event
 		# exists for the same date/time/team and reload if needed
 		def seek_duplicate_event(e_data)
 			e_search            = @event.dup	# prepare to search
@@ -540,7 +540,7 @@ class EventsController < ApplicationController
 			e_search.hour       = e_data[:hour].presence
 			e_search.min        = e_data[:min].presence
 			e_copy              = e_search.dup
-			e_search            = Event.where(start_time: e_search.start_time, team_id: e_search.team_id).first
+			e_search            = Calendar::Event.where(start_time: e_search.start_time, team_id: e_search.team_id).first
 			e_copy              = e_search if e_search	# copy destination set
 			unless e_copy.id == @event.id	# manage task/target bindings unless it is the same destination
 				e_copy.save unless e_copy.id	# save if it's a new event
@@ -561,7 +561,7 @@ class EventsController < ApplicationController
 		# Use callbacks to share common setup or constraints between actions.
 		def set_event
 			eventid   = get_param(:id) || get_param(:event_id)
-			@event    = Event.find_by_id(eventid)
+			@event    = Calendar::Event.find_by_id(eventid)
 			@sport    = @event&.team&.sport&.specific
 			get_event_context
 		end

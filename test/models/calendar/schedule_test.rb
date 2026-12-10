@@ -7,7 +7,7 @@ class ScheduleTest < ActiveSupport::TestCase
 		@team     = teams(:u18_male)
 		@location = locations(:home_court)
 
-		@event = Event.create!(
+		@event = Calendar::Event.create!(
 			club: @club,
 			team: @team,
 			location: @location,
@@ -15,7 +15,7 @@ class ScheduleTest < ActiveSupport::TestCase
 			start_time: 1.day.from_now.change(hour: 18),
 			end_time:   1.day.from_now.change(hour: 20)
 		)
-		@slot = Slot.create!(
+		@slot = Calendar::Slot.create!(
 			season: @season,
 			team: @team,
 			location: @location,
@@ -31,12 +31,12 @@ class ScheduleTest < ActiveSupport::TestCase
 
 	test ".current_season returns current season" do
 		travel_to Date.new(2026, 10, 15) do
-			assert_equal @season, Schedule.current_season
+			assert_equal @season, Calendar::Schedule.current_season
 		end
 	end
 
 	test ".season returns season for date" do
-		assert_equal @season, Schedule.season(Date.new(2026, 10, 15))
+		assert_equal @season, Calendar::Schedule.season(Date.new(2026, 10, 15))
 	end
 
 	# ---------------------------------------------------------
@@ -44,23 +44,23 @@ class ScheduleTest < ActiveSupport::TestCase
 	# ---------------------------------------------------------
 
 	test ".events filters by team" do
-		assert_includes Schedule.events(team: @team), @event
+		assert_includes Calendar::Schedule.events(team: @team), @event
 	end
 
 	test ".today returns today's events" do
 		travel_to @event.start_time do
-			assert_includes Schedule.today, @event
+			assert_includes Calendar::Schedule.today, @event
 		end
 	end
 
 	test ".upcoming returns first future event" do
 		travel_to(@event.start_time - 1.hour) do
-			assert_equal @event, Schedule.upcoming
+			assert_equal @event, Calendar::Schedule.upcoming
 		end
 	end
 
 	test ".overlaps detects team conflict" do
-		conflicts = Schedule.overlaps(
+		conflicts = Calendar::Schedule.overlaps(
 			start_time: @event.start_time,
 			end_time:   @event.end_time,
 			team:       @team
@@ -70,7 +70,7 @@ class ScheduleTest < ActiveSupport::TestCase
 	end
 
 	test ".overlaps detects location conflict" do
-		conflicts = Schedule.overlaps(
+		conflicts = Calendar::Schedule.overlaps(
 			start_time: @event.start_time,
 			end_time:   @event.end_time,
 			location:   @location
@@ -80,7 +80,7 @@ class ScheduleTest < ActiveSupport::TestCase
 	end
 
 	test ".overlaps excludes supplied event" do
-		conflicts = Schedule.overlaps(
+		conflicts = Calendar::Schedule.overlaps(
 			start_time: @event.start_time,
 			end_time:   @event.end_time,
 			team:       @team,
@@ -91,7 +91,7 @@ class ScheduleTest < ActiveSupport::TestCase
 	end
 
 	test ".overlaps returns empty when free" do
-		conflicts = Schedule.overlaps(
+		conflicts = Calendar::Schedule.overlaps(
 			start_time: @event.end_time + 2.hours,
 			end_time:   @event.end_time + 3.hours,
 			team:       @team
@@ -105,7 +105,7 @@ class ScheduleTest < ActiveSupport::TestCase
 	# ---------------------------------------------------------
 
 	test ".slots filters by team" do
-		assert_includes Schedule.slots(team: @team), @slot
+		assert_includes Calendar::Schedule.slots(team: @team), @slot
 	end
 
 	# ---------------------------------------------------------
@@ -113,10 +113,10 @@ class ScheduleTest < ActiveSupport::TestCase
 	# ---------------------------------------------------------
 
 	test ".agenda returns ordered entries" do
-		agenda = Schedule.agenda(team: @team)
+		agenda = Calendar::Schedule.agenda(team: @team)
 
 		assert_kind_of Array, agenda
-		assert_kind_of Schedule::AgendaEntry, agenda.first
+		assert_kind_of Calendar::Schedule::AgendaEntry, agenda.first
 
 		assert_equal agenda.sort_by(&:time), agenda
 	end
@@ -126,7 +126,7 @@ class ScheduleTest < ActiveSupport::TestCase
 	# ---------------------------------------------------------
 
 	test ".export returns iCalendar text" do
-		ics = Schedule.export(
+		ics = Calendar::Schedule.export(
 			name: "Club Calendar",
 			host: "https://example.com",
 			team: @team

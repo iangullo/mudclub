@@ -17,56 +17,60 @@
 # contact email - iangullo@gmail.com.
 #
 #
-# Catalog::EventKinds
+# Calendar::Catalog::EventKinds
 #
-class Catalog::EventKinds < Catalog::Base
-	domain "calendar"
+module Calendar
+	module Catalog
+		class EventKinds < ::Catalog::Base
+			domain "calendar"
 
-	CATALOG = {
-		holiday: {
-			id: 0
-		},
+			CATALOG = {
+				holiday: {
+					id: 0
+				},
 
-		training: {
-			id: 1,
-			tracks_attendance: true
-		},
+				training: {
+					id: 1,
+					tracks_attendance: true
+				},
 
-		match: {
-			id: 2,
-			tracks_attendance: true
-		},
+				match: {
+					id: 2,
+					tracks_attendance: true
+				},
 
-		meeting: {
-			id: 10,
-			tracks_attendance: true
-		},
+				meeting: {
+					id: 10,
+					tracks_attendance: true
+				},
 
-		social: {
-			id: 20,
-			tracks_attendance: true
-		},
+				social: {
+					id: 20,
+					tracks_attendance: true
+				},
 
-		competition: {
-			id: 30,
-			tracks_attendance: true
-		},
+				competition: {
+					id: 30,
+					tracks_attendance: true
+				},
 
-		other: {
-			id: 99
-		},
+				other: {
+					id: 99
+				},
 
-		#
-		# Legacy enum aliases
-		#
-		rest: {
-			deprecated: true,
-			alias_of: :holiday
-		},
+				#
+				# Legacy enum aliases
+				#
+				rest: {
+					deprecated: true,
+					alias_of: :holiday
+				},
 
-		train: {
-			deprecated: true,
-			alias_of: :training
-		}
-	}.freeze
+				train: {
+					deprecated: true,
+					alias_of: :training
+				}
+			}.freeze
+		end
+	end
 end

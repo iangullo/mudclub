@@ -30,7 +30,7 @@ class EventCalendarTest < ActiveSupport::TestCase
 		assert_includes ics, "DTSTAMP:20251001T120000Z\r\n"
 		assert_includes ics, "DTSTART:20251020T180000\r\n"
 		assert_includes ics, "DTEND:20251020T193000\r\n"
-		assert_includes ics, "SUMMARY:#{Event.kind_label(:training)}: #{@team}\r\n"
+		assert_includes ics, "SUMMARY:#{Calendar::Event.kind_label(:training)}: #{@team}\r\n"
 		assert_includes ics, "LOCATION:Indoor gym\r\n"
 		assert_includes ics, "URL:https://mudclub.example/events/7\r\n"
 	end
@@ -38,7 +38,7 @@ class EventCalendarTest < ActiveSupport::TestCase
 	test "lists home team first in match summaries" do
 		home  = calendar(new_event(kind: :match, name: "Rivals", home: true)).to_ics
 		away  = calendar(new_event(kind: :match, name: "Rivals", home: false)).to_ics
-		label = Event.kind_label(:match)
+		label = Calendar::Event.kind_label(:match)
 		assert_includes home, "SUMMARY:#{label}: #{@team} - Rivals\r\n"
 		assert_includes away, "SUMMARY:#{label}: Rivals - #{@team}\r\n"
 	end
@@ -74,11 +74,11 @@ class EventCalendarTest < ActiveSupport::TestCase
 
 	private
 		def calendar(*events)
-			EventCalendar.new(events, name: @team.to_s, host: "https://mudclub.example")
+			Calendar::ICalendar.new(events, name: @team.to_s, host: "https://mudclub.example")
 		end
 
 		def new_event(kind:, location: @court, start_time: Time.utc(2025, 10, 20, 18), end_time: nil, **attrs)
-			Event.new(id: 7, kind:, team: @team, location:, start_time:, end_time: end_time || start_time + 90.minutes,
+			Calendar::Event.new(id: 7, kind:, team: @team, location:, start_time:, end_time: end_time || start_time + 90.minutes,
 				updated_at: Time.utc(2025, 10, 1, 12), **attrs)
 		end
 end

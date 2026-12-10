@@ -19,7 +19,7 @@
 # Holiday events
 #
 # app/models/calendar/event_presenter/holiday.rb
-class EventPresenter
+class Calendar::EventPresenter
 	class Holiday < Base
 		def self.slugs = %i[holiday rest]
 		def has_time?  = false

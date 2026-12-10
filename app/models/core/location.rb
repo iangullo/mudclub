@@ -31,8 +31,8 @@ class Location < ApplicationRecord
 	self.inheritance_column = "not_sti"
 	has_many :club_locations, dependent: :destroy
 	has_many :clubs, through: :club_locations
-	has_many :events
-	has_many :slots, dependent: :destroy
+	has_many :events, class_name: "Calendar::Event"
+	has_many :slots, class_name: "Calendar::Slot", dependent: :destroy
 	pg_search_scope :search_by_name,
 		against: :name,
 		ignoring: :accents,

@@ -14,40 +14,40 @@ class EventTest < ActiveSupport::TestCase
 		@assignment = Assignment.create!(membership: @membership, team: @team,
 																		kind: :athlete, starts_on: Date.current,
 																		status: :active)
-		@match      = Event.create!(club: @club, team: @team, kind: :match,
+		@match      = Calendar::Event.create!(club: @club, team: @team, kind: :match,
 																location: @location, start_time: Time.current)
 	end
 
 	test "#attendees scopes to this event, not team-wide" do
-		match_b = Event.create!(club: @club, team: @team, kind: :match,
+		match_b = Calendar::Event.create!(club: @club, team: @team, kind: :match,
 														location: @location, start_time: 1.week.from_now)
-		Attendance.create!(event: @match, assignment: @assignment, status: :present)
+		Calendar::Attendance.create!(event: @match, assignment: @assignment, status: :present)
 
 		assert_includes     @match.attendees(:athlete),  @assignment
 		assert_not_includes match_b.attendees(:athlete), @assignment
 	end
 
 	test "#attendees returns Assignments, not Memberships" do
-		Attendance.create!(event: @match, assignment: @assignment, status: :present)
+		Calendar::Attendance.create!(event: @match, assignment: @assignment, status: :present)
 		assert_kind_of Assignment, @match.attendees(:athlete).first
 	end
 
 	test "#attendees(:athlete) filters by membership kind" do
 		coach = create_coach_assignment(team: @team)
-		Attendance.create!(event: @match, assignment: @assignment, status: :present)
-		Attendance.create!(event: @match, assignment: coach,       status: :present)
+		Calendar::Attendance.create!(event: @match, assignment: @assignment, status: :present)
+		Calendar::Attendance.create!(event: @match, assignment: coach,       status: :present)
 
 		refute_includes @match.attendees(:athlete), coach
 		assert_includes @match.attendees(:coach),   coach
 	end
 
 	test "#athlete_assginemt_ids returns Assignment UUIDs" do
-		Attendance.create!(event: @match, assignment: @assignment, status: :present)
+		Calendar::Attendance.create!(event: @match, assignment: @assignment, status: :present)
 		assert_equal [ @assignment.id ], @match.athlete_assignment_ids
 	end
 
 	test "#has_athlete? accepts a Person" do
-		Attendance.create!(event: @match, assignment: @assignment, status: :present)
+		Calendar::Attendance.create!(event: @match, assignment: @assignment, status: :present)
 		assert @match.has_athlete?(@person)
 	end
 
@@ -100,11 +100,11 @@ class EventTest < ActiveSupport::TestCase
 
 	# --- Specific access to Eventkinds -----------------
 	test "#specific returns the subclass matching the kind" do
-		assert_instance_of EventPresenter::Match, @match.specific
+		assert_instance_of Calendar::EventPresenter::Match, @match.specific
 
-		holiday = Event.create!(club: @club, kind: :holiday, location: @location,
+		holiday = Calendar::Event.create!(club: @club, kind: :holiday, location: @location,
 			start_time: Time.current, name: "Bank Holiday")
-		assert_instance_of EventPresenter::Holiday, holiday.specific
+		assert_instance_of Calendar::EventPresenter::Holiday, holiday.specific
 	end
 
 	test "#specific memoizes" do
@@ -112,7 +112,7 @@ class EventTest < ActiveSupport::TestCase
 	end
 
 	test "#specific raises when kind is nil" do
-		bare = Event.new(club: @club, location: @location, start_time: Time.current)
+		bare = Calendar::Event.new(club: @club, location: @location, start_time: Time.current)
 		assert_raises(ArgumentError) { bare.specific }
 	end
 

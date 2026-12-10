@@ -249,7 +249,7 @@ module DrillsHelper
 	# create table for drill versions
 	def drill_versions_table
 		res = [ [
-			topcell_item(Calendar.fld(:date)),
+			topcell_item(Calendar::I18n.fld(:date)),
 			topcell_item(Drill.fld(:author)),
 			topcell_item(I18n.t("version.changes.many"))
 		] ]

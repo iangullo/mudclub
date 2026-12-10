@@ -16,9 +16,9 @@
 #
 # contact email - iangullo@gmail.com.
 #
-# app/models/calendar/calendar.rb
+# app/models/calendar/i18n.rb
 # PORO Calendar to make locale generation clearer everywhere
-class Calendar
+class Calendar::I18n
 	include Localizable
 
 	localized_as "calendar"

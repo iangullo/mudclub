@@ -1,6 +1,6 @@
 require "test_helper"
 
-class SlotsControllerTest < ActionDispatch::IntegrationTest
+class Calendar::SlotsControllerTest < ActionDispatch::IntegrationTest
 	setup do
 		@team     = teams(:senior_a)
 		@club     = @team.club
@@ -27,7 +27,7 @@ class SlotsControllerTest < ActionDispatch::IntegrationTest
 	end
 
 	test "GET show renders training slot details" do
-		slot = Slot.create!(
+		slot = Calendar::Slot.create!(
 			team: @team,
 			season: @season,
 			location: @location,
@@ -43,7 +43,7 @@ class SlotsControllerTest < ActionDispatch::IntegrationTest
 	# ─── Create, Update & Destroy ────────────────────────────
 
 	test "POST create builds a new training slot" do
-		assert_difference -> { Slot.count }, 1 do
+		assert_difference -> { Calendar::Slot.count }, 1 do
 			post club_slots_path(@club), params: {
 				slot: {
 					club_id: @club.id,
@@ -58,14 +58,14 @@ class SlotsControllerTest < ActionDispatch::IntegrationTest
 			}
 		end
 
-		created = Slot.order(:created_at).last
+		created = Calendar::Slot.order(:created_at).last
 		assert_equal 3, created.wday
 		assert_equal 90, created.duration
 		assert_response :redirect
 	end
 
 	test "PATCH update modifies slot duration and weekday" do
-		slot = Slot.create!(
+		slot = Calendar::Slot.create!(
 			team: @team,
 			season: @season,
 			location: @location,
@@ -87,7 +87,7 @@ class SlotsControllerTest < ActionDispatch::IntegrationTest
 	end
 
 	test "DELETE destroy removes training slot" do
-		slot = Slot.create!(
+		slot = Calendar::Slot.create!(
 			team: @team,
 			season: @season,
 			location: @location,
@@ -96,7 +96,7 @@ class SlotsControllerTest < ActionDispatch::IntegrationTest
 			duration: 75
 		)
 
-		assert_difference -> { Slot.count }, -1 do
+		assert_difference -> { Calendar::Slot.count }, -1 do
 			delete club_slot_path(@club, slot)
 		end
 

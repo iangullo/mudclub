@@ -38,8 +38,8 @@ class Team < ApplicationRecord
 	has_many :assignments, dependent: :destroy
 	has_many :members, through: :assignments, source: :membership
 	# has_one :rules, through: :category
-	has_many :slots, dependent: :destroy
-	has_many :events, dependent: :destroy
+	has_many :slots, class_name: "Calendar::Slot", dependent: :destroy
+	has_many :events, class_name: "Calendar::Event", dependent: :destroy
 	has_many :team_targets, dependent: :destroy
 	has_many :targets, through: :team_targets
 	accepts_nested_attributes_for :assignments
@@ -92,14 +92,19 @@ class Team < ApplicationRecord
 	# Team member accessors
 	#-------------------------------------
 
-	def members(current: false)
-		current ?
-			assignments.current :
-			assignments
+	def members(on: nil, current: nil)
+		scope = assignments
+		if on.present?
+			scope = scope.on_date(on)
+		elsif current
+			scope = scope.current
+		end
+
+		scope
 	end
 
-	def has_assignment_for?(person, kind: nil, current: false)
-		scope = members(current:)
+	def has_assignment_for?(person, kind: nil, on: nil, current: nil)
+		scope = members(on:, current:)
 			.joins(:membership)
 			.where(memberships: { person_id: person&.id })
 
@@ -108,12 +113,12 @@ class Team < ApplicationRecord
 		scope.exists?
 	end
 
-	def athletes(current: false)
-		members(current:).of_membership_kind(:athlete)
+	def athletes(on: nil, current: nil)
+		members(on:, current:).of_membership_kind(:athlete)
 	end
 
-	def athlete_assignment_ids(current: true) = athletes(current:).pluck(:id)
-	def athlete_membership_ids(current: true) = athletes(current:).pluck(:membership_id)
+	def athlete_assignment_ids(on: nil, current: true) = athletes(on:, current:).pluck(:id)
+	def athlete_membership_ids(on: nil, current: true) = athletes(on:, current:).pluck(:membership_id)
 
 	def has_athlete?(person)
 		athletes(current: true)
@@ -122,11 +127,11 @@ class Team < ApplicationRecord
 			.exists?
 	end
 
-	def coaches(current: false)
-		members(current:).of_membership_kind(:coach).order(:kind)
+	def coaches(on: nil, current: nil)
+		members(on:, current:).of_membership_kind(:coach).order(:kind)
 	end
 
-	def coach_membership_ids(current: true) = coaches(current:).pluck(:membership_id)
+	def coach_membership_ids(on: nil, current: true) = coaches(on:, current:).pluck(:membership_id)
 
 	def has_coach?(person)
 		coaches(current: true)
@@ -235,7 +240,7 @@ class Team < ApplicationRecord
 		l_season = { tot: 0, att: 0 }
 		sessions = { name: sport.specific.term(:athlete, :plural), avg: 0, data: {} }
 		t_events = self.events.past.trainings.includes(:attendances)
-		t_att    = Attendance.for_team(self).for_membership_kind(:athlete)
+		t_att    = Calendar::Attendance.for_team(self).for_membership_kind(:athlete)
 		t_events.each do |event|
 			if event.kind_training?
 				e_cnt           = t_att.for_event(event).count

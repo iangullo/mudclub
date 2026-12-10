@@ -7,7 +7,7 @@ class TaskAndTeamTargetTest < ActiveSupport::TestCase
 		@sport    = @team.sport
 		@category = DrillCategory.create!(name: "Conditioning", sport: @sport.generic)
 		@drill    = Drill.create!(name: "Suicides", sport: @sport.generic, category: @category, coach: @coach)
-		@event    = Event.create!(
+		@event    = Calendar::Event.create!(
 			club: @team.club,
 			team: @team,
 			kind: :training,

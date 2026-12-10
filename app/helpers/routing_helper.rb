@@ -44,13 +44,13 @@ module RoutingHelper
 		when DraftStep
 			[ record.draft_drill, record ]
 
-		when Location, Slot
+		when Location, Calendar::Slot
 			[ club, record ]
 
 		when Membership, Team
 			[ record.club, record ]
 
-		when Assignment, Event
+		when Assignment, Calendar::Event
 			record.team_id ?
 				[ record.club, record.team, record ] :
 				[ record.club, record ]

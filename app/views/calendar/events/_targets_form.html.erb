@@ -1,0 +1,10 @@
+<th align="left" class="bg-indigo-900 text-gray-300 align-center border px-1 py-1"><%= label %></th>
+<td align="left" class="align-top border px-1 py-1">
+	<%= render NestedComponent.new(
+			model: "event", key: "event_targets", form: form,
+			child: Calendar::EventTarget.nest_create(aspect:,focus:),
+			row:   "target_row",
+			filter: {aspect:, focus:}
+		)
+	%>
+</td>

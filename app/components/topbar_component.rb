@@ -207,16 +207,16 @@ class TopbarComponent < ApplicationComponent
 				options << menu_link(label: Registration.label(:plural), url: club_registrations_path(club), symbol: :registration)
 			end
 
-			if allowed_for_club?(SlotPolicy, :index?, nil, club)
-				options << menu_link(label: Slot.label(:plural), url: club_slots_path(club), symbol: :timetable)
+			if allowed_for_club?(Calendar::SlotPolicy, :index?, nil, club)
+				options << menu_link(label: Calendar::Slot.label(:plural), url: club_slots_path(club), symbol: :timetable)
 			end
 
 			if allowed_for_club?(LocationPolicy, :index?, nil, club)
 				options << menu_link(label: Location.label(:plural), url: club_locations_path(club), symbol: :location)
 			end
 
-			if allowed_for_club?(EventPolicy, :index?, nil, club)
-				options << menu_link(label: Calendar.label, url: club_events_path(club), symbol: :calendar)
+			if allowed_for_club?(Calendar::EventPolicy, :index?, nil, club)
+				options << menu_link(label: Calendar::I18n.label, url: club_events_path(club), symbol: :calendar)
 			end
 
 			if allowed_for_club?(ClubPolicy, :log?, club, club)

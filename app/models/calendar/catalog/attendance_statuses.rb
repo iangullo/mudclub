@@ -17,18 +17,22 @@
 # contact email - iangullo@gmail.com.
 #
 #
-# Catalog::AttendanceStatuses
+# Calendar::Catalog::AttendanceStatuses
 #
-class Catalog::AttendanceStatuses < Catalog::Base
-	domain "calendar"
+module Calendar
+	module Catalog
+		class AttendanceStatuses < ::Catalog::Base
+			domain "calendar"
 
-	CATALOG = {
+			CATALOG = {
 
-		present:	{ id: 1, present: true },
-		absent:		{ id: 2, present: false },
-		excused:	{ id: 3, present: false },
-		late:			{ id: 4, present: true  },
-		unknown:	{ id: 5, present: false }
+				present:	{ id: 1, present: true },
+				absent:		{ id: 2, present: false },
+				excused:	{ id: 3, present: false },
+				late:			{ id: 4, present: true  },
+				unknown:	{ id: 5, present: false }
 
-	}.freeze
+			}.freeze
+		end
+	end
 end

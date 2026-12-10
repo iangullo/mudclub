@@ -13,7 +13,7 @@ class SportTest < ActiveSupport::TestCase
 		@person     = Person.create!(name: "Ath", surname: "One", birthday: 30.years.ago.to_date)
 		@membership = Membership.create!(club: @club, person: @person, kind: :athlete, joined_on: Date.current, status: :active)
 		@assignment = Assignment.create!(membership: @membership, team: @team, kind: :athlete, starts_on: Date.current, status: :active)
-		@match      = Event.create!(club: @club, team: @team, kind: :match, location: @location, start_time: Time.current)
+		@match      = Calendar::Event.create!(club: @club, team: @team, kind: :match, location: @location, start_time: Time.current)
 	end
 
 	# ─── Delegation & catalog lookups (original) ────────────────────────

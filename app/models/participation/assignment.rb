@@ -31,7 +31,7 @@ class Assignment < ApplicationRecord
 	#-------------------------------------
 	belongs_to :membership
 	belongs_to :team, optional: true
-	has_many :attendances
+	has_many :attendances, class_name: "Calendar::Attendance"
 
 	# attachment of notes to be handled
 	has_rich_text :notes
@@ -179,7 +179,7 @@ class Assignment < ApplicationRecord
 		l_week     = { tot: t_sessions.last7.size, att: 0 }
 		l_month    = { tot: t_sessions.last30.size, att: 0 }
 		l_season   = { tot: t_sessions.count, att: 0 }
-		p_att      = Attendance.for_assignment(self).includes(:event)
+		p_att      = Calendar::Attendance.for_assignment(self).includes(:event)
 		matches    = p_att.matches.size
 		t_att      = p_att.trainings
 		l_season[:att] = t_att.size

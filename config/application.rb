@@ -43,7 +43,36 @@ module Mudclub
 		MODELS = Rails.root.join("app", "models")
 		CONTROLLERS = Rails.root.join("app", "controllers")
 		IGNORED_ROOTS = %w[ catalog concerns ].freeze
+		# Domains still using the legacy flat namespace.
+		LEGACY_MODEL_DOMAINS = %w[
+			admissions
+			core
+			organization
+			participation
+			people
+			training
+		].freeze
 
+		LEGACY_MODEL_DOMAINS.each do |domain|
+			path = Rails.root.join("app/models", domain)
+			config.autoload_paths << path
+			config.eager_load_paths << path
+		end
+
+		LEGACY_CONTROLLER_DOMAINS = %w[
+			admissions
+			core
+			organization
+			participation
+			training
+		].freeze
+
+		LEGACY_CONTROLLER_DOMAINS.each do |domain|
+			path = Rails.root.join("app/controllers", domain)
+			config.autoload_paths << path
+			config.eager_load_paths << path
+		end
+=begin
 		[ MODELS, CONTROLLERS ].each do |base|
 			Dir.children(base).sort.each do |entry|
 				next if IGNORED_ROOTS.include?(entry)
@@ -56,7 +85,7 @@ module Mudclub
 				config.eager_load_paths << path
 			end
 		end
-
+=end
 		#-------------------------------------
 		# Sport extensions
 		#

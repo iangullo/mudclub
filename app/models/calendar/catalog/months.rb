@@ -17,25 +17,29 @@
 # contact email - iangullo@gmail.com.
 #
 #
-# Catalog::Months
+# Calendar::Catalog::Months
 #
-class Catalog::Months < Catalog::Base
-	domain "calendar"
+module Calendar
+	module Catalog
+		class Months < ::Catalog::Base
+			domain "calendar"
 
-	CATALOG = {
+			CATALOG = {
 
-		january:   { id: 1, days: 31 },
-		february:  { id: 2, days: 28 },
-		march:     { id: 3, days: 31 },
-		april:     { id: 4, days: 30 },
-		may:       { id: 5, days: 31 },
-		june:      { id: 6, days: 30 },
-		july:      { id: 7, days: 31 },
-		august:    { id: 8, days: 31 },
-		september: { id: 9, days: 30 },
-		october:   { id: 10, days: 31 },
-		november:  { id: 11, days: 30 },
-		december:  { id: 12, days: 31 }
+				january:   { id: 1, days: 31 },
+				february:  { id: 2, days: 28 },
+				march:     { id: 3, days: 31 },
+				april:     { id: 4, days: 30 },
+				may:       { id: 5, days: 31 },
+				june:      { id: 6, days: 30 },
+				july:      { id: 7, days: 31 },
+				august:    { id: 8, days: 31 },
+				september: { id: 9, days: 30 },
+				october:   { id: 10, days: 31 },
+				november:  { id: 11, days: 30 },
+				december:  { id: 12, days: 31 }
 
-	}.freeze
+			}.freeze
+		end
+	end
 end

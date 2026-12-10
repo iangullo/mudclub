@@ -137,13 +137,13 @@ class TeamTest < ActiveSupport::TestCase
 	# ----------------------------------------------------------------
 
 	test "#attendance ignores coach attendances" do
-		training = Event.create!(club: @club, team: @team, kind: :train, location: @location, start_time: 1.day.ago)
-		Attendance.create!(event: training, assignment: @assignment, status: :present)
+		training = Calendar::Event.create!(club: @club, team: @team, kind: :train, location: @location, start_time: 1.day.ago)
+		Calendar::Attendance.create!(event: training, assignment: @assignment, status: :present)
 
 		coach_p = Person.create!(name: "Coach", surname: SecureRandom.hex(2), birthday: 35.years.ago.to_date)
 		coach_m = Membership.create!(club: @club, person: coach_p, kind: :coach, joined_on: Date.current, status: :active)
 		coach_a = Assignment.create!(membership: coach_m, team: @team, kind: :head_coach, starts_on: Date.current, status: :active)
-		Attendance.create!(event: training, assignment: coach_a, status: :present)
+		Calendar::Attendance.create!(event: training, assignment: coach_a, status: :present)
 
 		# Only the athlete's row counts. With 1 athlete and 1 present training,
 		# the avg should be 100. If coaches leaked in, it would be 1/2 = 50.

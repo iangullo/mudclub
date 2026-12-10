@@ -53,12 +53,12 @@ class TopbarComponentTest < ActiveSupport::TestCase
 
 	# Stubs policy checks cleanly without coupling TopbarComponentTest to Pundit internals
 	ALL_POLICIES = {
-		MembershipPolicy   => :index?,
-		RegistrationPolicy => :index?,
-		SlotPolicy         => :index?,
-		LocationPolicy     => :index?,
-		EventPolicy        => :index?,
-		ClubPolicy       => :log?
+		MembershipPolicy      => :index?,
+		RegistrationPolicy    => :index?,
+		Calendar::SlotPolicy  => :index?,
+		LocationPolicy        => :index?,
+		Calendar::EventPolicy => :index?,
+		ClubPolicy            => :log?
 	}.freeze
 
 	def with_policies(allowed = {})
@@ -281,12 +281,12 @@ class TopbarComponentTest < ActiveSupport::TestCase
 		club = clubs(:north)
 		user = fake_user(secretary: true, admin: false)
 		policies = {
-			MembershipPolicy   => true,
-			RegistrationPolicy => true,
-			SlotPolicy         => true,
-			LocationPolicy     => true,
-			EventPolicy        => true,
-			ClubPolicy         => true
+			MembershipPolicy      => true,
+			RegistrationPolicy    => true,
+			Calendar::SlotPolicy  => true,
+			LocationPolicy        => true,
+			Calendar::EventPolicy => true,
+			ClubPolicy            => true
 		}
 
 		nav = parsed(render_topbar(user: user, club: club, policies: policies)).at_css("div[aria-label='Navigation']")

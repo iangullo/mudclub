@@ -24,8 +24,8 @@ module TeamsHelper
 			title = [
 				{ kind: :normal, value: Assignment.fld(:number), align: :center },
 				{ kind: :normal, value: Person.fld(:name) },
-				{ kind: :normal, value: Attendance.fld(:weekly) },
-				{ kind: :normal, value: Attendance.fld(:monthly) },
+				{ kind: :normal, value: Calendar::Attendance.fld(:weekly) },
+				{ kind: :normal, value: Calendar::Attendance.fld(:monthly) },
 				{ kind: :normal, value: Season.label(:short) },
 				{ kind: :normal, value: @team.term(:match, :short) }
 			]
@@ -213,7 +213,7 @@ module TeamsHelper
 		links << normal_button({ kind: :jump, symbol: symbol_hash(:athlete, namespace: @team&.sport&.name), url: path_for(@team, action: :roster), label: Team.term(:roster) }, align: :center) if @policy.roster?
 		links << normal_button({ kind: :jump, symbol: :target, url: path_for(@team, action: :targets), label: Target.label(:plural) }, align: :center) if @policy.targets?
 		links << normal_button({ kind: :jump, symbol: :plan, url: path_for(@team, action: :plan), label: Team.fld(:plan) }, align: :center) if @policy.plan?
-		links << normal_button({ kind: :jump, symbol: :timetable, url: path_for(@team, action: :slots), label: Slot.label(:plural), frame: :modal }, align: :center)
+		links << normal_button({ kind: :jump, symbol: :timetable, url: path_for(@team, action: :slots), label: Calendar::Slot.label(:plural), frame: :modal }, align: :center)
 
 		[ links ]
 	end
@@ -263,7 +263,7 @@ module TeamsHelper
 		res = [ [
 			gap_item,
 			symbol_item(:timetable, { size: "30x30" }),
-			{ kind: :side_cell, value: Slot.label(:plural), align: :left }
+			{ kind: :side_cell, value: Calendar::Slot.label(:plural), align: :left }
 		] ]
 		@team.slots.order(:wday).each do |slot|
 			res << [ gap_item(1), gap_item(1), string_item(slot.to_s) ]

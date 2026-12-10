@@ -36,7 +36,7 @@ class LocationTest < ActiveSupport::TestCase
 		loc    = Location.create!(name: "Pista Temporal", practice_court: false)
 		team   = teams(:senior_a)
 		team.update_column(:homecourt_id, loc.id)
-		event  = Event.create!(club: team.club, team:, kind: :training, location: loc, start_time: 1.day.from_now)
+		event  = Calendar::Event.create!(club: team.club, team:, kind: :training, location: loc, start_time: 1.day.from_now)
 		action = UserAction.create!(user: users(:admin_user), kind: :updated, description: "Edited court", url: "/locations/#{loc.id}")
 
 		loc.destroy!

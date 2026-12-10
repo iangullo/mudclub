@@ -16,11 +16,11 @@
 #
 # contact email - iangullo@gmail.com.
 #
-# EventCalendar - export a collection of Events as an iCalendar (RFC 5545)
+# ICalendar - export a collection of Events as an iCalendar (RFC 5545)
 # file, so they can be imported into Google/Apple/Outlook calendars.
 #   => name: calendar name shown by the calendar application
 #   => host: base url of this MudClub server, used for event links & UIDs
-class EventCalendar
+class Calendar::ICalendar
 	CRLF = "\r\n"
 
 	def initialize(events, name:, host:)

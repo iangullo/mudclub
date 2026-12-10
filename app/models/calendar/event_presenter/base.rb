@@ -17,7 +17,7 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/calendar/event_presenter/base.rb
-class EventPresenter
+class Calendar::EventPresenter
 	class Base
 		attr_reader :event
 
@@ -67,7 +67,7 @@ class EventPresenter
 		private
 
 		def notice(verb)
-			Event.msg(verb, kind: event.kind_label)
+			Calendar::Event.msg(verb, kind: event.kind_label)
 		end
 
 		def notice_suffix = ": #{event.to_s(style: "notice")}"

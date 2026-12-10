@@ -143,28 +143,28 @@ class ApplicationController < ActionController::Base
 	#		0: club/season view)
 	#		1: user home view
 	#		2: server logs view
-	def p_rdx(base = params[:controller])
-		get_param(base, :rdx)
+	def p_rdx
+		get_param(:rdx)
 	end
 
-	def p_log(base = params[:controller])
-		get_param(base, :log)
+	def p_log
+		get_param(:log)
 	end
 
-	def p_clubid(base = params[:controller])
-		get_param(base, :club_id, objid: true)
+	def p_clubid
+		get_param(:club_id, objid: true)
 	end
 
-	def p_seasonid(base = params[:controller])
-		get_param(base, :season_id, objid: true)
+	def p_seasonid
+		get_param(:season_id, objid: true)
 	end
 
-	def p_teamid(base = params[:controller])
-		get_param(base, :team_id, objid: true)
+	def p_teamid
+		get_param(:team_id, objid: true)
 	end
 
-	def p_userid(base = params[:controller])
-		get_param(base, :user_id, objid: true)
+	def p_userid
+		get_param(:user_id, objid: true)
 	end
 
 	# check if some specific params are passed
@@ -354,10 +354,10 @@ class ApplicationController < ActionController::Base
 		end
 
 		# get a param either from base or from a sub-node
-		def get_param(base = params[:controller], key, objid: false)
-			res = (param_passed(key) || param_passed(base, key) || param_passed(base.singularize, key))
-			return res unless objid
-			res.nil? ? nil :  res.to_i
+		def get_param(base = resource_param_key, key, objid: false)
+			res = param_passed(key) || param_passed(base, key)
+
+			objid && res ? res.to_i : res
 		end
 
 		# shared abstraction to handle object merge modal requests
@@ -563,6 +563,11 @@ class ApplicationController < ActionController::Base
 			requested = params[:locale] || current_user&.locale || session[:locale] || Server.default_locale
 			available = I18n.available_locales.map(&:to_s)
 			available.include?(requested.to_s) ? requested.to_sym : I18n.default_locale
+		end
+
+		# return singular resource key to fecth params/etc
+		def resource_param_key
+			controller_name.singularize
 		end
 
 		def session_registration_tokens

@@ -16,14 +16,16 @@
 #
 # contact email - iangullo@gmail.com.
 #
-class Slot < ApplicationRecord
+class Calendar::Slot < ApplicationRecord
 	localized_as "calendar.slot"
 	before_destroy :unlink
+	self.table_name = "slots"
 
 	#-------------------------------------
 	# Included concerns
 	#-------------------------------------
 	include DomainEntity
+	include ShortenedModelName
 
 	#-------------------------------------
 	# Associations
@@ -110,7 +112,7 @@ class Slot < ApplicationRecord
 	def timecols(daycols, w_slots: nil)
 		o_count = 0	# overlaps
 		t_time  = self.start
-		w_slots = Slot.real.for_season(self.season_id)
+		w_slots = Calendar::Slot.real.for_season(self.season_id)
 			.for_location(self.location_id)
 			.where(wday: self.wday).order(:start) unless w_slots
 		unless w_slots.empty? # no other slots?
@@ -151,11 +153,11 @@ class Slot < ApplicationRecord
 	end
 
 	def weekday(long = false)
-		long ? Calendar.val(:daynames)[self.wday] : Calendar.val(:daynames_short)[self.wday]
+		Calendar::I18n.val(long ? :daynames : :daynames_short)[self.wday]
 	end
 
 	# filter slots that start at or end after start_time
-	def self.at_time(start_time, slots = Slot.real)
+	def self.at_time(start_time, slots = Calendar::Slot.real)
 		slots.select { |slot| slot.at_work?(slot.wday, start_time) }
 	end
 
@@ -163,7 +165,13 @@ class Slot < ApplicationRecord
 	def self.fetch(s_data)
 		unless s_data.empty?
 			t = Time.new(2021, 8, 30, s_data[:hour].to_i+1, s_data[:min].to_i)
-			Slot.where(wday: s_data[:wday].to_i, start: t, team_id: s_data[:team_id].to_i).or(Slot.where(season_id: s_data[:season_id]&.to_i, wday: s_data[:wday].to_i, start: t, location_id: s_data[:location_id].to_i)).first
+			Calendar::Slot.where(
+				wday: s_data[:wday].to_i, start: t, team_id: s_data[:team_id].to_i
+			).or(
+				Calendar::Slot.where(
+					season_id: s_data[:season_id]&.to_i, wday: s_data[:wday].to_i, start: t, location_id: s_data[:location_id].to_i
+				)
+			).first
 		else
 			nil
 		end
@@ -174,23 +182,23 @@ class Slot < ApplicationRecord
 	def self.search(s_data)
 		if s_data[:season_id].present?
 			if s_data[:location_id].present?
-				Slot.real.where(season_id: s_data[:season_id].to_i, location_id: s_data[:location_id].to_i).order(:start)
+				Calendar::Slot.real.where(season_id: s_data[:season_id].to_i, location_id: s_data[:location_id].to_i).order(:start)
 			else
-				Slot.real.where(season_id: s_data[:season_id].to_i).order(:start)
+				Calendar::Slot.real.where(season_id: s_data[:season_id].to_i).order(:start)
 			end
 		elsif s_data[:team_id].present?
 			if s_data[:location_id].present?
-				Slot.real.where(team_id: s_data[:team_id].to_i, location_id: s_data[:location_id].to_i).order(:start)
+				Calendar::Slot.real.where(team_id: s_data[:team_id].to_i, location_id: s_data[:location_id].to_i).order(:start)
 			else
-				Slot.real.where(team_id: s_data[:team_id].to_i).order(:start)
+				Calendar::Slot.real.where(team_id: s_data[:team_id].to_i).order(:start)
 			end
 		else
-			Slot.real.order(:start)
+			Calendar::Slot.real.order(:start)
 		end
 	end
 
 	# filter slots by weekday
-	def self.by_wday(wday, slots = Slot.real)
+	def self.by_wday(wday, slots = Calendar::Slot.real)
 		slots.select { |slot| slot.wday==wday }
 	end
 end

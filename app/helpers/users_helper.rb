@@ -126,7 +126,7 @@ module UsersHelper
 	# return user_actions TableComponent
 	def user_actions_table(actions = @u_acts)
 		res = [ [
-			topcell_item(Calendar.fld(:date)),
+			topcell_item(Calendar::I18n.fld(:date)),
 			topcell_item(Drill.fld(:description))
 		] ]
 			actions&.each { |u_act|

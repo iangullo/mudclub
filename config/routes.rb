@@ -115,8 +115,10 @@ Rails.application.routes.draw do
 		resources :assignments, only: %i[index show edit update new create]
 
 		# Calendar objects
-		resources :slots
-		resources :events
+		scope module: :calendar do
+			resources :events
+			resources :slots
+		end
 
 		# Club teams
 		resources :teams do
@@ -149,16 +151,18 @@ Rails.application.routes.draw do
 			end
 
 			# Team calendar
-			resources :events do
-				member do
-					get :attendance
-					get :copy
-					get :load_chart
-					get :player_stats
-					get :edit_player_stats
-					get :show_task
-					get :add_task
-					get :edit_task
+			scope module: :calendar do
+				resources :events do
+					member do
+						get :attendance
+						get :copy
+						get :load_chart
+						get :player_stats
+						get :edit_player_stats
+						get :show_task
+						get :add_task
+						get :edit_task
+					end
 				end
 			end
 		end

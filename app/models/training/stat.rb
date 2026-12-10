@@ -23,7 +23,7 @@ class Stat < ApplicationRecord
 	# Class relationships
 	#-------------------------------------
 	self.inheritance_column = "not_sti"
-	belongs_to :event
+	belongs_to :event, class_name: "Calendar::Event"
 	belongs_to :athlete, class_name: "Assignment", foreign_key: :athlete_id, optional: true
 
 	# DEPRECATED: player_id is a legacy column. It is preserved for read-only
@@ -161,7 +161,7 @@ class Stat < ApplicationRecord
 			# Athlete: resolve through the event's team, if the caller gave us an event.
 			return [ kind, athlete_id ] if athlete_id.present?
 
-			event  = Event.find_by(id: event_id)
+			event  = Calendar::Event.find_by(id: event_id)
 			player = Player.find_by(id: pid)
 
 			athlete =

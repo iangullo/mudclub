@@ -28,7 +28,7 @@ class Task < ApplicationRecord
 	#-------------------------------------
 	# Class relationships
 	#-------------------------------------
-	belongs_to :event
+	belongs_to :event, class_name: "Calendar::Event"
 
 	# -------------------------------------
 	# General API

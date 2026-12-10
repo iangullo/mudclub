@@ -17,18 +17,22 @@
 # contact email - iangullo@gmail.com.
 #
 #
-# Catalog::RecurrenceKinds
+# Calendar::Catalog::RecurrenceKinds
 #
-class Catalog::RecurrenceKinds < Catalog::Base
-	domain "calendar"
+module Calendar
+	module Catalog
+		class RecurrenceKinds < ::Catalog::Base
+			domain "calendar"
 
-	CATALOG = {
+			CATALOG = {
 
-		none:			{ id: 1 },
-		daily:		{ id: 2 },
-		weekly:		{ id: 3 },
-		monthly:	{ id: 4 },
-		yearly:		{ id: 5 }
+				none:			{ id: 1 },
+				daily:		{ id: 2 },
+				weekly:		{ id: 3 },
+				monthly:	{ id: 4 },
+				yearly:		{ id: 5 }
 
-	}.freeze
+			}.freeze
+		end
+	end
 end

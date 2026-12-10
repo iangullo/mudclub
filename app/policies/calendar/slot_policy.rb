@@ -17,7 +17,7 @@
 # contact email - iangullo@gmail.com.
 #
 # app/policies/slot_policy.rb
-class SlotPolicy < ApplicationPolicy
+class Calendar::SlotPolicy < ApplicationPolicy
 	#------------------------------------
 	# Slot index - timetable
 	#------------------------------------

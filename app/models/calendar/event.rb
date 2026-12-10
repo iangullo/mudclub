@@ -16,8 +16,9 @@
 #
 # contact email - iangullo@gmail.com.
 #
-class Event < ApplicationRecord
+class Calendar::Event < ApplicationRecord
 	localized_as "calendar.event"
+	self.table_name = "events"
 
 	after_initialize :set_changed_flag
 	before_destroy :unlink
@@ -35,11 +36,11 @@ class Event < ApplicationRecord
 	belongs_to :team, optional: true
 	belongs_to :location
 
-	has_many :event_targets, dependent: :destroy
+	has_many :event_targets, class_name: "Calendar::EventTarget", dependent: :destroy
 	has_many :targets, through: :event_targets
 	has_many :tasks, -> { order(order: :asc).includes(:drill).with_rich_text_remarks }, dependent: :destroy
 	has_many :stats, dependent: :destroy
-	has_many :attendances, dependent: :destroy
+	has_many :attendances, class_name: "Calendar::Attendance", dependent: :destroy
 
 	# DEPRECATED — do not USE; kept only for migration support
 	# Will be removed in v2.1
@@ -60,6 +61,7 @@ class Event < ApplicationRecord
 	#-------------------------------------
 	include DomainEntity
 	include Kinded
+	include ShortenedModelName
 
 	#-------------------------------------
 	# ActiveRecord scopes
@@ -163,7 +165,7 @@ class Event < ApplicationRecord
 
 	# Return specific presenter extension for this kind of Event
 	def specific
-		@specific ||= EventPresenter.specific(event: self)
+		@specific ||= Calendar::EventPresenter.specific(event: self)
 	end
 
 	# rebuild Event using raw hash from a form submittal
@@ -396,7 +398,13 @@ class Event < ApplicationRecord
 	def self.next(s_data)
 		unless s_data.empty?
 			t = Time.new(2021, 8, 30, s_data[:hour].to_i + 1, s_data[:min].to_i)
-			Slot.where(wday: s_data[:wday].to_i, start: t, team_id: s_data[:team_id].to_i).or(Slot.where(wday: s_data[:wday].to_i, start: t, location_id: s_data[:location_id].to_i)).first
+			Calendar::Slot.where(
+				wday: s_data[:wday].to_i, start: t, team_id: s_data[:team_id].to_i
+			).or(
+				Slot.where(
+					wday: s_data[:wday].to_i, start: t, location_id: s_data[:location_id].to_i
+				)
+			).first
 		else
 			nil
 		end
@@ -474,7 +482,7 @@ class Event < ApplicationRecord
 		def prepare_match(date)
 			return unless team
 
-			last = team.events.matches.last || Event.new(start_time: Time.current)
+			last = team.events.matches.last || Calendar::Event.new(start_time: Time.current)
 
 			self.start_time =
 				if last
@@ -537,7 +545,7 @@ class Event < ApplicationRecord
 		def check_targets(params)
 			priorities = { off: 1, def: 1 }
 
-			@modified ||= EventTarget.synchronize_from_params(
+			@modified ||= Calendar::EventTarget.synchronize_from_params(
 				collection: event_targets,
 				params:
 			) do |event_target|
@@ -581,7 +589,7 @@ class Event < ApplicationRecord
 					season = Season.search_date(self.start_date)
 					if season # we have a season for this event
 						club.teams.for_season(season.id).each { |team| # delete event from all teams
-							e_copy = Event.holidays.where(team_id: team.id, name: self.name, start_time: self.start_time).first
+							e_copy = Calendar::Event.holidays.where(team_id: team.id, name: self.name, start_time: self.start_time).first
 							e_copy.delete if e_copy # delete linked event
 						}
 					end

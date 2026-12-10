@@ -21,7 +21,7 @@
 # PORO Schedule abstraction to piece together scheduling functions
 #      from Calendar ActiveRecord objects
 # ================================================
-class Schedule
+class Calendar::Schedule
 	class AgendaEntry
 		attr_reader :time, :kind, :object
 
@@ -77,7 +77,7 @@ class Schedule
 		# return filtered events collection
 		def events(club: nil, season: nil, team: nil, person: nil, location: nil, from: nil, to: nil, kinds: nil)
 			club ||= team&.club
-			scope = Event.chronological
+			scope = Calendar::Event.chronological
 			scope = scope.for_club(club)            if club
 			scope = scope.for_season(season)        if season
 			scope = scope.for_team(team)            if team
@@ -120,7 +120,7 @@ class Schedule
 
 		# return filtered time slots
 		def slots(season: nil, team: nil, location: nil, weekday: nil)
-			scope = Slot.all
+			scope = Calendar::Slot.all
 			scope = scope.for_season(season)     if season
 			scope = scope.for_team(team)         if team
 			scope = scope.for_location(location) if location
@@ -153,7 +153,7 @@ class Schedule
 		# Export calendar event (or full calendar?)
 		def export(name:, host:, season: nil, team: nil, location: nil, person: nil, kinds: nil)
 			opts = { season:, team:, location:, person:, kinds: }
-			EventCalendar.new(events(**opts), name: name, host: host).to_ics
+			Calendar::ICalendar.new(events(**opts), name: name, host: host).to_ics
 		end
 	end
 end

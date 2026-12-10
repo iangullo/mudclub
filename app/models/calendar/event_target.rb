@@ -19,7 +19,8 @@
 # app/models/calendar/event_target.rb
 # ================================================
 # Event targets - basincally for Training sessions today
-class EventTarget < ApplicationRecord
+class Calendar::EventTarget < ApplicationRecord
+	self.table_name =  "event_targets"
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------

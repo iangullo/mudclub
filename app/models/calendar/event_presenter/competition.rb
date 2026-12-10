@@ -21,7 +21,7 @@
 # has a landing spot without touching Match.
 #
 # app/models/calendar/event_presenter/competition.rb
-class EventPresenter
+class Calendar::EventPresenter
 	# Canonical, distinct from :match, but shares behavior today.
 	# Empty subclass so future tournament/bracket differentiation has a
 	# landing spot. Inherits Match's notices.

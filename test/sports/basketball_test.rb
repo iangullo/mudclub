@@ -17,7 +17,7 @@ class BasketballTest < ActiveSupport::TestCase
 		@assignment = Assignment.create!(membership: @membership, team: @team,
 																		kind: :athlete, starts_on: Date.current,
 																		status: :active)
-		@match      = Event.create!(club: @club, team: @team, kind: :match,
+		@match      = Calendar::Event.create!(club: @club, team: @team, kind: :match,
 																location: @location, start_time: Time.current)
 	end
 
@@ -81,7 +81,7 @@ class BasketballTest < ActiveSupport::TestCase
 	end
 
 	test "#parse_stats iterates only present athletes" do
-		Attendance.create!(event: @match, assignment: @assignment, status: :present)
+		Calendar::Attendance.create!(event: @match, assignment: @assignment, status: :present)
 
 		# Absent athlete (never marked present for this event)
 		p2 = Person.create!(name: "Absent", surname: "Ath",
@@ -142,7 +142,7 @@ class BasketballTest < ActiveSupport::TestCase
 	test "#outings_table renders a row per present athlete for U14" do
 		event = create_u14_match
 		athlete = event.team.athletes.first
-		Attendance.create!(event:, assignment: athlete, status: :present)
+		Calendar::Attendance.create!(event:, assignment: athlete, status: :present)
 
 		b = basketball
 		outings = b.match_outings(b.rules.enum[:u14])
@@ -239,7 +239,7 @@ class BasketballTest < ActiveSupport::TestCase
 		Assignment.create!(membership: m, team: u14, kind: :athlete,
 											starts_on: Date.current, status: :active)
 
-		Event.create!(club: @club, team: u14, kind: :match,
+		Calendar::Event.create!(club: @club, team: u14, kind: :match,
 									location: @location, start_time: Time.current)
 	end
 

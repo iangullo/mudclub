@@ -76,13 +76,15 @@ class CalendarComponent < ApplicationComponent
 			c_url  = "#{create_url}?event[start_date]=#{@cells[i][j][:date]}&event[cal]=true"
 			c_url += "&event[rdx]=#{@rdx}" if @rdx
 			cname  = "add_btn_#{i}_#{j}"
+			b_hash = { kind: :add, name: cname }
 			if clubevent # new Club event
-				ButtonComponent.new(kind: :add, name: cname, url: c_url + "&event[kind]=rest&event[team_id]=0", frame: :modal)
+				b_url = "#{c_url}&event[kind]=rest&event[team_id]=0"
+				ButtonComponent.new(**b_hash.merge(url: b_url, frame: :modal))
 			else # new team event
-				button = { kind: :add, name: cname, options: [] }
-				button[:options] << { label: Event.kind_label(:training), url: c_url + "&event[kind]=training", data: { turbo_frame: :modal } }
-				button[:options] << { label: Event.kind_label(:match), url: c_url + "&event[kind]=match", data: { turbo_frame: :modal } }
-				button[:options] << { label: Event.kind_label(:holiday), url: c_url + "&event[kind]=holiday", data: { turbo_frame: :modal } }
+				button = b_hash.merge({ options: [] })
+				button[:options] << cal_new_opts(:training, c_url)
+				button[:options] << cal_new_opts(:match, c_url)
+				button[:options] << cal_new_opts(:holiday, c_url)
 				DropdownComponent.new(button)
 			end
 		end
@@ -94,6 +96,13 @@ class CalendarComponent < ApplicationComponent
 			res
 		end
 
+		def cal_new_opts(kind, c_url)
+			{
+				label: Calendar::Event.kind_label(kind),
+				url:   "#{c_url}&event[kind]=#{kind}",
+				data:  { turbo_frame: :modal }
+			}
+		end
 		# determine event_color & url depending on event kind and parameters
 		def c_event_init(event:)
 			b_color       = "gray"  # default
@@ -195,7 +204,7 @@ class CalendarComponent < ApplicationComponent
 			l_date = l_date.next_occurring(:sunday) unless l_date.wday==7
 			@c_rows = ((l_date - f_date)/@c_cols).ceil
 			@dayname = []	# host day names
-			1.upto(@c_cols) { |j| @dayname << Calendar.val(:daynames_short)[j] if @c_cols > 1 }
+			1.upto(@c_cols) { |j| @dayname << Calendar::I18n.val(:daynames_short)[j] if @c_cols > 1 }
 			@cells   = canvas_cells(f_date:)
 		end
 

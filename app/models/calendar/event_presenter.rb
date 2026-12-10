@@ -27,7 +27,7 @@
 # catalog kinds get a working (if generic) implementation for free, and
 # can be promoted to a subclass without touching Event or the helpers.
 # app/models/calendar/event_presenter.rb
-class EventPresenter
+class Calendar::EventPresenter
 	def self.specific(event:)
 		kind = event.kind
 		raise ArgumentError, "Event kind cannot be blank" if kind.blank?

@@ -17,9 +17,9 @@
 # contact email - iangullo@gmail.com.
 #
 # app/policies/event_policy.rb
-class EventPolicy < ApplicationPolicy
+class Calendar::EventPolicy < ApplicationPolicy
 	def initialize(actor, record: nil, club: nil, team: nil, person: nil, token: nil)
-		if record.is_a?(Event)
+		if record.is_a?(Calendar::Event)
 			super(actor, record:, club: record.club)
 			@target_team = record.team
 		else

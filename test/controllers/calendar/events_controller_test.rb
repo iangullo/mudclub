@@ -1,6 +1,6 @@
 require "test_helper"
 
-class EventsControllerTest < ActionDispatch::IntegrationTest
+class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 	setup do
 		@team     = teams(:senior_a)
 		@club     = @team.club
@@ -47,7 +47,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 	# ─── Show (Match, Training, Holiday, ICS) ────────────────
 
 	test "GET show renders match event via Basketball match presenter" do
-		match = Event.create!(
+		match = Calendar::Event.create!(
 			club: @club,
 			team: @team,
 			kind: :match,
@@ -66,7 +66,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 	end
 
 	test "GET show renders training event via Training presenter" do
-		training = Event.create!(
+		training = Calendar::Event.create!(
 			club: @club,
 			team: @team,
 			kind: :training,
@@ -81,7 +81,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 	# ─── Create ──────────────────────────────────────────────
 
 	test "POST create builds a new match event for team" do
-		assert_difference -> { Event.count }, 1 do
+		assert_difference -> { Calendar::Event.count }, 1 do
 			post club_team_events_path(@club, @team), params: {
 				event: {
 					club_id: @club.id,
@@ -98,7 +98,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 			}
 		end
 
-		created = Event.order(:created_at).last
+		created = Calendar::Event.order(:created_at).last
 		assert_equal "CB Sevilla", created.name
 		assert_equal @team, created.team
 		assert_response :redirect
@@ -122,7 +122,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 			starts_on: 1.month.ago.to_date,
 			number: "7"
 		)
-		training = Event.create!(
+		training = Calendar::Event.create!(
 			club: @club,
 			team: @team,
 			kind: :training,
@@ -130,7 +130,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 			start_time: Time.current
 		)
 
-		assert_difference -> { Attendance.count }, 1 do
+		assert_difference -> { Calendar::Attendance.count }, 1 do
 			patch club_team_event_path(@club, @team, training), params: {
 				event: {
 					athlete_assignment_ids: [ athlete.id ]
@@ -143,7 +143,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 	end
 
 	test "PATCH update persists match period scores through Sport::StatWriter" do
-		match = Event.create!(
+		match = Calendar::Event.create!(
 			club: @club,
 			team: @team,
 			kind: :match,
@@ -173,7 +173,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 	# ─── Update Targets ──────────────────────────────────────
 
 	test "PATCH update creates EventTarget from nested params" do
-		training = training = Event.create!(
+		training = training = Calendar::Event.create!(
 			club: @club,
 			team: @team,
 			kind: :training,
@@ -181,7 +181,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 			start_time: 1.day.from_now
 		)
 
-		assert_difference -> { EventTarget.count }, +1 do
+		assert_difference -> { Calendar::EventTarget.count }, +1 do
 			patch club_team_event_path(@club, @team, training), params: {
 				event: {
 					event_targets_attributes: {
@@ -203,7 +203,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 	# ─── Destroy ─────────────────────────────────────────────
 
 	test "DELETE destroy removes event and redirects to team" do
-		training = Event.create!(
+		training = Calendar::Event.create!(
 			club: @club,
 			team: @team,
 			kind: :training,
@@ -211,7 +211,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 			start_time: 3.days.from_now
 		)
 
-		assert_difference -> { Event.count }, -1 do
+		assert_difference -> { Calendar::Event.count }, -1 do
 			delete club_team_event_path(@club, @team, training)
 		end
 

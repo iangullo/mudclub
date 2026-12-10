@@ -1,10 +1,10 @@
 require "test_helper"
 
-class EventPresenter::HolidayTest < ActiveSupport::TestCase
+class Calendar::EventPresenter::HolidayTest < ActiveSupport::TestCase
 	def setup
 		@event = FakeEvent.new(kind: :holiday, name: "Bank Holiday",
 			label: "Holiday", date_string: "15/01/2026")
-		@kind  = EventPresenter::Holiday.new(@event)
+		@kind  = Calendar::EventPresenter::Holiday.new(@event)
 	end
 
 	test "#created_notice includes the kind label and the title" do

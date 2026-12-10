@@ -33,7 +33,7 @@ module Kinded
 
 	included do
 		unless const_defined?(:KIND_CATALOG, false)
-			const_set(:KIND_CATALOG, Catalog.const_get("#{name.demodulize}Kinds"))
+			const_set(:KIND_CATALOG, default_kind_catalog)
 		end
 
 		catalog_klass   = const_get(:KIND_CATALOG)
@@ -59,6 +59,12 @@ module Kinded
 	end
 
 	class_methods do
+		def default_kind_catalog
+			namespace = module_parent_name ? module_parent : Object
+			namespace.const_get(:Catalog)
+							.const_get("#{model_name.element.camelize}Kinds")
+		end
+
 		def kind_catalog					= const_get(:KIND_CATALOG)
 		def kind_list(...)        = kind_catalog.option_list(...)
 		def kind_options(...)     = kind_catalog.options(...)

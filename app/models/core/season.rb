@@ -49,7 +49,7 @@ class Season < ApplicationRecord
 
 	# Return club-wide events for this season
 	def events
-		Event.for_season(self).non_training
+		Calendar::Event.for_season(self).non_training
 	end
 
 	# returns an ordered array of months

@@ -2,7 +2,7 @@
 	<tr>
 		<th rowspan="2" align="right" class="text-center text-indigo-900"><%= Target.label(:short) %></th>
 		<%= render "targets_form", form:, event_targets: @event.def_targets, aspect: 0, focus: 2, label: Target.t_path(:focus, :values, :defense_short) %>
-		<th align="left" class="bg-indigo-900 text-gray-300 align-center border px-1 py-1"><%= Event.fld(:duration, :short) %></th>
+		<th align="left" class="bg-indigo-900 text-gray-300 align-center border px-1 py-1"><%= Calendar::Event.fld(:duration, :short) %></th>
 	</tr><tr>
 		<%= render "targets_form", form:, event_targets: @event.off_targets, aspect: 0, focus: 1, label: Target.t_path(:focus, :values, :offense_short) %>
 		<th align="center" class="border px-1 py-1">

@@ -17,20 +17,24 @@
 # contact email - iangullo@gmail.com.
 #
 #
-# Catalog::Weekdays
+# Calendar::Catalog::Weekdays
 #
-class Catalog::Weekdays < Catalog::Base
-	domain "calendar"
+module Calendar
+	module Catalog
+		class Weekdays < ::Catalog::Base
+			domain "calendar"
 
-	CATALOG = {
+			CATALOG = {
 
-		monday:    { id: 1, working_day: true },
-		tuesday:   { id: 2, working_day: true },
-		wednesday: { id: 3, working_day: true },
-		thursday:  { id: 4, working_day: true },
-		friday:    { id: 5, working_day: true },
-		saturday:  { id: 6, working_day: false },
-		sunday:    { id: 7, working_day: false }
+				monday:    { id: 1, working_day: true },
+				tuesday:   { id: 2, working_day: true },
+				wednesday: { id: 3, working_day: true },
+				thursday:  { id: 4, working_day: true },
+				friday:    { id: 5, working_day: true },
+				saturday:  { id: 6, working_day: false },
+				sunday:    { id: 7, working_day: false }
 
-	}.freeze
+			}.freeze
+		end
+	end
 end
