@@ -95,6 +95,22 @@ class Calendar::Event < ApplicationRecord
 	scope :non_training, -> { where("kind=2 or (kind=0 and team_id=0)") }
 
 	#-------------------------------------
+	# Access to specialised Event variants
+	#-------------------------------------
+
+	def kind_entry
+		@kind_entry ||= kind_catalog.resolve(kind)
+	end
+
+	def specialized
+		@specialized ||= begin
+			klass = kind_entry.specialization
+			klass = klass.constantize if klass.is_a?(String)
+			klass ? klass.new(self) : self
+		end
+	end
+
+	#-------------------------------------
 	# Event model Generic API
 	#-------------------------------------
 

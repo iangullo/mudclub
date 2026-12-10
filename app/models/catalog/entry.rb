@@ -40,11 +40,9 @@ class Catalog::Entry
 		freeze
 	end
 
-	#
 	# --------------------------------------------------------------------------
 	# Metadata
 	# --------------------------------------------------------------------------
-	#
 
 	def id
 		alias? ? catalog.resolve(key).id : @metadata[:id]
@@ -89,11 +87,9 @@ class Catalog::Entry
 			@metadata.key?(name.to_sym) || super
 	end
 
-	#
 	# --------------------------------------------------------------------------
 	# Localization
 	# --------------------------------------------------------------------------
-	#
 
 	def label
 		catalog.val(key)
@@ -111,45 +107,25 @@ class Catalog::Entry
 		catalog.description(key)
 	end
 
-	#
 	# --------------------------------------------------------------------------
 	# Helpers
 	# --------------------------------------------------------------------------
-	#
-	def to_sym = key
-	def to_s   = key
 
-	def alias?
-		include?(:alias_of)
-	end
-
-	def canonical?
-		!alias?
-	end
-
-	def deprecated
-		!!self[:deprecated]
-	end
-
+	def aliases         = Array(self[:aliases])
+	def alias?          = include?(:alias_of)
+	def canonical?      = !alias?
+	def deprecated      = !!self[:deprecated]
 	alias deprecated? deprecated
 
-	def aliases
-		Array(self[:aliases])
-	end
+	def dig(*keys)      = @metadata.dig(*keys)
+	def specialization? = include?(:specialization)
+	def tags            = Array(self[:tags])
+	def to_s            = key
+	def to_sym          = key
 
-	def tags
-		Array(self[:tags])
-	end
-
-	def dig(*keys)
-		@metadata.dig(*keys)
-	end
-
-	#
 	# --------------------------------------------------------------------------
 	# Comparable
 	# --------------------------------------------------------------------------
-	#
 
 	def <=>(other)
 		id <=> other.id

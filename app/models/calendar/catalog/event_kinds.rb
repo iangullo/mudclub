@@ -31,22 +31,21 @@ module Calendar
 
 				training: {
 					id: 1,
-					tracks_attendance: true
+					specialization: "Training::Event"
 				},
 
 				match: {
 					id: 2,
-					tracks_attendance: true
+					specialization: "Competition::Match"
+
 				},
 
 				meeting: {
-					id: 10,
-					tracks_attendance: true
+					id: 10
 				},
 
 				social: {
-					id: 20,
-					tracks_attendance: true
+					id: 20
 				},
 
 				competition: {
