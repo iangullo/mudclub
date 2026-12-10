@@ -401,7 +401,7 @@ class Calendar::Event < ApplicationRecord
 			Calendar::Slot.where(
 				wday: s_data[:wday].to_i, start: t, team_id: s_data[:team_id].to_i
 			).or(
-				Slot.where(
+				Calendar::Slot.where(
 					wday: s_data[:wday].to_i, start: t, location_id: s_data[:location_id].to_i
 				)
 			).first

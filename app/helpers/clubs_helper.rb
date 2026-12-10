@@ -80,7 +80,7 @@ module ClubsHelper
 			club_jump_btn(:location, club_locations_path(@club), Location.label(:plural))
 		]
 		if @policy.show_details?
-			row_2 << club_jump_btn(:timetable, club_slots_path(@club), Slot.label(:plural))
+			row_2 << club_jump_btn(:timetable, club_slots_path(@club), Calendar::Slot.label(:plural))
 			row_2 << club_jump_btn(:athlete, club_members_path(@club, kind: :athletes, **opt), Sport.term(:athlete, :plural)) if @policy.view_athletes?
 		end
 
