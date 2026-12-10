@@ -21,60 +21,62 @@
 # ================================================
 # Shared behaviour for Training Session task-related models
 # ================================================
-module Concerns
-	module TaskLike
-		extend ActiveSupport::Concern
+module Training
+	module Concerns
+		module TaskLike
+			extend ActiveSupport::Concern
 
-		#-------------------------------------
-		# Ensure loading of..
-		#-------------------------------------
-		included do
-			# Localization
-			localized_as "training.task"
+			#-------------------------------------
+			# Ensure loading of..
+			#-------------------------------------
+			included do
+				# Localization
+				localized_as "training.task"
 
-			# Common object relationships
-			self.inheritance_column = "not_sti"
-			belongs_to :drill
-			has_rich_text :remarks
+				# Common object relationships
+				self.inheritance_column = "not_sti"
+				belongs_to :drill, class_name: "Training::Drill"
+				has_rich_text :remarks
 
-			# TODO: scope will become :session
-			acts_as_list column: :order, scope: :event
-		end
-
-		# -------------------------------------
-		# General API
-		# -------------------------------------
-
-		# Takes the input received from add/edit task form (f_object)
-		# and either reads or creates a matching Task
-		class_methods do
-			def fetch(attributes)
-				task =
-					if attributes[:id].present?
-						find_by(id: attributes[:id]) || new
-					else
-						new
-					end
-
-				task.assign_attributes(attributes)
-				task
+				# TODO: scope will become :session
+				acts_as_list column: :order, scope: :event
 			end
-		end
 
-		def to_s
-			drill&.nice_string || Drill.val(:default)
-		end
+			# -------------------------------------
+			# General API
+			# -------------------------------------
 
-		def duration_label(units: "\'")
-			"#{duration}#{units}"
-		end
-		alias s_dur duration_label	# transitional alias
+			# Takes the input received from add/edit task form (f_object)
+			# and either reads or creates a matching Task
+			class_methods do
+				def fetch(attributes)
+					task =
+						if attributes[:id].present?
+							find_by(id: attributes[:id]) || new
+						else
+							new
+						end
 
-		def display_name(numbered: true)
-			prefix = numbered ? format("%02d - ", order) : ""
+					task.assign_attributes(attributes)
+					task
+				end
+			end
 
-			"#{prefix}#{self} (#{duration_label})"
+			def to_s
+				drill&.nice_string || Training::Drill.val(:default)
+			end
+
+			def duration_label(units: "\'")
+				"#{duration}#{units}"
+			end
+			alias s_dur duration_label	# transitional alias
+
+			def display_name(numbered: true)
+				prefix = numbered ? format("%02d - ", order) : ""
+
+				"#{prefix}#{self} (#{duration_label})"
+			end
+			alias headstring display_name	# transitional alias
 		end
-		alias headstring display_name	# transitional alias
 	end
 end

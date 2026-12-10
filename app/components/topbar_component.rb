@@ -258,7 +258,7 @@ class TopbarComponent < ApplicationComponent
 		end
 
 		def coach_menu
-			menu_link(label: Drill.label(:plural), url: drills_path)
+			menu_link(label: Training::Drill.label(:plural), url: drills_path)
 		end
 
 		def server_menu

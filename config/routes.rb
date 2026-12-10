@@ -171,18 +171,20 @@ Rails.application.routes.draw do
 	#-------------------------------------
 	# Training domain routes
 	#-------------------------------------
-	resources :drills, only: %i[index show destroy new edit] do
-		member do
-			get :versions
-		end
+	scope module: :training do
+		resources :drills, only: %i[index show destroy new edit] do
+			member do
+				get :versions
+			end
 
-		collection do
-			scope "drafts/:draft_id" do
-				patch :update_draft
-				post  :discard_draft
-				get   :edit_diagram
-				get   :load_diagram
-				patch :update_diagram
+			collection do
+				scope "drafts/:draft_id" do
+					patch :update_draft
+					post  :discard_draft
+					get   :edit_diagram
+					get   :load_diagram
+					patch :update_diagram
+				end
 			end
 		end
 	end

@@ -20,17 +20,19 @@
 # ================================================
 # Handles Steps for Drills/Plays. Each step belongs to a parent drill.
 # ================================================
-class Step < ApplicationRecord
+class Training::Step < ApplicationRecord
+	self.table_name = "steps"
+
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include Concerns::StepLike
+	include Training::Concerns::StepLike
 	include Draftable
 
 	#-------------------------------------
 	# Class relationships
 	#-------------------------------------
-	belongs_to :drill, touch: true
+	belongs_to :drill, class_name: "Training::Drill", touch: true
 	has_paper_trail
 	has_rich_text :explanation
 	has_one_attached :diagram

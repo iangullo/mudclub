@@ -20,11 +20,13 @@
 # ================================================
 # Training event Task management
 # ================================================
-class Task < ApplicationRecord
+class Training::Task < ApplicationRecord
+	self.table_name = "tasks"
+
 	#-------------------------------------
 	# Included concerns
 	#-------------------------------------
-	include Concerns::TaskLike
+	include Training::Concerns::TaskLike
 	include Draftable
 
 	#-------------------------------------

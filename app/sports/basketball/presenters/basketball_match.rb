@@ -116,7 +116,7 @@ module Presenters
 				score   = @sport.match_score(event.id)
 				periods = @sport.periods
 				match_score_fields(event.home?, score, periods, t_pers, head, t_home, t_away, edit:)
-				head << topcell(UI::Stat.fld(:total, :short))
+				head << topcell(Stat.fld(:total, :short))
 				team_period_score(event.home?, :tot, t_home, t_away, score[:tot], edit:)
 			end
 			fields += [ head, t_home, t_away ]

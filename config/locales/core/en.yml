@@ -176,6 +176,105 @@ en:
       club: Club
       global: Global
 
+    stat:
+      label:
+        single: Statistic
+        plural: Statistics
+        short: Stat.
+      fields:
+        avg: Average
+        avg_short: Avg.
+        duration: Duration
+        duration_short: Dur.
+        max: Maximum
+        max_short: Máx.
+        min: Minimum
+        min_short: Mín.
+        number: Number
+        number_short: "#"
+        qty: Quantity
+        qty_short: Qty.
+        total: Total
+        total_short: Tot.
+      messages:
+        updated: Statistics updated.
+
+    target:
+      label:
+        single: Target
+        plural: Targets
+        short: Tgt.
+      actions:
+        edit: Edit Targets
+      fields:
+        concept: Concept
+        aspect: Aspect
+        focus: Focus
+        completion: Completion (%)
+      values:
+        default: <target>
+      aspect:
+        label:
+          single: Aspect
+          plural: Aspects
+          short: Aspect
+        values:
+          general: General
+          general_short: Gen.
+          individual: Individual
+          individual_long: Individual Skill
+          individual_short: Ind.
+          individual_hint: Individual technical development.
+          collective: Collective
+          collective_long: Collective Tactic
+          collective_short: Col.
+          collective_hint: Collective tactical development.
+      focus:
+        label:
+          single: Focus
+          plural: Foci
+          short: Focus
+        values:
+          offense: Offense
+          offense_short: Off.
+          defense: Defense
+          defense_short: Def.
+          physical: Physical
+          physical_short: Phys.
+      messages:
+        created: Target created.
+        updated: Target updated.
+        deleted: Target deleted.
+
+    team:
+      label:
+        single: Team
+        plural: Teams
+        short: Team
+      actions:
+        create: Create team
+        edit: Edit team
+        delete: Delete team
+        edit_plan: Edit team plan
+        edit_roster: Edit roster
+      fields:
+        locked: Closed
+        name: Name
+        plan: Team plan
+        plan_short: Plan
+        sport: Sport
+        category: Category
+        division: Competition
+        facility: Home facility
+        roster: Roster
+      values:
+        none: No teams
+      messages:
+        created: Team created.
+        updated: Team updated.
+        deleted: Team deleted.
+        updated_plan: Updated team plan.
+
     user:
       label:
         single: User

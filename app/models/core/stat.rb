@@ -22,7 +22,7 @@
 #                  to competition domain
 # ================================================
 class Stat < ApplicationRecord
-	localized_as "training.stat"
+	localized_as "core.stat"
 
 	#-------------------------------------
 	# Class relationships

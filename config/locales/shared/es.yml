@@ -255,28 +255,6 @@ es:
         plural: Configuraciones
         short: Config.
 
-    stat:
-      gender: female
-      label:
-        single: Estadística
-        plural: Estadísticas
-        short: Est.
-      fields:
-        avg: Media
-        avg_short: Med.
-        duration: Duración
-        duration_short: Dur.
-        max: Máximo
-        max_short: Máx.
-        min: Mínimo
-        min_short: Mín.
-        number: Número
-        number_short: Nº
-        qty: Cantidad
-        qty_short: Cant.
-        total: Total
-        total_short: Tot.
-
     status:
       label:
         single: Estado

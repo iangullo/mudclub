@@ -20,15 +20,16 @@
 # ================================================
 # Skill metadata for Drills
 # ================================================
-class Skill < ApplicationRecord
+class Training::Skill < ApplicationRecord
+	self.table_name = "skills"
 	localized_as "training.skill"
 
 	#-------------------------------------
 	# Class relationships
 	#-------------------------------------
 	self.inheritance_column = "not_sti"
-	has_and_belongs_to_many :drills
-
+	has_and_belongs_to_many :drills, class_name: "Training::Drill", join_table: :drills_skills
+	has_and_belongs_to_many :draft_drills, class_name: "Training::DraftDrill", join_table: "draft_drills_skills"
 	scope :real,		-> { where("id>0").order(:concept) }
 	scope :orphans, -> { left_outer_joins(:drills).where("drills.id IS NULL OR drills.id = 0") }
 	pg_search_scope :search,
@@ -47,14 +48,16 @@ class Skill < ApplicationRecord
 	# Takes the input received from a skill_form (f_object)
 	# and either reads or returns nil
 	def self.fetch(f_object)
-		res = (f_object[:id] and f_object[:id].to_i>0) ? Skill.find_by(id: f_object[:id]) : Skill.search(f_object[:concept].strip).first
+		res = (f_object[:id] and f_object[:id].to_i>0) ?
+			Training::Skill.find_by(id: f_object[:id]) :
+			Training::Skill.search(f_object[:concept].strip).first
 		res
 	end
 
 	# return an array with all available Skill names
 	def self.list
 		res  = []
-		Skill.real.order(:concept).each { |skill| res << skill.concept }
+		Training::Skill.real.order(:concept).each { |skill| res << skill.concept }
 		res
 	end
 end

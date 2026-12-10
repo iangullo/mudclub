@@ -25,7 +25,7 @@
 		<%= render @formtail %>
 		<%= render @submit %>
 		<datalist id="skill_list">
-			<% Skill.list.each do |opt| %>
+			<% Training::Skill.list.each do |opt| %>
 			<option><%=opt%></option>
 			<% end %>
 		</datalist>

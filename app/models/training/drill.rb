@@ -16,11 +16,12 @@
 #
 # contact email - iangullo@gmail.com.
 
-# app/models/training/drills.rb
+# app/models/training/drill.rb
 # ================================================
 # Training drills or plays
 # ================================================
-class Drill < ApplicationRecord
+class Training::Drill < ApplicationRecord
+	self.table_name = "drills"
 	FILTER_PARAMS = %i[name category_id season_id skill column direction].freeze
 	before_destroy :unlink
 
@@ -35,17 +36,18 @@ class Drill < ApplicationRecord
 	# legacy — kept so old code paths still resolve during transition
 	belongs_to :coach, optional: :true
 
-	has_and_belongs_to_many :skills
-	has_many :drill_targets, dependent: :destroy
+	has_and_belongs_to_many :skills, class_name: "Training::Skill", join_table: :drills_skills
+	has_many :drill_targets, class_name: "Training::DrillTarget", dependent: :destroy
 	has_many :targets, through: :drill_targets
-	has_many :steps, dependent: :destroy
-	has_many :tasks, dependent: :destroy
+	has_many :steps, class_name: "Training::Step", dependent: :destroy
+	has_many :tasks, class_name: "Training::Task", dependent: :destroy
 
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include Concerns::DrillLike
+	include Training::Concerns::DrillLike
 	include Draftable
+	include ShortenedModelName
 
 	#-------------------------------------
 	# Data validation
@@ -64,8 +66,9 @@ class Drill < ApplicationRecord
 	}
 
 	scope :by_skill,	->(skill) {
-		return all unless skill.is_a?(Skill)
-		where(id: Drill.joins(:skills).merge(Skill.search(skill)).pluck(:id)).distinct
+		return all unless skill.is_a?(Training::Skill)
+		where(id: Training::Drill.joins(:skills)
+			.merge(Training::Skill.search(skill)).pluck(:id)).distinct
 	}
 
 	pg_search_scope :search_by_name,
@@ -86,13 +89,16 @@ class Drill < ApplicationRecord
 			skill  = filters["skill"]&.presence
 			season = Season.find(filters["season_id"]&.presence) if filters["season_id"]&.present?
 			if name || kind || skill || season
-				res = Drill.by_name(name).by_kind(kind).by_skill(skill).by_season(season)
+				res = Training::Drill.by_name(name)
+														.by_kind(kind)
+														.by_skill(skill)
+														.by_season(season)
 				filters["column"] ? res.order("#{filters['column']} #{filters['direction']}") : res.order(:name)
 			else
-				res = Drill.none
+				res = Training::Drill.none
 			end
 		else
-			res = Drill.all
+			res = Training::Drill.all
 		end
 		res
 	end
@@ -101,7 +107,7 @@ class Drill < ApplicationRecord
 	def self.search(search = nil)
 		if search.present?
 			s_type = "name"
-			res    = Drill.all
+			res    = Training::Drill.all
 			search.scan(/\S+/).each do |cad|
 				case cad
 				when "k" then s_type = "kind"
@@ -118,33 +124,33 @@ class Drill < ApplicationRecord
 				end
 			end
 		else
-			res = Drill.real
+			res = Training::Drill.real
 		end
 		res.order(:category_id)
 	end
 
 	# filter drills by kind
-	def self.search_kind(res = Drill.all, s_k)
-		res = res.where(category_id: DrillCategory.search(s_k)).distinct
+	def self.search_kind(res = Training::Drill.all, s_k)
+		res = res.where(category_id: Training::DrillCategory.search(s_k)).distinct
 	end
 
 	# filter by name/description
-	def self.search_name(res = Drill.all, s_n)
+	def self.search_name(res = Training::Drill.all, s_n)
 		res = res.search_by_name(s_n)
 	end
 
 	# filter drills by season
-	def self.search_season(res = Drill.all, s_s)
+	def self.search_season(res = Training::Drill.all, s_s)
 	  res.by_season(Season.search(s_s))
 	end
 
 	# filter for fundamentals
-	def self.search_skill(res = Drill.all, s_s)
-		res = res.joins(:skills).where(skills: Skill.search(s_s)).distinct
+	def self.search_skill(res = Training::Drill.all, s_s)
+		res = res.joins(:skills).where(skills: Training::Skill.search(s_s)).distinct
 	end
 
 	# filter for targets
-	def self.search_target(res = Drill.all, s_t)
+	def self.search_target(res = Training::Drill.all, s_t)
 		res = res.joins(:targets)
 						.where(targets: Target.fetch(concept: s_t))
 						.distinct

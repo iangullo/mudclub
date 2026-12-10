@@ -15,6 +15,22 @@ class ActiveSupport::TestCase
 	parallelize(workers: :number_of_processors)
 
 	# Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
+	set_fixture_class(
+		# Calendar
+		event_targets: Calendar::EventTarget,
+		events:        Calendar::Event,
+
+		# Training
+		draft_drill_targets: Training::DraftDrillTarget,
+		draft_drills:        Training::DraftDrill,
+		draft_steps:         Training::DraftStep,
+		drill_categories:    Training::DrillCategory,
+		drill_targets:       Training::DrillTarget,
+		drills:              Training::Drill,
+		skills:              Training::Skill,
+		steps:               Training::Step,
+		tasks:               Training::Task
+	)
 	fixtures :all
 
 	def attach_test_image(record, attachment_name = :avatar, filename: "avatar.png")

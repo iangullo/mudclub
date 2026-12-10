@@ -33,7 +33,13 @@ module Draftable
 	# Public API
 	# -------------------------------------------------------------------------
 	class_methods do
-		def draft_class = "Draft#{name}".constantize
+		def draft_class_name
+			"#{name.deconstantize}::Draft#{name.demodulize}"
+		end
+
+		def draft_class
+			draft_class_name.constantize
+		end
 	end
 
 	def canonical?  = true

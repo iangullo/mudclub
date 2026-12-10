@@ -71,7 +71,7 @@ class DraftDrillsControllerTest < ActionDispatch::IntegrationTest
 	test "failed save re-renders with the wrapper visible when steps exist" do
 		sign_in users(:alice)
 
-		draft  = DraftDrill.create!(
+		draft  = Training::DraftDrill.create!(
 			sport:    sports(:basketball),
 			author:   users(:alice).person,
 			name:     "Tmp",
@@ -184,7 +184,7 @@ class DraftDrillsControllerTest < ActionDispatch::IntegrationTest
 		assert_equal "Published",
 								@drill.reload.name
 
-		refute DraftDrill.exists?(@draft.id)
+		refute Training::DraftDrill.exists?(@draft.id)
 	end
 
 	test "update_draft adds drill target from nested form" do
@@ -270,11 +270,11 @@ class DraftDrillsControllerTest < ActionDispatch::IntegrationTest
 
 		assert_redirected_to drill_path(@drill)
 
-		assert_not DraftDrill.exists?(draft.id)
+		assert_not Training::DraftDrill.exists?(draft.id)
 	end
 
 	test "discard removes new draft" do
-		draft = Drill.new(
+		draft = Training::Drill.new(
 			sport: sports(:basketball),
 			author: users(:alice).person
 		).build_draft!
@@ -283,7 +283,7 @@ class DraftDrillsControllerTest < ActionDispatch::IntegrationTest
 
 		assert_redirected_to drills_path
 
-		assert_not DraftDrill.exists?(draft.id)
+		assert_not Training::DraftDrill.exists?(draft.id)
 	end
 
 	# --------------------------------------------------------------------------

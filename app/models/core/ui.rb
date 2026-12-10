@@ -32,7 +32,6 @@ module UI
 		Question:  :questions,
 		Selection: :values,
 		Setting:   :fields,
-		Stat:      :fields,
 		Status:    :values
 	}.freeze
 

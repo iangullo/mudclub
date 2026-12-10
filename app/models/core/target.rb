@@ -22,7 +22,7 @@
 # Teams, Events, Drills, maybe others in future.
 # ================================================
 class Target < ApplicationRecord
-	localized_as "training.target"
+	localized_as "core.target"
 
 	#-------------------------------------
 	# Included concerns
@@ -34,10 +34,10 @@ class Target < ApplicationRecord
 	#-------------------------------------
 	has_many :team_targets
 	has_many :teams, through: :team_targets
-	has_many :drill_targets
-	has_many :drills, through: :drill_targets
-	has_many :event_targets
-	has_many :events, through: :event_targets
+	has_many :drill_targets, class_name: "Training::DrillTarget"
+	has_many :drills, class_name: "Training::Drill", through: :drill_targets
+	has_many :event_targets, class_name: "Calendar::EventTarget"
+	has_many :events, class_name: "Calendar::Event", through: :event_targets
 
 	# -------------------------------------
 	# Scopes

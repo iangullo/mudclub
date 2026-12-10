@@ -22,13 +22,13 @@ module DrillsHelper
 		[
 			[ label_item("#{Target.label(:plural)}:") ],
 			[
-				{ kind: :nested_form, model: "draft_drill", key: :drill_targets, child: -> { DraftDrillTarget.new(priority: @draft.drill_targets.count+1) }, row: "target_row", cols: 2 }
+				{ kind: :nested_form, model: "draft_drill", key: :drill_targets, child: -> { Training::DraftDrillTarget.new(priority: @draft.drill_targets.count+1) }, row: "target_row", cols: 2 }
 			],
 			[
-				{ kind: :text_box, key: :material, size: 40, value: @draft.material, label: "#{Drill.fld(:material)}:" }
+				{ kind: :text_box, key: :material, size: 40, value: @draft.material, label: "#{Training::Drill.fld(:material)}:" }
 			],
 			[
-				{ kind: :text_area, key: :description, size: 40, lines: 2, value: @draft.description, label: "#{Drill.fld(:description_short)}:" }
+				{ kind: :text_area, key: :description, size: 40, lines: 2, value: @draft.description, label: "#{Training::Drill.fld(:description_short)}:" }
 			]
 		]
 	end
@@ -46,10 +46,10 @@ module DrillsHelper
 			if step.diagram.attached?
 				InputBoxComponent.new({ kind: :image_box, value: step.diagram, width: "250", height: "250" }, form:)
 			elsif step.has_svg?
-				ButtonComponent.new(kind: :edit, url: draft_path(:edit_diagram, step_id:, order:), title: Step.act(:edit_diagram), label: "", size: "50x50", i_class: "max-h-10 max-w-10 m-1")
+				ButtonComponent.new(kind: :edit, url: draft_path(:edit_diagram, step_id:, order:), title: Training::Step.act(:edit_diagram), label: "", size: "50x50", i_class: "max-h-10 max-w-10 m-1")
 			else
 				button = { kind: :add, name: "add-diagram", options: [] }
-				button[:options] << { label: Step.act(:edit_diagram), url: draft_path(:edit_diagram, step_id:, order:), data: { turbo_frame: :modal } }
+				button[:options] << { label: Training::Step.act(:edit_diagram), url: draft_path(:edit_diagram, step_id:, order:), data: { turbo_frame: :modal } }
 				button[:options] << { label: UI::Status.msg(:no_file), url: draft_path(:load_diagram, step_id:, order:), data: { turbo_frame: :modal } }
 				DropdownComponent.new(button)
 			end
@@ -76,7 +76,7 @@ module DrillsHelper
 	# return title FieldComponent definition for drill steps form
 	def drill_form_steps
 		res = [
-			[ label_item("#{Step.label(:plural)}:") ],
+			[ label_item("#{Training::Step.label(:plural)}:") ],
 			[
 				{ kind: :nested_form,
 					model: "draft_drill",
@@ -99,10 +99,10 @@ module DrillsHelper
 			[
 				label_item("#{@draft.sport.specific.term(:skill, :plural)}:"),
 				gap_item,
-				label_item("#{Drill.fld(:author)}:", class: "mr-2")
+				label_item("#{Training::Drill.fld(:author)}:", class: "mr-2")
 			],
 			[
-				{ kind: :nested_form, model: "draft_drill", key: :skills, child: -> { Skill.new }, row: "skill_row" },
+				{ kind: :nested_form, model: "draft_drill", key: :skills, child: -> { Training::Skill.new }, row: "skill_row" },
 				gap_item
 			]
 		]
@@ -118,10 +118,10 @@ module DrillsHelper
 	# return title FieldComponent definition for edit/new
 	def drill_form_title(title:)
 		res = drill_title(title:)
-		res << [ { kind: :text_box, key: :name, placeholder: Drill.val(:default), value: @draft.name, mandatory: { length: 3 }, size: 31, cols: 3 } ]
+		res << [ { kind: :text_box, key: :name, placeholder: Training::Drill.val(:default), value: @draft.name, mandatory: { length: 3 }, size: 31, cols: 3 } ]
 		res << [
 			gap_item,
-			{ kind: :text_box, key: :category, options: DrillCategory.list(sport: @draft.sport), value: @draft.category&.name, placeholder: DrillCategory.val(:default), mandatory: { length: 3 } },
+			{ kind: :text_box, key: :category, options: Training::DrillCategory.list(sport: @draft.sport), value: @draft.category&.name, placeholder: Training::DrillCategory.val(:default), mandatory: { length: 3 } },
 			gap_item(2),
 			{ kind: :select_box, key: :court_mode, options: drill_court_list, value: @draft.court_key }
 		]
@@ -131,14 +131,14 @@ module DrillsHelper
 	def drill_table(drills: @drills)
 		track = { s_url: drills_path(rdx: @rdx), s_filter: "drill_filters" }
 		title = [
-			{ kind: :normal, value: Drill.fld(:kind, :short), align: "center", sort: (session.dig("drill_filters", "category_id") == "category_id"), order_by: "category_id" },
+			{ kind: :normal, value: Training::Drill.fld(:kind, :short), align: "center", sort: (session.dig("drill_filters", "category_id") == "category_id"), order_by: "category_id" },
 			{ kind: :normal, value: Season.label(:short), sort: (session.dig("drill_filters", "season_id") == "season_id") },
-			{ kind: :normal, value: Drill.fld(:name), sort: (session.dig("drill_filters", "name") == "name"), order_by: "name" }
+			{ kind: :normal, value: Training::Drill.fld(:name), sort: (session.dig("drill_filters", "name") == "name"), order_by: "name" }
 		]
 		title += [
-			{ kind: :normal, value: Drill.fld(:author), align: "center", sort: (session.dig("drill_filters", "author_id") == "author_id"), order_by: "author_id" },
+			{ kind: :normal, value: Training::Drill.fld(:author), align: "center", sort: (session.dig("drill_filters", "author_id") == "author_id"), order_by: "author_id" },
 			{ kind: :normal, value: Target.label(:plural) }
-			# {kind: :normal, value: Task.label(:plural)} # rubocop:disable Layout/CommentIndentation
+			# {kind: :normal, value: Training::Task.label(:plural)} # rubocop:disable Layout/CommentIndentation
 		] unless device=="mobile"
 
 		title << normal_button({ kind: :add, url: new_drill_path(rdx: @rdx), frame: "_top" }) if @policy.new?
@@ -149,21 +149,21 @@ module DrillsHelper
 	# specific search bar to search through drills
 	def drill_search_bar(search_in:, task_id: nil, scratch: nil, cols: nil)
 		session.delete("drill_filters") if scratch
-		skind  = Task.find_by(id: task_id)&.drill&.category_id || session.dig("drill_filters", "category_id")
+		skind  = Training::Task.find_by(id: task_id)&.drill&.category_id || session.dig("drill_filters", "category_id")
 		fields = [
-			{ kind: :search_select, key: :category_id, blank: DrillCategory.label, value: skind, options: DrillCategory.options(sport: @sport) }
+			{ kind: :search_select, key: :category_id, blank: Training::DrillCategory.label, value: skind, options: Training::DrillCategory.options(sport: @sport) }
 		]
 		fields << { kind: :search_select, key: :season_id, placeholder: Season.label, value: session.dig("drill_filters", "season_id"), options: Season.list } unless @task
 		fields += [
-			{ kind: :search_text, key: :name, placeholder: Drill.fld(:name), value: session.dig("drill_filters", "name"), size: 10 },
-			{ kind: :search_text, key: :skill, placeholder: Skill.label, size: 14, value: session.dig("drill_filters", "skill") }
+			{ kind: :search_text, key: :name, placeholder: Training::Drill.fld(:name), value: session.dig("drill_filters", "name"), size: 10 },
+			{ kind: :search_text, key: :skill, placeholder: Training::Skill.label, size: 14, value: session.dig("drill_filters", "skill") }
 		]
 		fields << hidden_input(:task_id, task_id) if task_id
 		[ { kind: :search_box, url: search_in, fields: fields, cols: } ]
 	end
 
 	# return title FieldComponent definition for drill show
-	def drill_show_title(title: Drill.label)
+	def drill_show_title(title: Training::Drill.label)
 		res = drill_title(title:, subtitle: "#{@drill.category.name} - #{@drill.court_name}")
 		if @drill.playbook.attached?
 			res.first << normal_button({
@@ -187,11 +187,11 @@ module DrillsHelper
 			]
 		]
 		res << [
-			label_item("#{Drill.fld(:material)}:", class: "mr-2"),
+			label_item("#{Training::Drill.fld(:material)}:", class: "mr-2"),
 			{ kind: :string, value: @drill.material }
 		]
 		res << [
-			label_item("#{Drill.fld(:description_short)}:", class: "mr-2"),
+			label_item("#{Training::Drill.fld(:description_short)}:", class: "mr-2"),
 			{ kind: :string, value: @drill.description }
 		]
 	end
@@ -231,7 +231,7 @@ module DrillsHelper
 			)
 		end
 		res << [
-			label_item("#{Drill.fld(:author)}:", class: "mr-2"),
+			label_item("#{Training::Drill.fld(:author)}:", class: "mr-2"),
 			{ kind: :string, value: @drill.author.s_name }
 		]
 	end
@@ -243,14 +243,14 @@ module DrillsHelper
 
 	# return title FieldComponent definition for drill show
 	def drill_versions_header
-		title_start(icon: drill_symbol(variant: "versions"), title: @drill.name, subtitle: Drill.fld(:versions))
+		title_start(icon: drill_symbol(variant: "versions"), title: @drill.name, subtitle: Training::Drill.fld(:versions))
 	end
 
 	# create table for drill versions
 	def drill_versions_table
 		res = [ [
 			topcell_item(Calendar::I18n.fld(:date)),
-			topcell_item(Drill.fld(:author)),
+			topcell_item(Training::Drill.fld(:author)),
 			topcell_item(I18n.t("version.changes.many"))
 		] ]
 		@drill.versions.each { |d_ver|
@@ -277,7 +277,7 @@ module DrillsHelper
 					row[:items] << { kind: :normal, value: drill.coach.s_name, align: "center" }
 					row[:items] << { kind: :lines, value: drill.print_targets }
 				end
-				# row[:items] << {kind: :normal, value: Task.where(drill_id: drill.id).count, align: "center"}
+				# row[:items] << {kind: :normal, value: Training::Task.where(drill_id: drill.id).count, align: "center"}
 				row[:items] << normal_button({ kind: :delete, url: row[:url], name: drill.name }) if @policy.destroy?
 				rows << row
 			}

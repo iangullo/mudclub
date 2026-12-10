@@ -7,7 +7,7 @@ class DrillsControllerTest < ActionDispatch::IntegrationTest
 		Server.reload!
 		@coach    = Coach.first || Coach.create!(club: clubs(:mudclub), name: "Coach")
 		@sport    = Basketball.find_or_create_by!(name: "basketball")
-		@category = DrillCategory.create!(name: "Offense", sport: @sport.generic)
+		@category = Training::DrillCategory.create!(name: "Offense", sport: @sport.generic)
 		@admin    = users(:admin_user)
 		@admin.update!(role: :admin)
 		member = Membership.create!(
@@ -55,16 +55,16 @@ class DrillsControllerTest < ActionDispatch::IntegrationTest
 	# New
 	# --------------------------------------------------------------------------
 	test "new creates draft for new drill" do
-		assert_difference("DraftDrill.count", 1) do
+		assert_difference("Training::DraftDrill.count", 1) do
 			get new_drill_path
 		end
 
 		assert_response :success
 
-		draft = DraftDrill.order(:id).last
+		draft = Training::DraftDrill.order(:id).last
 
 		assert_nil draft.published
-		assert_instance_of DraftDrill, draft
+		assert_instance_of Training::DraftDrill, draft
 	end
 
 	# --------------------------------------------------------------------------
@@ -72,13 +72,13 @@ class DrillsControllerTest < ActionDispatch::IntegrationTest
 	# --------------------------------------------------------------------------
 
 	test "edit creates draft from canonical drill" do
-		assert_difference("DraftDrill.count", 1) do
+		assert_difference("Training::DraftDrill.count", 1) do
 			get edit_drill_path(@drill)
 		end
 
 		assert_response :success
 
-		draft = DraftDrill.order(:id).last
+		draft = Training::DraftDrill.order(:id).last
 
 		assert_equal @drill, draft.published
 	end
@@ -86,11 +86,11 @@ class DrillsControllerTest < ActionDispatch::IntegrationTest
 	test "edit reuses existing draft" do
 		draft = @drill.build_draft!
 
-		assert_no_difference("DraftDrill.count") do
+		assert_no_difference("Training::DraftDrill.count") do
 			get edit_drill_path(@drill, draft_id: draft.id)
 		end
 
 		assert_response :success
-		assert_equal @drill, DraftDrill.find(draft.id).published
+		assert_equal @drill, Training::DraftDrill.find(draft.id).published
 	end
 end

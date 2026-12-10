@@ -21,7 +21,7 @@
 # MudClub Teams - belonging to a club and a sport
 # ================================================
 class Team < ApplicationRecord
-	localized_as "training.team"
+	localized_as "core.team"
 
 	before_destroy :unlink
 

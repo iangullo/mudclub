@@ -242,27 +242,6 @@ en:
         plural: Settings
         short: Config.
 
-    stat:
-      label:
-        single: Statistic
-        plural: Statistics
-        short: Stat.
-      fields:
-        avg: Average
-        avg_short: Avg.
-        duration: Duration
-        duration_short: Dur.
-        max: Maximum
-        max_short: Máx.
-        min: Minimum
-        min_short: Mín.
-        number: Number
-        number_short: "#"
-        qty: Quantity
-        qty_short: Qty.
-        total: Total
-        total_short: Tot.
-
     status:
       label:
         single: Estado

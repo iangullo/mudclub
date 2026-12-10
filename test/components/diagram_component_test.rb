@@ -3,7 +3,7 @@ require "test_helper"
 class DiagramComponentTest < ActiveSupport::TestCase
 	include ViewComponent::TestHelpers
 
-	def form_builder(model = Drill.new)
+	def form_builder(model = Training::Drill.new)
 		controller = ApplicationController.new
 		controller.request = ActionDispatch::TestRequest.create
 		ActionView::Helpers::FormBuilder.new(model.model_name.param_key, model, controller.view_context, {})

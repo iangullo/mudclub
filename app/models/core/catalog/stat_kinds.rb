@@ -12,7 +12,7 @@
 # organisational domains.
 #
 class Catalog::StatKinds < Catalog::Base
-	domain "participation"
+	domain "core"
 
 	CATALOG = {
 

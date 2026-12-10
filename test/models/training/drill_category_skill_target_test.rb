@@ -6,16 +6,16 @@ class DrillCategorySkillTargetTest < ActiveSupport::TestCase
 		@sport = Basketball.find_or_create_by!(name: "basketball")
 	end
 
-	test "DrillCategory titleizes name on save and fetch finds or creates" do
-		cat = DrillCategory.fetch("ball handling", sport: @sport.generic)
+	test "Training::DrillCategory titleizes name on save and fetch finds or creates" do
+		cat = Training::DrillCategory.fetch("ball handling", sport: @sport.generic)
 		assert_equal "Ball Handling", cat.name
-		assert_equal cat, DrillCategory.fetch("ball handling", sport: @sport.generic)
+		assert_equal cat, Training::DrillCategory.fetch("ball handling", sport: @sport.generic)
 	end
 
-	test "Skill.fetch resolves by id or concept search" do
-		skill = Skill.create!(concept: "Eurostep")
-		assert_equal skill, Skill.fetch({ id: skill.id })
-		assert_equal skill, Skill.fetch({ concept: "Euro" })
+	test "Training::Skill.fetch resolves by id or concept search" do
+		skill = Training::Skill.create!(concept: "Eurostep")
+		assert_equal skill, Training::Skill.fetch({ id: skill.id })
+		assert_equal skill, Training::Skill.fetch({ concept: "Euro" })
 	end
 
 	test "Target.passed deduplicates concepts while preserving _destroy entries" do

@@ -5,8 +5,8 @@ class TaskAndTeamTargetTest < ActiveSupport::TestCase
 		@coach    = Coach.first || Coach.create!(club: clubs(:mudclub), name: "Test Coach")
 		@team     = teams(:senior_a)
 		@sport    = @team.sport
-		@category = DrillCategory.create!(name: "Conditioning", sport: @sport.generic)
-		@drill    = Drill.create!(name: "Suicides", sport: @sport.generic, category: @category, coach: @coach)
+		@category = Training::DrillCategory.create!(name: "Conditioning", sport: @sport.generic)
+		@drill    = Training::Drill.create!(name: "Suicides", sport: @sport.generic, category: @category, coach: @coach)
 		@event    = Calendar::Event.create!(
 			club: @team.club,
 			team: @team,
@@ -17,7 +17,7 @@ class TaskAndTeamTargetTest < ActiveSupport::TestCase
 	end
 
 	test "Task formats duration, headstring, and fetch creates or updates" do
-		task = Task.fetch({ order: "1", drill_id: @drill.id.to_s, duration: "15" })
+		task = Training::Task.fetch({ order: "1", drill_id: @drill.id.to_s, duration: "15" })
 		task.event = @event
 		task.save!
 
@@ -25,7 +25,7 @@ class TaskAndTeamTargetTest < ActiveSupport::TestCase
 		assert_equal "01 - #{@drill.nice_string} (15')", task.headstring
 		assert_equal @drill.nice_string, task.to_s
 
-		updated = Task.fetch({ id: task.id.to_s, order: "2", drill_id: @drill.id.to_s, duration: "20" })
+		updated = Training::Task.fetch({ id: task.id.to_s, order: "2", drill_id: @drill.id.to_s, duration: "20" })
 		assert_equal task.id, updated.id
 		assert_equal 20, updated.duration
 	end

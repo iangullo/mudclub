@@ -30,12 +30,14 @@ module Publishable
 	included do
 		self.inheritance_column = "not_sti"
 
-		published_type = name.to_s.delete_prefix("Draft")
-		if published_type.empty?
-			raise ArgumentError, "Publishable included in unnamed class — cannot infer :published class"
-		end
+		canonical = [
+			name.deconstantize,
+			name.demodulize.delete_prefix("Draft")
+		].reject(&:blank?).join("::")
 
-		belongs_to :published, class_name: published_type, optional: true
+		belongs_to :published,
+							class_name: canonical,
+							optional: true
 	end
 
 	#-------------------------------------
@@ -59,7 +61,11 @@ module Publishable
 			draft
 		end
 
-		def published_class = name.delete_prefix("Draft").constantize
+		def published_class_name
+			"#{name.deconstantize}::#{name.demodulize.delete_prefix("Draft")}"
+		end
+
+		def published_class = published_class_name.constantize
 	end
 
 	# Instance-level convenience mirror of the class method.

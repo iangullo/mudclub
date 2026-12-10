@@ -127,7 +127,7 @@ module UsersHelper
 	def user_actions_table(actions = @u_acts)
 		res = [ [
 			topcell_item(Calendar::I18n.fld(:date)),
-			topcell_item(Drill.fld(:description))
+			topcell_item(Training::Drill.fld(:description))
 		] ]
 			actions&.each { |u_act|
 			res << [

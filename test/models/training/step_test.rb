@@ -4,8 +4,8 @@ class StepTest < ActiveSupport::TestCase
 	setup do
 		@coach    = Coach.first || Coach.create!(club: clubs(:mudclub), name: "Test Coach")
 		@sport    = Basketball.find_or_create_by!(name: "basketball")
-		@category = DrillCategory.create!(name: "Tactics", sport: @sport.generic)
-		@drill    = Drill.create!(name: "Horns Set", sport: @sport.generic, category: @category, coach: @coach)
+		@category = Training::DrillCategory.create!(name: "Tactics", sport: @sport.generic)
+		@drill    = Training::Drill.create!(name: "Horns Set", sport: @sport.generic, category: @category, coach: @coach)
 	end
 
 	test "assigns sequential order and copies prior svgdata on initialize" do

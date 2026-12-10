@@ -41,7 +41,7 @@ module RoutingHelper
 				raise ArgumentError, "Unsupported document owner #{owner.inspect}"
 			end
 
-		when DraftStep
+		when Training::DraftStep
 			[ record.draft_drill, record ]
 
 		when Location, Calendar::Slot
@@ -60,7 +60,7 @@ module RoutingHelper
 				[ record.club, record.requested_team, record ] :
 				[ record.club, record ]
 
-		when Task
+		when Training::Task
 			resource_route(record.event)
 
 		else	# including Club, Drill, Season, Sport, User, ...

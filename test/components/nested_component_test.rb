@@ -4,9 +4,9 @@ class NestedComponentTest < ActiveSupport::TestCase
 	include ViewComponent::TestHelpers
 
 	def setup
-		@drill = Drill.new
-		@drill.skills << Skill.new(concept: "Dribbling")
-		@drill.skills << Skill.new(concept: "Passing")
+		@drill = Training::Drill.new
+		@drill.skills << Training::Skill.new(concept: "Dribbling")
+		@drill.skills << Training::Skill.new(concept: "Passing")
 	end
 
 	def form_builder(model = @drill)
@@ -24,8 +24,8 @@ class NestedComponentTest < ActiveSupport::TestCase
 				model:  drill.model_name.param_key,
 				key:    :skills,
 				form:   form_builder(drill),
-				child:  Skill.new,
-				row:    "drills/skill_row",
+				child:  Training::Skill.new,
+				row:    "training/drills/skill_row",
 				filter: filter,
 				order:  order
 			)

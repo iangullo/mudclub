@@ -27,7 +27,7 @@ module TargetBearing
 	# Ensure loading of...
 	# -------------------------------------------------------------------------
 	included do
-		localized_as "training.target"
+		localized_as "core.target"
 
 		self.inheritance_column = "not_sti"
 

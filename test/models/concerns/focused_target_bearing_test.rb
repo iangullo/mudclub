@@ -3,11 +3,6 @@
 require "test_helper"
 
 class FocusedTargetBearingTest < ActiveSupport::TestCase
-	fixtures \
-		:targets,
-		:drills,
-		:drill_targets
-
 	def drill
 		drills(:warmup)
 	end
@@ -23,13 +18,13 @@ class FocusedTargetBearingTest < ActiveSupport::TestCase
 	test "fetch finds existing record" do
 		original = drill.drill_targets.first
 
-		found = DrillTarget.fetch(id: original.id)
+		found = Training::DrillTarget.fetch(id: original.id)
 
 		assert_equal original, found
 	end
 
 	test "fetch builds new record" do
-		record = DrillTarget.fetch(
+		record = Training::DrillTarget.fetch(
 			target_attributes: {
 				concept: "Transition",
 				focus: "offense",
@@ -65,7 +60,7 @@ class FocusedTargetBearingTest < ActiveSupport::TestCase
 			}
 		}
 
-		result = DrillTarget.sanitize(rows)
+		result = Training::DrillTarget.sanitize(rows)
 
 		assert_equal 1, result.size
 	end
@@ -89,7 +84,7 @@ class FocusedTargetBearingTest < ActiveSupport::TestCase
 			}
 		}
 
-		result = DrillTarget.sanitize(rows)
+		result = Training::DrillTarget.sanitize(rows)
 
 		assert_equal 2, result.size
 		assert_equal "1", result.last[:_destroy]
@@ -104,7 +99,7 @@ class FocusedTargetBearingTest < ActiveSupport::TestCase
 			}
 		}
 
-		assert_empty DrillTarget.sanitize(rows)
+		assert_empty Training::DrillTarget.sanitize(rows)
 	end
 
 	# ===============================================================
@@ -137,7 +132,7 @@ class FocusedTargetBearingTest < ActiveSupport::TestCase
 
 		assert_difference -> { Target.count }, +1 do
 			assert_difference -> { drill.drill_targets.count }, +1 do
-				DrillTarget.synchronize_from_params(
+				Training::DrillTarget.synchronize_from_params(
 					collection: drill.drill_targets,
 					params: params
 				) do |record|
@@ -181,7 +176,7 @@ class FocusedTargetBearingTest < ActiveSupport::TestCase
 		}
 
 		assert_difference -> { drill.drill_targets.count }, +1 do
-			DrillTarget.synchronize_from_params(
+			Training::DrillTarget.synchronize_from_params(
 				collection: drill.drill_targets,
 				params: params
 			) do |record|
@@ -213,12 +208,12 @@ class FocusedTargetBearingTest < ActiveSupport::TestCase
 			}
 		}
 
-		DrillTarget.synchronize_from_params(
+		Training::DrillTarget.synchronize_from_params(
 			collection: drill.drill_targets,
 			params: params
 		)
 
-		refute DrillTarget.exists?(target.id)
+		refute Training::DrillTarget.exists?(target.id)
 	end
 
 	test "synchronize_from_params is idempotent" do
@@ -237,7 +232,7 @@ class FocusedTargetBearingTest < ActiveSupport::TestCase
 			]
 		end
 
-		DrillTarget.synchronize_from_params(
+		Training::DrillTarget.synchronize_from_params(
 			collection: drill.drill_targets,
 			params: params
 		)
@@ -248,7 +243,7 @@ class FocusedTargetBearingTest < ActiveSupport::TestCase
 			:target_id
 		)
 
-		DrillTarget.synchronize_from_params(
+		Training::DrillTarget.synchronize_from_params(
 			collection: drill.drill_targets,
 			params: params
 		)

@@ -8,7 +8,7 @@ class DraftStepTest < ActiveSupport::TestCase
 		@author = Person.create!(
 			name: "Tmp", surname: "Author", birthday: 30.years.ago.to_date
 		)
-		@draft = DraftDrill.create!(
+		@draft = Training::DraftDrill.create!(
 			sport:    sports(:basketball),
 			author:   @author,
 			name:     "Tmp",
@@ -41,7 +41,7 @@ class DraftStepTest < ActiveSupport::TestCase
 	def unidentified_draft(**overrides)
 		attrs = { sport: sports(:basketball), author: @author,
 		          name: "Tmp", category: drill_categories(:warmup) }.merge(overrides)
-		DraftDrill.create!(attrs)
+		Training::DraftDrill.create!(attrs)
 	end
 
 	# ==================================================================
@@ -57,7 +57,7 @@ class DraftStepTest < ActiveSupport::TestCase
 	end
 
 	test "rejects creation when the draft has no category" do
-		draft = DraftDrill.new(
+		draft = Training::DraftDrill.new(
 			sport:  sports(:basketball),
 			author: @author,
 			name:   "Tmp"
@@ -242,7 +242,7 @@ class DraftStepTest < ActiveSupport::TestCase
 	# ==================================================================
 
 	test "auto-assigns order 1 for the first step when only draft_drill_id is set" do
-		step = DraftStep.new(draft_drill_id: @draft.id)
+		step = Training::DraftStep.new(draft_drill_id: @draft.id)
 		assert_equal 1, step.order
 	end
 
@@ -250,19 +250,19 @@ class DraftStepTest < ActiveSupport::TestCase
 		@draft.steps.create!(order: 1)
 		@draft.steps.create!(order: 2)
 
-		step = DraftStep.new(draft_drill_id: @draft.id)
+		step = Training::DraftStep.new(draft_drill_id: @draft.id)
 		assert_equal 3, step.order
 	end
 
 	test "respects an explicitly-passed order" do
-		step = DraftStep.new(order: 42, draft_drill_id: @draft.id)
+		step = Training::DraftStep.new(order: 42, draft_drill_id: @draft.id)
 		assert_equal 42, step.order
 	end
 
 	test "copies svgdata from the last active step when order is not passed" do
 		@draft.steps.create!(order: 1, svgdata: valid_svgdata)
 
-		step = DraftStep.new(draft_drill_id: @draft.id)
+		step = Training::DraftStep.new(draft_drill_id: @draft.id)
 		assert_equal valid_svgdata, step.svgdata
 	end
 
@@ -277,7 +277,7 @@ class DraftStepTest < ActiveSupport::TestCase
 		# Pass the parent object (not just its id) so the callback iterates
 		# the same in-memory collection where mark_for_destruction was set.
 		# draft_drill_id: would trigger a fresh DB load, losing the flag.
-		step = DraftStep.new(draft_drill: @draft)
+		step = Training::DraftStep.new(draft_drill: @draft)
 
 		refute_equal last, step.svgdata,
 			"a step marked for destruction is not the last active one"
@@ -306,7 +306,7 @@ class DraftStepTest < ActiveSupport::TestCase
 			"2" => { "order" => 1 }   # duplicate of "0"
 		}
 
-		result = DraftStep.passed(params)
+		result = Training::DraftStep.passed(params)
 		assert_equal 2, result.length
 	end
 
@@ -316,7 +316,7 @@ class DraftStepTest < ActiveSupport::TestCase
 			"1" => { "order" => 2, "explanation" => "second" }
 		}
 
-		result = DraftStep.passed(params)
+		result = Training::DraftStep.passed(params)
 		assert_equal 2, result.length
 	end
 

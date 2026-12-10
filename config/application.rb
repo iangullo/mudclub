@@ -50,7 +50,6 @@ module Mudclub
 			organization
 			participation
 			people
-			training
 		].freeze
 
 		LEGACY_MODEL_DOMAINS.each do |domain|
@@ -64,7 +63,6 @@ module Mudclub
 			core
 			organization
 			participation
-			training
 		].freeze
 
 		LEGACY_CONTROLLER_DOMAINS.each do |domain|

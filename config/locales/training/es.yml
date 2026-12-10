@@ -130,15 +130,6 @@ es:
         updated: Habilidad actualizada.
         deleted: Habilidad eliminada.
 
-    stat:
-      gender: female
-      label:
-        single: Estadística
-        plural: Estadísticas
-        short: Estad.
-      messages:
-        updated: Estadísticas actualizadas.
-
     step:
       label:
         single: Paso
@@ -159,82 +150,6 @@ es:
         created: Paso creado.
         updated: Paso actualizado.
         deleted: Paso eliminado.
-
-    target:
-      label:
-        single: Objetivo
-        plural: Objetivos
-        short: Obj.
-      actions:
-        edit: Editar objetivos
-      fields:
-        concept: Concepto
-        aspect: Aspecto
-        focus: Enfoque
-        completion: Finalización (%)
-      values:
-        default: "<objetivo>"
-      aspect:
-        label:
-          single: Aspecto
-          plural: Aspectos
-          short: Aspecto
-        values:
-          general: General
-          general_short: Gral.
-          individual: Individual
-          individual_long: Técnica individual
-          individual_short: Ind.
-          individual_hint: Desarrollo técnico individual.
-          collective: Colectivo
-          collective_long: Táctica colectiva
-          collective_short: Col.
-          collective_hint: Desarrollo táctico colectivo.
-      focus:
-        label:
-          single: Enfoque
-          plural: Enfoques
-          short: Enfoque
-        values:
-          offense: Ataque
-          offense_short: Atq.
-          defense: Defensa
-          defense_short: Def.
-          physical: Físico
-          physical_short: Fís.
-      messages:
-        created: Objetivo creado.
-        updated: Objetivo actualizado.
-        deleted: Objetivo eliminado.
-
-    team:
-      label:
-        single: Equipo
-        plural: Equipos
-        short: Equipo
-      actions:
-        create: Crear equipo
-        edit: Editar equipo
-        delete: Borrar equipo
-        edit_plan: Editar planificación
-        edit_roster: Editar plantilla
-      fields:
-        locked: Completo
-        name: Nombre
-        plan: Planificación
-        plan_short: Plan
-        sport: Deporte
-        category: Categoría
-        division: Competición
-        facility: Instalación local
-        roster: Plantilla
-      values:
-        none: Ningún equipo
-      messages:
-        created: Equipo creado.
-        updated: Equipo actualizado.
-        deleted: Equipo eliminado.
-        updated_plan: Planificación actualizada.
 
     task:
       gender: female

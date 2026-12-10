@@ -18,7 +18,7 @@
 #
 # Management of drills/plays stored in the server
 #
-class DrillsController < ApplicationController
+class Training::DrillsController < ApplicationController
 	include Filterable
 	include PdfGenerator
 	include DraftWorkflow
@@ -31,10 +31,10 @@ class DrillsController < ApplicationController
 
 	# GET /drills
 	def index
-		@policy = check_policy!(DrillPolicy)
-		title   = helpers.drill_title(title: Drill.label(:plural))
+		@policy = check_policy!(Training::DrillPolicy)
+		title   = helpers.drill_title(title: Training::Drill.label(:plural))
 		title  << helpers.drill_search_bar(search_in: drills_path)
-		@drills = filter!(Drill)
+		@drills = filter!(Training::Drill)
 		page    = paginate(@drills, 2.3)
 		table   = helpers.drill_table(drills: page)
 		create_index(title:, table:, page:, retlnk: back_link)
@@ -42,7 +42,7 @@ class DrillsController < ApplicationController
 
 	# GET /drills/:id
 	def show
-		@policy = check_policy!(DrillPolicy, record: @drill)
+		@policy = check_policy!(Training::DrillPolicy, record: @drill)
 
 		respond_to do |format|
 			@intro = create_fields(helpers.drill_show_intro)
@@ -67,7 +67,7 @@ class DrillsController < ApplicationController
 
 	# GET /drills/new
 	def new
-		@policy = check_policy!(DrillPolicy)
+		@policy = check_policy!(Training::DrillPolicy)
 
 		@sport ||= @club&.sports&.first || Sport.first
 		prepare_draft_form(:new)
@@ -76,7 +76,7 @@ class DrillsController < ApplicationController
 
 	# GET /drills/:id/edit
 	def edit
-		@policy = check_policy!(DrillPolicy, record: @drill)
+		@policy = check_policy!(Training::DrillPolicy, record: @drill)
 
 		prepare_draft_form(:edit)
 		render :edit
@@ -98,12 +98,12 @@ class DrillsController < ApplicationController
 
 	# DELETE /drills/1 or /drills/1.json
 	def destroy
-		@policy = check_policy!(DrillPolicy, record: @drill)
+		@policy = check_policy!(Training::DrillPolicy, record: @drill)
 
 		d_name = @drill.name
 		@drill.destroy
 		respond_to do |format|
-			a_desc = "#{Drill.msg(:deleted)} '#{d_name}'"
+			a_desc = "#{Training::Drill.msg(:deleted)} '#{d_name}'"
 			register_action(:deleted, a_desc)
 			format.html { redirect_to drills_path(rdx: @rdx), notice: helpers.flash_message(a_desc), data: { turbo_action: "replace" } }
 			format.json { head :no_content }
@@ -117,7 +117,7 @@ class DrillsController < ApplicationController
 		@title  = create_fields(
 			helpers.drill_title(
 				title: @draft.name,
-				subtitle: Step.act(:edit_diagram) + " ##{@step.order}"
+				subtitle: Training::Step.act(:edit_diagram) + " ##{@step.order}"
 			)
 		)
 		@editor = helpers.drill_form_diagram(@step)
@@ -131,7 +131,7 @@ class DrillsController < ApplicationController
 		@fields  = create_fields(
 			helpers.drill_title(
 				title: @draft.name,
-				subtitle: Step.act(:load_diagram) + " ##{@step.order}"
+				subtitle: Training::Step.act(:load_diagram) + " ##{@step.order}"
 			)
 		)
 		@loader = create_fields(helpers.drill_form_diagram_file(@step))
@@ -154,7 +154,7 @@ class DrillsController < ApplicationController
 
 		if updated
 			redirect_to draft_path,
-				notice: "#{Step.fld(:diagram)} ##{@step.order} #{UI::Status.msg(:saved)}",
+				notice: "#{Training::Step.fld(:diagram)} ##{@step.order} #{UI::Status.msg(:saved)}",
 				data: { turbo_action: "replace" }
 		else
 			redirect_to draft_path,
@@ -166,7 +166,7 @@ class DrillsController < ApplicationController
 
 	# GET /drills/:id/versions
 	def versions
-		@policy = check_policy!(DrillPolicy, record: @drill)
+		@policy = check_policy!(Training::DrillPolicy, record: @drill)
 		@header = create_fields(helpers.drill_versions_header)
 		@table  = create_fields(helpers.drill_versions_table)
 		@submit = create_submit(submit: nil)
@@ -174,13 +174,13 @@ class DrillsController < ApplicationController
 
 	private
 		def authorize_draft
-			@policy = check_policy!(DrillPolicy, record: draft_policy_record)
+			@policy = check_policy!(Training::DrillPolicy, record: draft_policy_record)
 		end
 
 		def drill_to_pdf(header)
-			footer = "#{Drill.label(:author)}: #{@drill.author.email}"
+			footer = "#{Training::Drill.label(:author)}: #{@drill.author.email}"
 			pdf    = pdf_create(header:, footer:)
-			pdf_label_text(label: Drill.fld(:description), text: @drill.description) if @drill.description.present?
+			pdf_label_text(label: Training::Drill.fld(:description), text: @drill.description) if @drill.description.present?
 			pdf_label_text(label: Target.label(:plural), text: @drill.print_targets(array: false))
 			pdf_separator_line
 			pdf_label_text(label: @drill.sport.specific.term(:skill, :plural), text: @drill.print_skills)
@@ -193,13 +193,13 @@ class DrillsController < ApplicationController
 		end
 
 		def prepare_draft_form(action)
-			@fields    = create_fields(helpers.drill_form_title(title: Drill.act(action)))
+			@fields    = create_fields(helpers.drill_form_title(title: Training::Drill.act(action)))
 			@court     = @draft.court_key
 			@playbook  = create_fields(helpers.drill_form_playbook(playbook: @draft.playbook))
 			@formdata  = create_fields(helpers.drill_form_data)
 			@formsteps = create_fields(helpers.drill_form_steps)
 			@formtail  = create_fields(helpers.drill_form_tail)
-			@skills    = Skill.list
+			@skills    = Training::Skill.list
 			s_size     = 10
 			@skills.each { |skill| s_size = skill.length if skill.length > s_size }
 			@s_size    = s_size - 3
@@ -213,7 +213,7 @@ class DrillsController < ApplicationController
 			@draft =
 				case action_name
 				when "new"
-					DraftDrill.create!(
+					Training::DraftDrill.create!(
 						sport: SportResolver.new(
 							user: current_user, params:, session:
 							).resolve || Sport.first,
@@ -222,7 +222,7 @@ class DrillsController < ApplicationController
 				when "edit"
 					build_or_find_draft(@drill)
 				else
-					DraftDrill.find(params[:draft_id])
+					Training::DraftDrill.find(params[:draft_id])
 				end
 		end
 
@@ -234,7 +234,7 @@ class DrillsController < ApplicationController
 		end
 
 		def set_live_drill
-			@drill = Drill.find(params[:id])
+			@drill = Training::Drill.find(params[:id])
 		end
 
 		# The diagram editor form is built on the draft (form_with model: @draft),
@@ -242,11 +242,11 @@ class DrillsController < ApplicationController
 		# separate method from #draft_drill_params because it permits a different
 		# slice — the diagram editor never touches name/material/etc.
 		def diagram_params
-				params.require(:draft_step).permit(:diagram, :svgdata)
+				params.require(Training::DraftStep.model_name.param_key).permit(:diagram, :svgdata)
 		end
 
 		def draft_drill_params
-			params.require(:draft_drill).permit(
+			params.require(Training::DraftDrill.model_name.param_key).permit(
 				:author_id, :name, :category, :court_mode, :description,
 				:material, :order, :playbook,
 				skills: [],

@@ -56,14 +56,14 @@ class StepsComponentTest < ActiveSupport::TestCase
 	# ─── header ────────────────────────────────────────────────────
 	test "renders singular header for a single step" do
 		html = render_inline(build_component(steps: [ FakeStep.new(order: 1, kind: :text) ])).to_html
-		assert_includes html, I18n.t("step.explanation")
-		refute_includes html, I18n.t("step.many")
+		assert_includes html, Training::Step.fld(:explanation)
+		refute_includes html, Training::Step.label(:plural)
 	end
 
 	test "renders plural header when more than one step" do
 		steps = [ FakeStep.new(order: 1, kind: :text), FakeStep.new(order: 2, kind: :text) ]
 		html  = render_inline(build_component(steps: steps)).to_html
-		assert_includes html, I18n.t("step.many")
+		assert_includes html, Training::Step.label(:plural)
 	end
 
 	# ─── structure ─────────────────────────────────────────────────

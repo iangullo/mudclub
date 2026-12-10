@@ -21,20 +21,23 @@
 # Store Draft copy of a Drill to support clean editing sandbox
 # before edition is committed.
 # ================================================
-class DraftDrill < ApplicationRecord
+class Training::DraftDrill < ApplicationRecord
+	self.table_name = "draft_drills"
+
 	#-------------------------------------
 	# Draft Class relationship hooks
 	#-------------------------------------
-	has_and_belongs_to_many :skills, join_table: :draft_drills_skills
-	has_many :drill_targets, class_name: "DraftDrillTarget", inverse_of: :draft_drill, dependent: :destroy
+	has_and_belongs_to_many :skills, class_name: "Training::Skill", join_table: :draft_drills_skills
+	has_many :drill_targets, class_name: "Training::DraftDrillTarget", inverse_of: :draft_drill, dependent: :destroy
 	has_many :targets, through: :drill_targets
-	has_many :steps, class_name: "DraftStep", inverse_of: :draft_drill, dependent: :destroy
+	has_many :steps, class_name: "Training::DraftStep", inverse_of: :draft_drill, dependent: :destroy
 
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include Concerns::DrillLike
+	include Training::Concerns::DrillLike
 	include Publishable
+	include ShortenedModelName
 
 	#-------------------------------------
 	# Public API
@@ -52,7 +55,7 @@ class DraftDrill < ApplicationRecord
 	# would leak the placeholder into the rendered collection and grow the
 	# association by one on every re-render.
 	def new_step_placeholder
-			DraftStep.new(order: next_step_order, draft_drill_id: id)
+			Training::DraftStep.new(order: next_step_order, draft_drill_id: id)
 	end
 
 	# build new @draft from raw input hash given by form submittal
@@ -71,7 +74,7 @@ class DraftDrill < ApplicationRecord
 		end
 
 		if f_data.key?(:category)
-			cid = DrillCategory.fetch(f_data[:category]&.strip, sport: self.sport)&.id
+			cid = Training::DrillCategory.fetch(f_data[:category]&.strip, sport: self.sport)&.id
 			self.category_id = cid || 0
 		end
 
@@ -100,16 +103,16 @@ class DraftDrill < ApplicationRecord
 				a_skills << s[1] # unless a_skills.detect { |a| a[:name] == s[1][:name] }
 			end
 
-			Skill.transaction do
+			Training::Skill.transaction do
 				a_skills.each do |attrs|
-					skill = Skill.fetch(attrs)
+					skill = Training::Skill.fetch(attrs)
 					if attrs[:_destroy] == "1"
 						# Safely remove from association (triggers callbacks if dependent: :destroy is set)
 						self.skills.destroy(skill) if self.skills.include?(skill)
 					else
 						concept = attrs[:concept].to_s.strip
 						next if concept.blank? # ignore empty concepts
-						skill = Skill.create(concept:) unless skill
+						skill = Training::Skill.create(concept:) unless skill
 						self.skills << skill unless self.skills.include?(skill)
 					end
 				end
@@ -119,9 +122,9 @@ class DraftDrill < ApplicationRecord
 		# checks skills array received and manages adding/removing
 		# from the drill collection - remove duplicates from list
 		def check_steps(s_array)
-			a_steps = DraftStep.passed(s_array)
+			a_steps = Training::DraftStep.passed(s_array)
 
-			DraftStep.transaction do
+			Training::DraftStep.transaction do
 				a_steps.each do |attrs|
 					step =
 						if attrs[:id].present?
@@ -157,7 +160,7 @@ class DraftDrill < ApplicationRecord
 		# checks targets_attributes array received and manages adding/removing
 		# from the target collection - remove duplicates from list # rubocop:disable Layout/CommentIndentation
 		def check_targets(target_params)
-			@modified ||= DraftDrillTarget.synchronize_from_params(
+			@modified ||= Training::DraftDrillTarget.synchronize_from_params(
 				collection: drill_targets,
 				params: target_params
 			) do |record|

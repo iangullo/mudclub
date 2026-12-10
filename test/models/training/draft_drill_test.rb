@@ -3,22 +3,11 @@
 require "test_helper"
 
 class DraftDrillTest < ActiveSupport::TestCase
-	fixtures \
-		:people,
-		:sports,
-		:drill_categories,
-		:targets,
-		:skills,
-		:drills,
-		:steps,
-		:drill_targets,
-		:drills_skills
-
 		setup do
 		@author = Person.create!(
 			name: "Tmp", surname: "Author", birthday: 30.years.ago.to_date
 		)
-		@draft  = DraftDrill.create!(
+		@draft  = Training::DraftDrill.create!(
 			sport:  sports(:basketball),
 			author: @author,
 			name:   "Tmp",
@@ -367,14 +356,14 @@ class DraftDrillTest < ActiveSupport::TestCase
 	# ==================================================================
 
 	test "rebuild creates new categories scoped to the draft's sport" do
-		draft = DraftDrill.create!(sport: sports(:basketball), author: @author)
+		draft = Training::DraftDrill.create!(sport: sports(:basketball), author: @author)
 
-		assert_difference -> { DrillCategory.where(sport: sports(:basketball)).count }, 1 do
+		assert_difference -> { Training::DrillCategory.where(sport: sports(:basketball)).count }, 1 do
 			draft.rebuild(category: "Horns")
 			draft.save!                    # ← mirror what the controller does
 		end
 
-		assert_nil DrillCategory.find_by(name: "Horns", sport: nil),
+		assert_nil Training::DrillCategory.find_by(name: "Horns", sport: nil),
 			"new categories must not default to the shared pool"
 
 		draft.reload
@@ -384,7 +373,7 @@ class DraftDrillTest < ActiveSupport::TestCase
 	end
 
 	test "identified? requires name, positive category_id, and sport" do
-		draft = DraftDrill.new
+		draft = Training::DraftDrill.new
 
 		refute draft.identified?
 		draft.name = "Tmp"
@@ -396,7 +385,7 @@ class DraftDrillTest < ActiveSupport::TestCase
 	end
 
 	test "ready_for_commit? short-circuits for unidentified drafts" do
-		draft = DraftDrill.new   # nothing set
+		draft = Training::DraftDrill.new   # nothing set
 
 		# If the fast path works, publication_candidate is never built
 		# (assert via absence of Drill instantiation, or just check return value)
@@ -440,7 +429,7 @@ class DraftDrillTest < ActiveSupport::TestCase
 	end
 
 	test "publish creates new canonical drill" do
-		draft = DraftDrill.new(
+		draft = Training::DraftDrill.new(
 			name: "Brand new",
 			sport: drill.sport,
 			category: drill.category

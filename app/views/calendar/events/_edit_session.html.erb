@@ -24,7 +24,7 @@
 			<td align="left">
 				<%= render @btn_add if @btn_add %>
 			</td>
-			<th align="left"><%= "#{UI::Stat.fld(:total, :short)} #{@event.work_duration}" %></th>
+			<th align="left"><%= "#{Stat.fld(:total, :short)} #{@event.work_duration}" %></th>
 		</tr>
 	<% end %>
 </table>

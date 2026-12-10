@@ -21,7 +21,8 @@
 # Manage mixture of canonical & user-defined catalog entries
 # used by Drill category autocompletion to specify Drills.
 # ================================================
-class DrillCategory < ApplicationRecord
+class Training::DrillCategory < ApplicationRecord
+	self.table_name = "drill_categories"
 	localized_as "training.drill_category"
 
 	before_save { self.name = self.name.mb_chars.titleize }
@@ -31,7 +32,7 @@ class DrillCategory < ApplicationRecord
 	#-------------------------------------
 	self.inheritance_column = "not_sti"
 	belongs_to :sport, optional: true
-	has_many :drills
+	has_many :drills, class_name: "Training::Drill"
 
 	scope :real,		-> { where("id>0").order(:name).distinct }
 	scope :seeded,  -> { where.not(catalog_key: nil) }

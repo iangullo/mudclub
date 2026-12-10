@@ -16,8 +16,8 @@
 #
 # contact email - iangullo@gmail.com.
 #
-# app/policies/drill_policy.rb
-class DrillPolicy < ApplicationPolicy
+# app/policies/training/drill_policy.rb
+class Training::DrillPolicy < ApplicationPolicy
 	# ---------------------------------------------------------------------------
 	# Reads — global in 2.x. Any coach, any club, any drill.
 	# ---------------------------------------------------------------------------

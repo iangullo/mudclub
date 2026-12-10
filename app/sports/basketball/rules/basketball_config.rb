@@ -82,9 +82,9 @@ module Rules
 			end
 
 			def rules_limits_title
-				k_max = UI::Stat.fld(:max, :short)
-				k_min = UI::Stat.fld(:min, :short)
-				k_qty = UI::Stat.fld(:max, :short)
+				k_max = Stat.fld(:max, :short)
+				k_min = Stat.fld(:min, :short)
+				k_qty = Stat.fld(:max, :short)
 
 				[
 					[

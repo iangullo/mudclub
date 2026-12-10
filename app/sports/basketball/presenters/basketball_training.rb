@@ -31,7 +31,7 @@ module Presenters
 			res << show_shooting_data(s_label("tm"), stats, :tmm, :tma)
 			res << show_shooting_data(s_label("t3"), stats, :t3m, :t3a)
 			Stats::BasketballCalculator.new(@sport).compute_shooting_totals(event.id, athlete_id, stats)
-			res << show_shooting_data(UI::Stat.fld(:total, :short), stats, :fgm, :fga)
+			res << show_shooting_data(Stat.fld(:total, :short), stats, :fgm, :fga)
 			res
 		end
 

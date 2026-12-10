@@ -38,8 +38,8 @@ class Calendar::EventPresenter
 		def show_fields(view, policy:, team: nil, cal: nil)
 			t = team || self.team
 			[ [ { kind: :accordion,
-						title: Task.label(:plural),
-						tail:  "#{UI::Stat.fld(:total)}: #{event.work_duration}",
+						title: ::Training::Task.label(:plural),
+						tail:  "#{Stat.fld(:total)}: #{event.work_duration}",
 						objects: task_accordion(view, team: t, cal:) } ] ]
 		end
 
@@ -121,7 +121,7 @@ class Calendar::EventPresenter
 			end
 
 			if task.remarks?
-				res << [ view.label_item(Task.fld(:remarks)) ]
+				res << [ view.label_item(::Training::Task.fld(:remarks)) ]
 				res << [ { kind: :action_text, value: task.remarks.body.to_s, size: 28 } ]
 			end
 			res
@@ -130,9 +130,9 @@ class Calendar::EventPresenter
 		def task_form(view, task:, drill:, drills:, search_in:)
 			res  = [ view.event_form_hidden_inputs(event.team_id) ]
 			res += [
-				[ view.topcell_item(Task.fld(:number)),
-					view.topcell_item(Drill.label),
-					view.topcell_item(Task.fld(:duration, :short)) ],
+				[ view.topcell_item(::Training::Task.fld(:number)),
+					view.topcell_item(::Training::Drill.label),
+					view.topcell_item(::Training::Task.fld(:duration, :short)) ],
 				[ { kind: :side_cell, value: task.order },
 					{ kind: :select_load, key: :drill_id, url: search_in, options: drills, value: drill&.id },
 					{ kind: :number_box, key: :duration, min: 1, max: 90, size: 3, value: task.duration } ],
@@ -147,7 +147,7 @@ class Calendar::EventPresenter
 		end
 
 		def task_form_remarks(view, task:)
-			[ [ view.label_item(Task.fld(:remarks)) ],
+			[ [ view.label_item(::Training::Task.fld(:remarks)) ],
 				[ { kind: :rich_text_area, key: :remarks, value: task.remarks, size: 28 } ] ]
 		end
 
@@ -188,7 +188,7 @@ class Calendar::EventPresenter
 				pdf_context.pdf_label_text(label: athlete.to_s(style: 3), text: "_")
 			end
 			pdf_context.pdf_separator_line(style: "empty")
-			pdf_context.pdf_subtitle(Task.fld(:remarks))
+			pdf_context.pdf_subtitle(::Training::Task.fld(:remarks))
 		end
 
 		private
@@ -205,10 +205,10 @@ class Calendar::EventPresenter
 						label: I18n.t("training.session.fields.workload_short"),
 						name:  "show-chart",
 						options: [
-							{ label: Drill.fld(:kind, :short),
+							{ label: ::Training::Drill.fld(:kind, :short),
 								url: view.event_action_path(:load_chart, event:, name: "kind"),
 								data: { turbo_frame: :modal } },
-							{ label: sport ? Sport.term(:skill) : Skill.label,
+							{ label: sport ? Sport.term(:skill) : ::Training::Skill.label,
 								url: view.event_action_path(:load_chart, event:, name: "skill"),
 								data: { turbo_frame: :modal } }
 						] },

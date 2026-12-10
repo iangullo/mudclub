@@ -15,12 +15,13 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
 # app/models/training/draft_drill_target.rb
-#
+# ================================================
 # Handle draft copies of Drill targets
 # ================================================
-class DraftDrillTarget < ApplicationRecord
+class Training::DraftDrillTarget < ApplicationRecord
+	self.table_name = "draft_drill_targets"
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
@@ -30,5 +31,5 @@ class DraftDrillTarget < ApplicationRecord
 	#-------------------------------------
 	# Class relations
 	#-------------------------------------
-	belongs_to :draft_drill, inverse_of: :drill_targets
+	belongs_to :draft_drill, class_name: "Training::DraftDrill", inverse_of: :drill_targets
 end

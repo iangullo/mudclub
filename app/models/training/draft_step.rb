@@ -21,17 +21,20 @@
 # Store Draft copy of a Step to support clean editing sandbox
 # before edition is committed to a Drill
 # ================================================
-class DraftStep < ApplicationRecord
+class Training::DraftStep < ApplicationRecord
+	self.table_name = "draft_steps"
+
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include Concerns::StepLike
+	include Training::Concerns::StepLike
 	include Publishable
+	include ShortenedModelName
 
 	#-------------------------------------
 	# Class relationships
 	#-------------------------------------
-	belongs_to :draft_drill, inverse_of: :steps
+	belongs_to :draft_drill, class_name: "Training::DraftDrill", inverse_of: :steps
 	has_one_attached :diagram
 	has_rich_text :explanation
 

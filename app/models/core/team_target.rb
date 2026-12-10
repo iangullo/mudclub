@@ -16,7 +16,7 @@
 #
 # contact email - iangullo@gmail.com.
 #
-# app/models/training/team_target.rb
+# app/models/core/team_target.rb
 # ================================================
 # Team targets for monthly and yearly development
 # ================================================

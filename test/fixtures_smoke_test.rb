@@ -10,12 +10,12 @@ class FixturesSmokeTest < ActiveSupport::TestCase
 		Division: 2,
 		Person:   3,
 		User:     2,
-		Drill:    1,
+		Training::Drill => 1,
 		Team:     5,
 		Calendar::Event => 3,
-		Task:     2,
-		Step:     2,
-		Skill:    2,
+		Training::Task  => 2,
+		Training::Step  => 2,
+		Training::Skill => 2,
 		Target:   3
 	}.freeze
 

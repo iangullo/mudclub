@@ -38,7 +38,7 @@ class Calendar::Event < ApplicationRecord
 
 	has_many :event_targets, class_name: "Calendar::EventTarget", dependent: :destroy
 	has_many :targets, through: :event_targets
-	has_many :tasks, -> { order(order: :asc).includes(:drill).with_rich_text_remarks }, dependent: :destroy
+	has_many :tasks, -> { order(order: :asc).includes(:drill).with_rich_text_remarks }, class_name: "Training::Task", dependent: :destroy
 	has_many :stats, dependent: :destroy
 	has_many :attendances, class_name: "Calendar::Attendance", dependent: :destroy
 

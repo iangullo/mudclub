@@ -20,7 +20,9 @@
 # ================================================
 # Targets for the Drill
 # ================================================
-class DrillTarget < ApplicationRecord
+class Training::DrillTarget < ApplicationRecord
+	self.table_name = "drill_targets"
+
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
@@ -30,5 +32,5 @@ class DrillTarget < ApplicationRecord
 	#-------------------------------------
 	# Class relations
 	#-------------------------------------
-	belongs_to :drill
+	belongs_to :drill, class_name: "Training::Drill"
 end
