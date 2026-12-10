@@ -15,7 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/models/training/team.rb
+# ================================================
+# MudClub Teams - belonging to a club and a sport
+# ================================================
 class Team < ApplicationRecord
 	localized_as "training.team"
 

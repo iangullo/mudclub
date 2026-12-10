@@ -15,8 +15,9 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
 # app/models/training/target.rb
+# ================================================
 # Targets can be associated to different concepts:
 # Teams, Events, Drills, maybe others in future.
 # ================================================

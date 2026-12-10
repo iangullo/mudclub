@@ -19,6 +19,7 @@
 # app/models/training/team_target.rb
 # ================================================
 # Team targets for monthly and yearly development
+# ================================================
 class TeamTarget < ApplicationRecord
 	#-------------------------------------
 	# Included concerns

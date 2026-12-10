@@ -15,9 +15,9 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
 # app/models/training/step.rb
-#
+# ================================================
 # Handles Steps for Drills/Plays. Each step belongs to a parent drill.
 # ================================================
 class Step < ApplicationRecord

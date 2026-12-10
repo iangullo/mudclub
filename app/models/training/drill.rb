@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Manage stored Drill/Plays
+
+# app/models/training/drills.rb
+# ================================================
+# Training drills or plays
+# ================================================
 class Drill < ApplicationRecord
 	FILTER_PARAMS = %i[name category_id season_id skill column direction].freeze
 	before_destroy :unlink

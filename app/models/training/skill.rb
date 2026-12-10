@@ -15,7 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/models/training/skill.rb
+# ================================================
+# Skill metadata for Drills
+# ================================================
 class Skill < ApplicationRecord
 	localized_as "training.skill"
 

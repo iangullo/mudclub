@@ -17,7 +17,7 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/training/draft_drill.rb
-#
+# ================================================
 # Store Draft copy of a Drill to support clean editing sandbox
 # before edition is committed.
 # ================================================

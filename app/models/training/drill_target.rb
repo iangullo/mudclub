@@ -15,7 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/models/training/drill_target.rb
+# ================================================
+# Targets for the Drill
+# ================================================
 class DrillTarget < ApplicationRecord
 	#-------------------------------------
 	# Included Modules

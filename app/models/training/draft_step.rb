@@ -17,7 +17,7 @@
 # contact email - iangullo@gmail.com.
 #
 # app/models/training/draft_step.rb
-#
+# ================================================
 # Store Draft copy of a Step to support clean editing sandbox
 # before edition is committed to a Drill
 # ================================================

@@ -15,7 +15,12 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/models/training/stat.rb
+# ================================================
+# Training stats - perhaps needs to move in future
+#                  to competition domain
+# ================================================
 class Stat < ApplicationRecord
 	localized_as "training.stat"
 

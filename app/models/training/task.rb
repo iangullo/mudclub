@@ -15,8 +15,10 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
+
+# app/models/training/task.rb
 # ================================================
-# Training Session Task management
+# Training event Task management
 # ================================================
 class Task < ApplicationRecord
 	#-------------------------------------
