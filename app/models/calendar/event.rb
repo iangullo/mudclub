@@ -95,7 +95,7 @@ class Calendar::Event < ApplicationRecord
 	scope :non_training, -> { where("kind=2 or (kind=0 and team_id=0)") }
 
 	#-------------------------------------
-	# Access to specialised Event variants
+	# Access to specialised domain variants
 	#-------------------------------------
 
 	def kind_entry
@@ -186,13 +186,14 @@ class Calendar::Event < ApplicationRecord
 
 	# rebuild Event using raw hash from a form submittal
 	def rebuild(f_data, s_data = nil)
-		self.start_time = f_data[:start_date] if f_data[:start_date]
-		self.hour = f_data[:hour].to_i if f_data[:hour]
-		self.min = f_data[:min].to_i if f_data[:min]
-		self.duration = f_data[:duration].to_i if f_data[:duration]
-		self.name = f_data[:name] if f_data[:name]
-		self.location_id = f_data[:location_id].to_i if f_data[:location_id]
-		self.home = f_data[:home] if f_data[:home]
+		self.start_time  = f_data[:start_date]       if f_data[:start_date].present?
+		self.hour        = f_data[:hour].to_i        if f_data[:hour].present?
+		self.min         = f_data[:min].to_i         if f_data[:min].present?
+		self.duration    = f_data[:duration].to_i    if f_data[:duration].present?
+		self.name        = f_data[:name]             if f_data[:name].present?
+		self.location_id = f_data[:location_id].to_i if f_data[:location_id].present?
+		self.home        = f_data[:home]             if f_data[:home].present?
+
 		check_stats(s_data) if s_data # manage stats if provided
 		check_targets(f_data[:event_targets_attributes]) if f_data[:event_targets_attributes]
 		check_tasks(f_data[:tasks_attributes]) if f_data[:tasks_attributes]
@@ -264,6 +265,11 @@ class Calendar::Event < ApplicationRecord
 	#-------------------------------------
 	# Event presentation helpers
 	#-------------------------------------
+
+	# string with duration and minutes indication (')
+	def s_dur
+		self.duration.to_s + "\'"
+	end
 
 	# return name of assocatied symbol
 	def symbol
@@ -380,11 +386,6 @@ class Calendar::Event < ApplicationRecord
 		res = Array.new
 		self.tasks.each { |tsk| res.push(tsk.drill) }
 		res.uniq
-	end
-
-	# string with duration and minutes indication (')
-	def s_dur
-		self.duration.to_s + "\'"
 	end
 
 	def work_duration

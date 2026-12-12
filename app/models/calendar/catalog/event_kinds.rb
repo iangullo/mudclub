@@ -31,7 +31,7 @@ module Calendar
 
 				training: {
 					id: 1,
-					specialization: "Training::Event"
+					specialization: "Training::Session"
 				},
 
 				match: {

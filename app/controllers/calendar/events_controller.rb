@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/controllers/training/events_controller.rb
+# ================================================
 # Managament of MudClub events (training sessions, matches, rest days)
+# ================================================
 class Calendar::EventsController < ApplicationController
 	include Filterable
 	include PdfGenerator
@@ -370,6 +373,7 @@ class Calendar::EventsController < ApplicationController
 		end
 
 		# check stats - a single athlete updating an event
+		# also serves to update event outings
 		def check_stats(stats)
 			return false unless stats.respond_to?(:each_pair)
 
@@ -560,9 +564,9 @@ class Calendar::EventsController < ApplicationController
 
 		# Use callbacks to share common setup or constraints between actions.
 		def set_event
-			eventid   = get_param(:id) || get_param(:event_id)
-			@event    = Calendar::Event.find_by_id(eventid)
-			@sport    = @event&.team&.sport&.specific
+			eventid = get_param(:id) || get_param(:event_id)
+			@event  = Calendar::Event.find_by_id(eventid)
+			@sport  = @event&.team&.sport&.specific
 			get_event_context
 		end
 

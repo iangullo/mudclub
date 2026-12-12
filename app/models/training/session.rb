@@ -16,12 +16,12 @@
 #
 # contact email - iangullo@gmail.com.
 #
-# app/models/training/event.rb
+# app/models/training/session.rb
 # ================================================
-# Event specialization for Training events
+# Event specialization for Training sessions
 # ================================================
 module Training
-	class Event
+	class Session
 		delegate_missing_to :@event
 
 		def initialize(event)
