@@ -60,16 +60,16 @@ class  Calendar::Attendance < ApplicationRecord
 		joins(assignment: :membership)
 			.where(memberships: { kind: })
 	}
-	scope :for_role,  ->(kind) { for_membership_kind(kind) }
-	scope :matches,   -> { joins(:event).merge(Calendar::Event.matches.chronological) }
-	scope :trainings, -> { joins(:event).merge(Calendar::Event.trainings.chronological) }
-	scope :last7,     -> { joins(:event).merge(Calendar::Event.last7.chronological) }
-	scope :last30,    -> { joins(:event).merge(Calendar::Event.last30.chronological) }
+	scope :for_role, ->(kind) { for_membership_kind(kind) }
+	scope :matches,  -> { joins(:event).merge(Calendar::Event.matches.chronological) }
+	scope :sessions, -> { joins(:event).merge(Calendar::Event.sessions.chronological) }
+	scope :last7,    -> { joins(:event).merge(Calendar::Event.last7.chronological) }
+	scope :last30,   -> { joins(:event).merge(Calendar::Event.last30.chronological) }
 	scope :with_status, ->(status) { where(status:) if status.present? }
-	scope :present, -> { with_status(:present) }
-	scope :absent,  -> { with_status(:absent) }
-	scope :late,    -> { with_status(:late) }
-	scope :excused, -> { with_status(:excused) }
+	scope :present,  -> { with_status(:present) }
+	scope :absent,   -> { with_status(:absent) }
+	scope :late,     -> { with_status(:late) }
+	scope :excused,  -> { with_status(:excused) }
 
 	#-------------------------------------
 	# Class methods

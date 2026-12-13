@@ -175,13 +175,13 @@ class Assignment < ApplicationRecord
 		return {} unless team
 
 		t_events   = team.events.normal.past.includes(:players)
-		t_sessions = t_events.trainings
+		t_sessions = t_events.sessions
 		l_week     = { tot: t_sessions.last7.size, att: 0 }
 		l_month    = { tot: t_sessions.last30.size, att: 0 }
 		l_season   = { tot: t_sessions.count, att: 0 }
 		p_att      = Calendar::Attendance.for_assignment(self).includes(:event)
 		matches    = p_att.matches.size
-		t_att      = p_att.trainings
+		t_att      = p_att.sessions
 		l_season[:att] = t_att.size
 		l_week[:att] = t_att.last7.size
 		l_month[:att] = t_att.last30.size

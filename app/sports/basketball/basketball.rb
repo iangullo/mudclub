@@ -77,16 +77,11 @@ class Basketball < Sport
 
 	# ── Training Presenters ──────────────────────────────────
 	def athlete_training_stats_show(event, athlete_id:)
-		training_presenter.show(event, athlete_id:)
+		session_presenter.show(event, athlete_id:)
 	end
 
 	def athlete_training_stats_form(event, athlete_id:)
-		training_presenter.form(event, athlete_id:)
-	end
-
-	# ── Symbols ──────────────────────────────────────────────
-	def symbol(concept, type: :object, variant: "default")
-		try_symbol(concept, namespace: self.name, type:, variant:) || super
+		session_presenter.form(event, athlete_id:)
 	end
 
 	def default_settings
@@ -97,11 +92,11 @@ class Basketball < Sport
 	end
 
 	private
-		def rules_config       = @rules_config       ||= Rules::BasketballConfig.new(self)
-		def match_presenter    = @match_presenter    ||= Presenters::BasketballMatch.new(self)
-		def training_presenter = @training_presenter ||= Presenters::BasketballTraining.new(self)
+		def rules_config      = @rules_config      ||= Rules::BasketballConfig.new(self)
+		def match_presenter   = @match_presenter   ||= Presenters::BasketballMatch.new(self)
+		def session_presenter = @session_presenter ||= Presenters::BasketballSession.new(self)
 
 		# Compatibility wrappers for private methods called via `send` in BasketballTest
-		def show_shooting_data(...)  = training_presenter.send(:show_shooting_data, ...)
+		def show_shooting_data(...)  = session_presenter.send(:show_shooting_data, ...)
 		def match_score_fields(...)  = match_presenter.send(:match_score_fields, ...)
 end

@@ -18,7 +18,7 @@
 #
 # Presentation helpers for Basketball training sessions
 module Presenters
-	class BasketballTraining
+	class BasketballSession
 		def initialize(sport)
 			@sport = sport
 		end

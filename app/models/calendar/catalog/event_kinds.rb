@@ -15,7 +15,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
 #
 # Calendar::Catalog::EventKinds
 #
@@ -29,7 +29,7 @@ module Calendar
 					id: 0
 				},
 
-				training: {
+				session: {
 					id: 1,
 					specialization: "Training::Session"
 				},
@@ -67,7 +67,12 @@ module Calendar
 
 				train: {
 					deprecated: true,
-					alias_of: :training
+					alias_of: :session
+				},
+
+				training: {
+					deprecated: true,
+					alias_of: :session
 				}
 			}.freeze
 		end

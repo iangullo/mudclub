@@ -54,16 +54,17 @@ class KindedTest < ActiveSupport::TestCase
 	# ----- instance reader ----------------------------------------------
 
 	test "kind reader returns the canonical symbol regardless of how it was set" do
-		assert_equal :training, Calendar::Event.new(kind: :train).kind
-		assert_equal :training, Calendar::Event.new(kind: :training).kind
-		assert_equal :holiday,  Calendar::Event.new(kind: :rest).kind
-		assert_equal :holiday,  Calendar::Event.new(kind: :holiday).kind
-		assert_equal :match,    Calendar::Event.new(kind: :match).kind
+		assert_equal :session, Calendar::Event.new(kind: :train).kind
+		assert_equal :session, Calendar::Event.new(kind: :training).kind
+		assert_equal :session, Calendar::Event.new(kind: :session).kind
+		assert_equal :holiday, Calendar::Event.new(kind: :rest).kind
+		assert_equal :holiday, Calendar::Event.new(kind: :holiday).kind
+		assert_equal :match,   Calendar::Event.new(kind: :match).kind
 	end
 
 	test "kind_label on an instance matches the class method" do
 		event = Calendar::Event.new(kind: :train)
-		assert_equal Calendar::Event.kind_label(:training), event.kind_label
+		assert_equal Calendar::Event.kind_label(:session), event.kind_label
 	end
 
 	# ----- scopes (SQL-level, no DB dependency) -------------------------
@@ -81,8 +82,10 @@ class KindedTest < ActiveSupport::TestCase
 
 	test "kind_list excludes deprecated aliases by default" do
 		keys = Calendar::Event.kind_list.map(&:last)
-		assert_includes keys, :training
+		assert_includes keys, :session
 		refute_includes keys, :train
+		refute_includes keys, :training
+		assert_includes keys, :holiday
 		refute_includes keys, :rest
 	end
 

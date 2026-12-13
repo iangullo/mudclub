@@ -100,8 +100,8 @@ en:
       values: &event_kind_values # anchor
         holiday: Holiday
         holiday_short: Hol.
-        training: Training
-        training_short: Train
+        session: Training
+        session_short: Train
         match: Match
         match_short: Match
         competition: Competition

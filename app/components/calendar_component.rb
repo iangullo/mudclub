@@ -18,12 +18,16 @@
 #
 # frozen_string_literal: true
 
+# app/components/calendar_component.rb
+# ================================================
 # CalendarComponent - manage a calendar view as ViewComponent using TailwindCSS
+# ================================================
 # Each calendar is defined by:
 #   => start_date: (expected to be the first day of a month)
 #		=> events: list of events to be rendered. With each event object having:
 #			=> start_time, end_time and kind
 # optional: associated form object (if needed)
+# ================================================
 
 class CalendarComponent < ApplicationComponent
 	EVENT_STYLES = {
@@ -82,7 +86,7 @@ class CalendarComponent < ApplicationComponent
 				ButtonComponent.new(**b_hash.merge(url: b_url, frame: :modal))
 			else # new team event
 				button = b_hash.merge({ options: [] })
-				button[:options] << cal_new_opts(:training, c_url)
+				button[:options] << cal_new_opts(:session, c_url)
 				button[:options] << cal_new_opts(:match, c_url)
 				button[:options] << cal_new_opts(:holiday, c_url)
 				DropdownComponent.new(button)
@@ -123,8 +127,8 @@ class CalendarComponent < ApplicationComponent
 					else
 						"yellow"
 					end
-			when :training, :train
-				c_event[:symbol] = { concept: :training, options: { namespace: "sport" } }
+			when :session, :training, :train
+				c_event[:symbol] = { concept: :session, options: { namespace: "sport" } }
 				c_event[:label]  = event.to_s
 				c_event[:time]   = event.time_string(true)
 				if @user && event.has_athlete?(@user.person)

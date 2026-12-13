@@ -16,7 +16,7 @@
 #
 # contact email - iangullo@gmail.com.
 
-# app/models/training/team.rb
+# app/models/core/team.rb
 # ================================================
 # MudClub Teams - belonging to a club and a sport
 # ================================================
@@ -227,7 +227,7 @@ class Team < ApplicationRecord
 	#-------------------------------------
 
 	# get attendance data for a team in the season
-	# returns partial & serialised numbers for attendance: trainings [%]
+	# returns partial & serialised numbers for attendance: sessions [%]
 	def attendance
 		# Uses all athlete assignments (current + terminated) for the seasonal
 		# denominator, matching attendance history over the whole season.
@@ -243,7 +243,7 @@ class Team < ApplicationRecord
 		l_month  = { tot: 0, att: 0 }
 		l_season = { tot: 0, att: 0 }
 		sessions = { name: sport.specific.term(:athlete, :plural), avg: 0, data: {} }
-		t_events = self.events.past.trainings.includes(:attendances)
+		t_events = self.events.past.sessions.includes(:attendances)
 		t_att    = Calendar::Attendance.for_team(self).for_membership_kind(:athlete)
 		t_events.each do |event|
 			if event.kind_training?

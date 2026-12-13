@@ -59,6 +59,26 @@ class BasketballTest < ActiveSupport::TestCase
 		end
 	end
 
+
+	# ---------------------------------------------------------------
+	# Regression — icon resolution
+	# ---------------------------------------------------------------
+
+	test "basketball falls back to common for shared icons" do
+		# symbol that exists only in common/icon.svg
+		node = SymbolRegistry.fetch(namespace: "basketball", type: :icon, concept: "session")
+		assert_equal "session.default", node["id"],
+					       "basketball must inherit through sport → common"
+	end
+
+	test "basketball-only concepts resolve from the basketball namespace" do
+			node = SymbolRegistry.fetch(namespace: "basketball", type: :object, concept: "shot")
+			assert_equal "shot.default", node["id"],
+					"basketball defines shot.default"
+			assert_match /\/basketball\//, node.document.url.to_s,
+					"must resolve from basketball/object.svg, not missing.default"
+	end
+
 	# ---------------------------------------------------------------
 	# Regression — parse_stats recursion
 	# ---------------------------------------------------------------
@@ -196,7 +216,7 @@ class BasketballTest < ActiveSupport::TestCase
 
 	test "training s_label delegates to catalog val" do
 		I18n.with_locale(:en) do
-			pres = Presenters::BasketballTraining.new(basketball)
+			pres = Presenters::BasketballSession.new(basketball)
 			assert_equal "PTS", pres.send(:s_label, :pts)
 			assert_equal "Points", pres.send(:s_label, :pts, short: false)
 		end

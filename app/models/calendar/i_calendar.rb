@@ -66,7 +66,7 @@ class Calendar::ICalendar
 				when :match, :competition
 					opponent = event.name.presence || "?"
 					event.home? ? "#{event.team} - #{opponent}" : "#{opponent} - #{event.team}"
-				when :training, :train
+				when :session, :training, :train
 					event.team.to_s
 				when :holiday, :rest
 					event.name

@@ -1,4 +1,18 @@
----
+# config/locales/calendar/es.yml
+# -----------------------------------------------------------------------------
+# MudClub
+#
+# Calendar - dominio de MudClub
+#
+# Traducciones canónicas para conceptos pertendientes al calendario
+#
+# `Calendar` provee servicios compartidos por el resto de la aplicación.
+# Los otros módulos (Training, Competition, Communication, etc.) gestionan
+# sus actividades usando eventos de calendario.
+#
+# Claves de compatibilidad con v1.x quedan congeladas y no deben usarse. Se
+# preservan al final de este archivo hasta que se complete la migración a v2.
+# -----------------------------------------------------------------------------
 es:
   calendar:
     label:
@@ -112,8 +126,8 @@ es:
       values: &1
         holiday: Festivo
         holiday_short: Fest.
-        training: Entrenamiento
-        training_short: Entren.
+        session: Entrenamiento
+        session_short: Entren.
         match: Partido
         match_short: Part.
         competition: Competición

@@ -11,6 +11,11 @@ end
 class ActiveSupport::TestCase
 	include Devise::Test::IntegrationHelpers
 
+	setup do
+		SymbolRegistry.doc_cache.clear
+		SymbolRegistry.symbol_cache.clear
+	end
+
 	# Run tests in parallel with specified workers
 	parallelize(workers: :number_of_processors)
 

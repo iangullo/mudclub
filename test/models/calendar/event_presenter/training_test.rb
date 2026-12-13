@@ -2,9 +2,9 @@ require "test_helper"
 
 class Calendar::EventPresenter::TrainingTest < ActiveSupport::TestCase
 	def setup
-		@event = FakeEvent.new(kind: :training,
+		@event = FakeEvent.new(kind: :session,
 			label: "Training", date_string: "15/01/2026")
-		@kind  = Calendar::EventPresenter::Training.new(@event)
+		@kind  = Calendar::EventPresenter::Session.new(@event)
 	end
 
 	test "#created_notice ends with the date" do

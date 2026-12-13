@@ -261,7 +261,7 @@ module EventsHelper
 				normal_button({ kind: :add, url: new_path_for(@club, :event, kind: :holiday), frame: :modal })
 			when Team # new team event
 				button = { kind: :add, name: "add-event", options: [] }
-				button[:options] << { label: Calendar::Event.kind_label(:training), url: new_path_for(@team, :event, kind: :training), data: { turbo_frame: :modal } }
+				button[:options] << { label: Calendar::Event.kind_label(:session), url: new_path_for(@team, :event, kind: :session), data: { turbo_frame: :modal } }
 				button[:options] << { label: Calendar::Event.kind_label(:match), url: new_path_for(@team, :event, kind: :match), data: { turbo_frame: :modal } }
 				button[:options] << { label: Calendar::Event.kind_label(:holiday), url: new_path_for(@team, :event, kind: :holiday), data: { turbo_frame: :modal } }
 				dropdown_button(button, class: "bg-white")

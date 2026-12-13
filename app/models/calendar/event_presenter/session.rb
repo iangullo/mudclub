@@ -18,11 +18,11 @@
 #
 # Training sessions
 #
-# app/models/calendar/event_presenter/training.rb
+# app/models/calendar/event_presenter/session.rb
 class Calendar::EventPresenter
-	class Training < Base
-		def self.slugs = %i[training train]
-		def slug       = :training
+	class Session < Base
+		def self.slugs = %i[session training train]
+		def slug       = :session
 		def title_rows = nil
 		def show_cols  = 3
 		def form_cols  = nil
@@ -66,7 +66,7 @@ class Calendar::EventPresenter
 				res.last << view.gap_item
 				res << [ view.gap_item(1), view.string_item("#{division.name} (#{season.name})", cols: 2) ]
 				res.last << workload_button(view, policy:, cols: 2, rows: 2, align: :left) if event.id
-				res << [ view.gap_item(1), { kind: :side_cell, value: event.t_path(:kind, :training), cols: 2, align: :left } ]
+				res << [ view.gap_item(1), { kind: :side_cell, value: event.t_path(:kind, :session), cols: 2, align: :left } ]
 				res << view.gap_row(cols: 8)
 			elsif policy.export? && event.id
 				res.first[1][:cols] = 4
@@ -77,7 +77,7 @@ class Calendar::EventPresenter
 					view.string_item("#{division.name} (#{season.name})", cols: 5, align: :left),
 					workload_button(view, policy:, align: :left, rows: 1)
 				]
-				res << [ { kind: :side_cell, value: event.t_path(:kind, :training), align: :left, cols: 5, class: "align-top" } ]
+				res << [ { kind: :side_cell, value: event.t_path(:kind, :session), align: :left, cols: 5, class: "align-top" } ]
 				res.last << view.normal_button(
 					{ kind: :link, symbol: :attendance, label: Calendar::Attendance.label,
 						url: view.event_action_path(:attendance, event:), frame: :modal },

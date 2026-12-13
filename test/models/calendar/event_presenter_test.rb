@@ -6,7 +6,7 @@ class EventPresenterTest < ActiveSupport::TestCase
 	test ".specific returns the subclass matching the canonical kind" do
 		{
 			holiday:     Calendar::EventPresenter::Holiday,
-			training:    Calendar::EventPresenter::Training,
+			session:     Calendar::EventPresenter::Session,
 			match:       Calendar::EventPresenter::Match,
 			competition: Calendar::EventPresenter::Competition,
 			meeting:     Calendar::EventPresenter::Base,

@@ -90,8 +90,8 @@ class Calendar::Event < ApplicationRecord
 	scope :for_season, ->(season) { between(season.start_date, season.end_date) }
 	scope :normal,    -> { where("kind > 0") }
 	scope :matches,   -> { where(kind: :match) }
-	scope :trainings, -> { where(kind: :train) }
-	scope :holidays,  -> { where(kind: :rest) }
+	scope :sessions,  -> { where(kind: :session) }
+	scope :holidays,  -> { where(kind: :holiday) }
 	scope :non_training, -> { where("kind=2 or (kind=0 and team_id=0)") }
 
 	#-------------------------------------
@@ -208,7 +208,7 @@ class Calendar::Event < ApplicationRecord
 		when :holiday, :rest
 			prepare_holiday(date)
 
-		when :training, :train
+		when :session, :training, :train
 			prepare_training(date)
 
 		when :competition, :match
@@ -274,18 +274,19 @@ class Calendar::Event < ApplicationRecord
 	# return name of assocatied symbol
 	def symbol
 		case self.kind.to_sym
-		when :train
-			concept = "training"
-		when :match
+		when :session
+			concept   = "session"
 			namespace = self&.team&.sport&.name || "sport"
-			concept = "match"
-		when :rest
-			concept   = "rest"
+		when :match
+			concept   = "match"
+			namespace = self&.team&.sport&.name || "sport"
+		when :holiday
+			concept   = "holiday"
+			namespace = "sport"
 		else
-			concept = "team"
+			concept   = "team"
 			namespace = "common"
 		end
-		namespace ||= "sport"
 		{ concept:, options: { namespace: } }
 	end
 
@@ -297,7 +298,7 @@ class Calendar::Event < ApplicationRecord
 		when :holiday, :rest
 			cad += e_string
 			cad += ": #{self.name}" if print
-		when :training, :train
+		when :session, :training, :train
 			cad = show ? self.team.to_s : "#{cad}#{e_string}"
 		when :match, :competition
 			if print
@@ -480,7 +481,7 @@ class Calendar::Event < ApplicationRecord
 		def prepare_training(date)
 			return unless team
 
-			slot = team.next_slot(team.events.trainings.last)
+			slot = team.next_slot(team.events.sessions.last)
 			if slot
 				training_date =  slot.next_date || date
 
