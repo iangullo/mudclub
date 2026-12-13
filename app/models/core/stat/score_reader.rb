@@ -15,9 +15,12 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Generic accessor for Sport scores
-class Sport
+
+# app/models/core/stat/score_reader.rb
+# ================================================
+# Generic accessor for Match scores - which are Stats
+# ================================================
+class Stat
 	class ScoreReader
 		def initialize(sport)
 			@sport = sport
@@ -73,7 +76,8 @@ class Sport
 				opps = opps.to_i
 
 				score[period.key] = { ours:, opps: }
-				@sport.send(:accumulate_score, total:, ours:, opps:)
+				total[:ours] += ours
+				total[:opps] += opps
 			end
 	end
 end

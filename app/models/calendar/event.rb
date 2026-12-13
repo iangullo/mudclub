@@ -631,7 +631,7 @@ class Calendar::Event < ApplicationRecord
 
 			case parts.size
 			when 3
-				[ parts[0], parts[1].to_i, parts[2] ]
+				Stat::Key.parse(team.sport, key) || [ nil, nil, nil ]
 			when 2   # legacy "<player_id>_<concept>"
 				Deprecated.warn!(:Event, :check_stats)
 				[ parts[0], 0, parts[1] ]

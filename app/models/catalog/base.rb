@@ -20,11 +20,11 @@ class Catalog::Base
 	include Enumerable
 	include Localizable
 
+	extend Enumerable
+
 	class_attribute :catalog_domain, instance_accessor: false, default: nil
 
 	class << self
-		extend Enumerable
-
 		# ------------------------------------------------------------------------
 		# Repository
 		# ------------------------------------------------------------------------
@@ -123,6 +123,12 @@ class Catalog::Base
 			fetch(key)
 		end
 
+		# Enumerable
+		def each(&block)
+			ensure_built!
+			@values.each(&block)
+		end
+
 		def fetch(key)
 			ensure_built!
 			@entries.fetch(normalize(key))
@@ -140,12 +146,6 @@ class Catalog::Base
 			entry = fetch(entry.alias_of) while entry.alias?
 
 			entry
-		end
-
-		# Enumerable
-		def each(&block)
-			ensure_built!
-			@values.each(&block)
 		end
 
 		# ------------------------------------------------------------------------

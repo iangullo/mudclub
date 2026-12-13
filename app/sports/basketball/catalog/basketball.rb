@@ -17,7 +17,10 @@
 # contact email - iangullo@gmail.com.
 #
 
+# app/sports/basketball/catalog/basketball.rb
+# ================================================
 # Set of Catalog definitions for Basketball
+# ================================================
 module Catalog
 	module Basketball
 		def self.const_added(name)
@@ -343,7 +346,7 @@ module Catalog
 					id: 0,
 					family: :scoring,
 					kind: :time,
-					usage: %i[match training reports boxscore],
+					usage: %i[match reports boxscore],
 					editable: true,
 					minimum: 0,
 					maximum: 3960,
@@ -358,8 +361,9 @@ module Catalog
 					kind: :score,
 					points: 1,
 					size: 2,
-					usage: %i[match training reports boxscore],
+					usage: %i[match reports boxscore],
 					editable: false,
+					sources_kind: :made,
 					minimum: 0
 				},
 
@@ -370,6 +374,7 @@ module Catalog
 					size: 2,
 					usage: %i[reports],
 					editable: false,
+					sources_kind: :attempt,
 					minimum: 0
 				},
 
@@ -564,7 +569,7 @@ module Catalog
 					family: :rebounding,
 					kind: :defensive,
 					size: 1,
-					usage: %i[match training reports boxscore],
+					usage: %i[reports boxscore],
 					editable: true,
 					minimum: 0,
 					step: 1
@@ -575,7 +580,7 @@ module Catalog
 					family: :rebounding,
 					kind: :offensive,
 					size: 1,
-					usage: %i[match training reports boxscore],
+					usage: %i[reports boxscore],
 					editable: true,
 					minimum: 0,
 					step: 1
@@ -587,7 +592,7 @@ module Catalog
 					kind: :total,
 					size: 1,
 					components: %i[drb orb],
-					usage: %i[reports boxscore],
+					usage: %i[match reports boxscore],
 					editable: false,
 					minimum: 0
 				},

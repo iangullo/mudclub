@@ -1,29 +1,16 @@
-# test/models/basketball_test.rb
+# test/sports/basketball_test.rb
 require "test_helper"
 
 class BasketballTest < ActiveSupport::TestCase
 	fixtures :all
 
+	# Fixtures (@club, @team, @sport, @location) live in setup — they're free.
+	# Persisted records (match, assignment) are built lazily, so tests that
+	# don't touch them don't create anything.
 	setup do
 		@club     = clubs(:mudclub)
 		@team     = teams(:senior_a)
 		@location = locations(:home_court)
-
-		@person     = Person.create!(name: "Ath", surname: "One",
-																birthday: 30.years.ago.to_date)
-		@membership = Membership.create!(club: @club, person: @person,
-																		kind: :athlete, joined_on: Date.current,
-																		status: :active)
-		@assignment = Assignment.create!(membership: @membership, team: @team,
-																		kind: :athlete, starts_on: Date.current,
-																		status: :active)
-		@match      = Calendar::Event.create!(club: @club, team: @team, kind: :match,
-																location: @location, start_time: Time.current)
-	end
-
-	def basketball
-		@basketball ||= Sport.find_by(name: "basketball")&.specific ||
-										Basketball.new(name: "basketball")
 	end
 
 	# ---------------------------------------------------------------
@@ -77,11 +64,11 @@ class BasketballTest < ActiveSupport::TestCase
 	# ---------------------------------------------------------------
 
 	test "#parse_stats does not recurse (regression for removed super)" do
-		assert_nothing_raised { basketball.parse_stats(@match, {}) }
+		assert_nothing_raised { basketball.parse_stats(match, {}) }
 	end
 
 	test "#parse_stats iterates only present athletes" do
-		Calendar::Attendance.create!(event: @match, assignment: @assignment, status: :present)
+		Calendar::Attendance.create!(event: match, assignment: assignment, status: :present)
 
 		# Absent athlete (never marked present for this event)
 		p2 = Person.create!(name: "Absent", surname: "Ath",
@@ -91,11 +78,11 @@ class BasketballTest < ActiveSupport::TestCase
 		a2 = Assignment.create!(membership: m2, team: @team, kind: :athlete,
 														starts_on: Date.current, status: :active)
 
-		stats = { "#{@assignment.id}_0_3" => "2" }  # fta = 2
-		basketball.parse_stats(@match, stats)
+		stats = { "#{assignment.id}_0_3" => "2" }  # fta = 2
+		basketball.parse_stats(match, stats)
 
-		assert_equal 2, stats["#{@assignment.id}_0_2"].to_i	# pta derived (id: 2)
-		assert_equal 0, stats["#{@assignment.id}_0_1"].to_i # pts = 0 (no shots made)
+		assert_equal 2, stats["#{assignment.id}_0_2"].to_i	# pta derived (id: 2)
+		assert_equal 0, stats["#{assignment.id}_0_1"].to_i # pts = 0 (no shots made)
 		assert_nil stats["#{a2.id}_0_2"]                    # absent untouched
 	end
 
@@ -104,7 +91,7 @@ class BasketballTest < ActiveSupport::TestCase
 	# ---------------------------------------------------------------
 
 	test "#show_shooting_data reads via statistics catalog (regression)" do
-		stats = Stat.fetch(event_id: @match.id, period: 0, athlete_id: @assignment.id, create: false)
+		stats = Stat.fetch(event_id: match.id, period: 0, athlete_id: assignment.id, create: false)
 		assert_nothing_raised do
 			basketball.send(:show_shooting_data, "FT", stats, :ftm, :fta)
 		end
@@ -154,29 +141,28 @@ class BasketballTest < ActiveSupport::TestCase
 	end
 
 	# ---------------------------------------------------------------
-	# get_shooting_totals — catalog-driven derivation
+	# shooting stats calculator — catalog-driven derivation
 	# ---------------------------------------------------------------
 
-	test "#get_shooting_totals derives fgm and fga from catalog components" do
+	test "calculator derives fgm and fga from catalog components" do
 		b = basketball
-
 		{
 			t2m: 5, t3m: 1,   # fgm = 5 + 1 = 6
 			t2a: 9, t3a: 3    # fga = 9 + 3 = 12
 		}.each do |concept, value|
-			@match.stats.create!(Stat.build_attrs(
-				event_id: @match.id, period: 0,
+			match.stats.create!(Stat.build_attrs(
+				event_id: match.id, period: 0,
 				concept: b.statistics.enum[concept],
-				kind: :athlete, athlete_id: @assignment.id, value: value
+				kind: :athlete, athlete_id: assignment.id, value: value
 			))
 		end
-		stats = @match.stats.reload.to_a
+		stats = match.stats.reload.to_a
 
-		b.send(:get_shooting_totals, @match.id, @assignment.id, stats)
+		Stat::Calculator.new(b).recompute(match.id, assignment.id, stats)
 
-		fgm = @match.stats.find_by(athlete_id: @assignment.id,
+		fgm = match.stats.find_by(athlete_id: assignment.id,
 															concept: b.statistics.enum[:fgm])
-		fga = @match.stats.find_by(athlete_id: @assignment.id,
+		fga = match.stats.find_by(athlete_id: assignment.id,
 															concept: b.statistics.enum[:fga])
 		assert_equal 6,  fgm.value
 		assert_equal 12, fga.value
@@ -218,9 +204,29 @@ class BasketballTest < ActiveSupport::TestCase
 
 	private
 
+	def assignment
+		@assignment ||= begin
+			person     = Person.create!(name: "Ath", surname: "One",
+																	birthday: 30.years.ago.to_date)
+			membership = Membership.create!(club: @club, person: person,
+																			kind: :athlete, joined_on: Date.current,
+																			status: :active)
+			Assignment.create!(membership: membership, team: @team,
+												kind: :athlete, starts_on: Date.current,
+												status: :active)
+		end
+	end
+
 	def basketball
 		@basketball ||= Sport.find_by(name: "basketball")&.specific ||
 										Basketball.new(name: "basketball")
+	end
+
+	def match
+		@match ||= Calendar::Event.create!(
+			club: @club, team: @team, kind: :match,
+			location: @location, start_time: Time.current
+		)
 	end
 
 	def create_u14_match
@@ -257,7 +263,7 @@ class BasketballTest < ActiveSupport::TestCase
 	test "#match_score_fields reads period scores by catalog key (regression)" do
 		b = basketball
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"ours_q1_1" => "13", "ours_q2_1" => "9",  "ours_q3_1" => "17", "ours_q4_1" => "12",
 				"opps_q1_1" => "14", "opps_q2_1" => "10", "opps_q3_1" => "13", "opps_q4_1" => "12"
@@ -265,7 +271,7 @@ class BasketballTest < ActiveSupport::TestCase
 		)
 
 		head, home, away = [], [], []
-		b.send(:match_score_fields, true, b.match_score(@match.id), b.periods, 4,
+		b.send(:match_score_fields, true, b.match_score(match.id), b.periods, 4,
 																head, home, away, edit: true)
 
 		{
@@ -283,7 +289,7 @@ class BasketballTest < ActiveSupport::TestCase
 	test "#match_score_fields surfaces OT on a tie in show mode" do
 		b = basketball
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"ours_q1_1" => "10", "ours_q2_1" => "12", "ours_q3_1" => "9",  "ours_q4_1" => "11",
 				"opps_q1_1" => "11", "opps_q2_1" => "10", "opps_q3_1" => "12", "opps_q4_1" => "9"
@@ -291,7 +297,7 @@ class BasketballTest < ActiveSupport::TestCase
 		)
 
 		head, home, away = [], [], []
-		b.send(:match_score_fields, true, b.match_score(@match.id), b.periods, 4,
+		b.send(:match_score_fields, true, b.match_score(match.id), b.periods, 4,
 																head, home, away, edit: false)
 
 		# 4 regulation periods + 1 OT column, applied to header and both sides.
@@ -303,7 +309,7 @@ class BasketballTest < ActiveSupport::TestCase
 	test "#match_score_fields omits OT when regulation is not tied" do
 		b = basketball
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"ours_q1_1" => "10", "ours_q2_1" => "12", "ours_q3_1" => "9",  "ours_q4_1" => "15",
 				"opps_q1_1" => "11", "opps_q2_1" => "10", "opps_q3_1" => "12", "opps_q4_1" => "9"
@@ -311,7 +317,7 @@ class BasketballTest < ActiveSupport::TestCase
 		)
 
 		head, home, away = [], [], []
-		b.send(:match_score_fields, true, b.match_score(@match.id), b.periods, 4,
+		b.send(:match_score_fields, true, b.match_score(match.id), b.periods, 4,
 																head, home, away, edit: false)
 
 		assert_equal 4, head.size, "non-tied regulation must not add an OT header cell"

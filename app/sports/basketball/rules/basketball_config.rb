@@ -19,52 +19,8 @@
 # Manage Basketball Rules
 module Rules
 	class BasketballConfig
-		DEFAULT_LIMITS = {
-			fiba:  { roster: { max: 16, min: 5 }, playing: { max: 5, min: 2 }, periods: { regular: 4, extra: 10 }, duration: { regular: 600, extra: 300 } },
-			u14:   { roster: { max: 16, min: 5 }, playing: { max: 5, min: 2 }, outings: { first: 3, max: 2, min: 1 }, periods: { regular: 4, extra: 10 }, duration: { regular: 600, extra: 300 } },
-			u12:   { roster: { max: 16, min: 5 }, playing: { max: 5, min: 2 }, outings: { first: 5, max: 3, min: 2 }, periods: { regular: 6, extra: 10 }, duration: { regular: 480, extra: 300 } },
-			u10:   { roster: { max: 16, min: 5 }, playing: { max: 5, min: 2 }, outings: { first: 3, max: 2, min: 1 }, periods: { regular: 4, extra: 10 }, duration: { regular: 600, extra: 300 } },
-			u8:    { roster: { max: 16, min: 5 }, playing: { max: 4, min: 2 }, outings: { first: 3, max: 2, min: 1 }, periods: { regular: 4, extra: 10 }, duration: { regular: 480, extra: 300 } },
-			three: { roster: { max: 5,  min: 3 }, playing: { max: 3, min: 2 }, periods: { regular: 1, extra: 10 }, duration: { regular: 420, extra: 180 } }
-		}.freeze
-
 		def initialize(sport)
 			@sport = sport
-		end
-
-		def default_rules(category)
-			case category.age
-			when 0..8   then @sport.rules[:u8]
-			when 9..10  then @sport.rules[:u10]
-			when 11..12 then @sport.rules[:u12]
-			when 13..14 then @sport.rules[:u14]
-			else             @sport.rules[:fiba]
-			end
-		end
-
-		def match_periods(rule)
-			config = @sport.limits_for(rule)
-			return nil unless config
-
-			periods = config[:periods] || config["periods"]
-			periods && (periods[:regular] || periods["regular"])
-		end
-
-		def match_outings(rule)
-			config = @sport.limits_for(rule)
-			return nil unless config
-
-			outings = config[:outings] || config["outings"]
-			return nil unless outings
-
-			periods = config[:periods] || config["periods"]
-
-			{
-				total: periods[:regular] || periods["regular"],
-				first: outings[:first]   || outings["first"],
-				min:   outings[:min]     || outings["min"],
-				max:   outings[:max]     || outings["max"]
-			}
 		end
 
 		def rules_limits

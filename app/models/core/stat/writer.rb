@@ -15,10 +15,14 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Generic updater for Sport stats
-class Sport
-	class StatWriter
+
+
+# app/models/core/stat/writer.rb
+# ================================================
+# Generic updater for Stat
+# ================================================
+class Stat
+	class Writer
 		def initialize(sport)
 			@sport = sport
 		end
@@ -57,7 +61,7 @@ class Sport
 			stats_data.each_pair do |key, raw|
 				next if raw.blank?
 
-				parsed = parse_stat_key(key)
+				parsed = Stat::Key.parse(@sport, key)
 				next unless parsed
 
 				owner, period, concept = parsed
@@ -93,18 +97,6 @@ class Sport
 				end
 			end
 
-			# "<owner>_<period>_<concept>" — period resolved to a catalog id.
-			def parse_stat_key(key)
-				parts = key.to_s.split("_")
-				return nil unless parts.size == 3
-
-				owner, period_str, concept = parts
-				period = resolve_period(period_str)
-				return nil if period.nil?
-
-				[ owner, period, concept ]
-			end
-
 			def resolve_stat_owner(owner, event_id)
 				case owner.to_s
 				when "ours" then [ :team,  nil ]
@@ -113,12 +105,6 @@ class Sport
 					return [ :athlete, owner ] if @sport.send(:uuid?, owner)
 					Stat.translate_player_id(owner.to_i, event_id, nil, nil)
 				end
-			end
-
-			def resolve_period(period_str)
-				return period_str.to_i if period_str.match?(/\A\d+\z/)
-
-				@sport.catalog(:periods).enum[period_str.to_sym]
 			end
 
 			def reconcile_totals(event_id:, stats_data:, scoring_concept:,

@@ -1,19 +1,31 @@
 require "test_helper"
 
 class SportTest < ActiveSupport::TestCase
+	# Fixtures (@club, @team, @sport, @location) live in setup — they're free.
+	# Persisted records (match, assignment) are built lazily, so tests that
+	# don't touch them don't create anything.
 	setup do
 		@club     = clubs(:mudclub)
-		@sport    = sports(:basketball)
-		@season   = seasons(:current)
-		@category = categories(:senior_mixed)
-		@division = divisions(:local)
-		@location = locations(:home_court)
 		@team     = teams(:senior_a)
+		@sport    = sports(:basketball)
+		@location = locations(:home_court)
+	end
 
-		@person     = Person.create!(name: "Ath", surname: "One", birthday: 30.years.ago.to_date)
-		@membership = Membership.create!(club: @club, person: @person, kind: :athlete, joined_on: Date.current, status: :active)
-		@assignment = Assignment.create!(membership: @membership, team: @team, kind: :athlete, starts_on: Date.current, status: :active)
-		@match      = Calendar::Event.create!(club: @club, team: @team, kind: :match, location: @location, start_time: Time.current)
+	def assignment
+		@assignment ||= begin
+			person     = Person.create!(name: "Ath", surname: "One", birthday: 30.years.ago.to_date)
+			membership = Membership.create!(club: @club, person: person,
+																			kind: :athlete, joined_on: Date.current, status: :active)
+			Assignment.create!(membership: membership, team: @team,
+												kind: :athlete, starts_on: Date.current, status: :active)
+		end
+	end
+
+	def match
+		@match ||= Calendar::Event.create!(
+			club: @club, team: @team, kind: :match,
+			location: @location, start_time: Time.current
+		)
 	end
 
 	# ─── Delegation & catalog lookups (original) ────────────────────────
@@ -26,7 +38,7 @@ class SportTest < ActiveSupport::TestCase
 	end
 
 	test "#concept_id handles all input types" do
-		b = Sport::StatWriter.new(Basketball.new)
+		b = Stat::Writer.new(Basketball.new)
 		assert_equal 25, b.send(:concept_id, 25)
 		assert_equal 25, b.send(:concept_id, :q1)
 		assert_equal 25, b.send(:concept_id, "25")
@@ -37,38 +49,35 @@ class SportTest < ActiveSupport::TestCase
 	# ─── Stat persistence (original) ────────────────────────────────────
 
 	test "#update_stat creates a team stat when kind is :team" do
-		Basketball.new.update_stat(event_id: @match.id, period: 0, concept: :q1,
+		Basketball.new.update_stat(event_id: match.id, period: 0, concept: :q1,
 															kind: :team, value: 12)
-		stat = @match.stats.find_by(kind: "team", concept: 25)
+		stat = match.stats.find_by(kind: "team", concept: 25)
 		assert_equal 12, stat.value
 	end
 
 	test "#update_stat creates an athlete stat when kind is :athlete" do
-		assignment = @match.team.athletes.first
-		Basketball.new.update_stat(event_id: @match.id, period: 0, concept: :pts,
+		Basketball.new.update_stat(event_id: match.id, period: 0, concept: :pts,
 															kind: :athlete, athlete_id: assignment.id, value: 7)
-		stat = @match.stats.find_by(athlete_id: assignment.id, concept: 1)
+		stat = match.stats.find_by(athlete_id: assignment.id, concept: 1)
 		assert_equal 7, stat.value
 	end
 
 	test "#update_stats iterates a UUID-keyed hash" do
-		assignment = @match.team.athletes.first
 		Basketball.new.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"#{assignment.id}_0_3" => "2",
 				"#{assignment.id}_0_4" => "1"
 			}
 		)
-		assert_equal 2, @match.stats.find_by(athlete_id: assignment.id, concept: 3).value
-		assert_equal 1, @match.stats.find_by(athlete_id: assignment.id, concept: 4).value
+		assert_equal 2, match.stats.find_by(athlete_id: assignment.id, concept: 3).value
+		assert_equal 1, match.stats.find_by(athlete_id: assignment.id, concept: 4).value
 	end
 
 	test "#update_stats handles ActionController::Parameters" do
-		assignment = @match.team.athletes.first
 		params = ActionController::Parameters.new("#{assignment.id}_0_3" => "4")
-		Basketball.new.update_stats(event_id: @match.id, stats_data: params)
-		assert_equal 4, @match.stats.find_by(athlete_id: assignment.id, concept: 3).value
+		Basketball.new.update_stats(event_id: match.id, stats_data: params)
+		assert_equal 4, match.stats.find_by(athlete_id: assignment.id, concept: 3).value
 	end
 
 	# ─── Match score (original) ─────────────────────────────────────────
@@ -77,10 +86,10 @@ class SportTest < ActiveSupport::TestCase
 		b  = Basketball.new
 		q1 = b.periods.enum[:q1]
 
-		b.update_stat(event_id: @match.id, period: q1, concept: 1, kind: :team,  value: 30)
-		b.update_stat(event_id: @match.id, period: q1, concept: 1, kind: :rival, value: 25)
+		b.update_stat(event_id: match.id, period: q1, concept: 1, kind: :team,  value: 30)
+		b.update_stat(event_id: match.id, period: q1, concept: 1, kind: :rival, value: 25)
 
-		score = b.match_score(@match.id)
+		score = b.match_score(match.id)
 
 		assert_equal 30, score.dig(:q1, :ours)
 		assert_equal 25, score.dig(:q1, :opps)
@@ -98,9 +107,11 @@ class SportTest < ActiveSupport::TestCase
 		assert_nil @sport.settings["scoring"], "reads must be symbol-keyed"
 	end
 
-	test "settings returns {} when column is nil" do
-		@sport.update_columns(settings: nil)
-		assert_equal({}, @sport.settings)
+	test "settings applies sport-specific defaults when column is nil" do
+			@sport.update_columns(settings: nil)
+			basketball = Sport.find(@sport.id).specific
+			assert_equal :pts, basketball.scoring[:points]
+			assert basketball.limits.any?
 	end
 
 	test "update_settings! preserves unrelated keys" do
@@ -213,38 +224,38 @@ class SportTest < ActiveSupport::TestCase
 	#
 	# These tests lock the *resolved* behaviour in.
 
-	test "parse_stat_key resolves period symbols through the catalog" do
-		b = Sport::StatWriter.new(Basketball.new)
-		assert_equal [ "ours", 1, "1" ], b.send(:parse_stat_key, "ours_q1_1")
-		assert_equal [ "ours", 7, "1" ], b.send(:parse_stat_key, "ours_ot_1")
-		assert_equal [ "ours", 0, "1" ], b.send(:parse_stat_key, "ours_tot_1")
-		assert_equal [ "ours", 3, "1" ], b.send(:parse_stat_key, "ours_3_1") # raw integer
+	test "Stat::Key.parse resolves period symbols through the catalog" do
+		b = Basketball.new
+		assert_equal [ "ours", 1, "1" ], Stat::Key.parse(b, "ours_q1_1")
+		assert_equal [ "ours", 7, "1" ], Stat::Key.parse(b, "ours_ot_1")
+		assert_equal [ "ours", 0, "1" ], Stat::Key.parse(b, "ours_tot_1")
+		assert_equal [ "ours", 3, "1" ], Stat::Key.parse(b, "ours_3_1")
 	end
 
-	test "parse_stat_key rejects metadata and unknown periods" do
-		b = Sport::StatWriter.new(Basketball.new)
-		assert_nil b.send(:parse_stat_key, "home")
-		assert_nil b.send(:parse_stat_key, "name")
-		assert_nil b.send(:parse_stat_key, "ours_bogus_1")
-		assert_nil b.send(:parse_stat_key, "ours_q1")   # 2 parts — legacy form removed
+	test "Stat::Key.parse rejects metadata and unknown periods" do
+		b = Basketball.new
+		assert_nil Stat::Key.parse(b, "home")
+		assert_nil Stat::Key.parse(b, "name")
+		assert_nil Stat::Key.parse(b, "ours_bogus_1")
+		assert_nil Stat::Key.parse(b, "ours_q1")
 	end
 
 	test "resolve_stat_owner maps ours/opps to team/rival" do
-		b = Sport::StatWriter.new(Basketball.new)
-		assert_equal [ :team,  nil ], b.send(:resolve_stat_owner, "ours", @match.id)
-		assert_equal [ :rival, nil ], b.send(:resolve_stat_owner, "opps", @match.id)
+		b = Stat::Writer.new(Basketball.new)
+		assert_equal [ :team,  nil ], b.send(:resolve_stat_owner, "ours", match.id)
+		assert_equal [ :rival, nil ], b.send(:resolve_stat_owner, "opps", match.id)
 	end
 
 	test "resolve_stat_owner passes UUID owners through as :athlete" do
-		b = Sport::StatWriter.new(Basketball.new)
-		uuid = @assignment.id
-		assert_equal [ :athlete, uuid ], b.send(:resolve_stat_owner, uuid, @match.id)
+		b = Stat::Writer.new(Basketball.new)
+		uuid = assignment.id
+		assert_equal [ :athlete, uuid ], b.send(:resolve_stat_owner, uuid, match.id)
 	end
 
 	test "update_stats writes period scores to distinct (period, kind) rows" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"ours_q1_1"  => "13", "ours_q2_1"  => "9",
 				"opps_q1_1"  => "14", "opps_q2_1"  => "10",
@@ -257,7 +268,7 @@ class SportTest < ActiveSupport::TestCase
 			[ 1, :team ] => 13, [ 2, :team ] => 9,  [ 7, :team ] => 4,  [ 0, :team ] => 26,
 			[ 1, :rival ] => 14, [ 2, :rival ] => 10, [ 7, :rival ] => 6,  [ 0, :rival ] => 30
 		}.each do |(period, kind), expected|
-			stat = @match.stats.find_by(period:, kind: kind.to_s)
+			stat = match.stats.find_by(period:, kind: kind.to_s)
 			assert stat, "expected a #{kind} stat at period #{period}"
 			assert_equal expected, stat.value
 		end
@@ -265,17 +276,17 @@ class SportTest < ActiveSupport::TestCase
 
 	test "update_stats never maps away scores to :team" do
 		b = Basketball.new
-		b.update_stats(event_id: @match.id, stats_data: { "opps_q1_1" => "14" })
+		b.update_stats(event_id: match.id, stats_data: { "opps_q1_1" => "14" })
 
-		assert_equal 14, @match.stats.find_by(kind: "rival", period: 1).value
-		assert_nil @match.stats.find_by(kind: "team",  period: 1),
+		assert_equal 14, match.stats.find_by(kind: "rival", period: 1).value
+		assert_nil match.stats.find_by(kind: "team",  period: 1),
 											"opps_* must not land on kind: :team"
 	end
 
 	test "update_stats drops blank values and skips metadata" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"home"      => "true",
 				"name"      => "Rival",
@@ -284,55 +295,55 @@ class SportTest < ActiveSupport::TestCase
 			}
 		)
 
-		assert_nil      @match.stats.find_by(period: 1),
+		assert_nil      match.stats.find_by(period: 1),
 										"blank period must not write a row"
-		assert_equal 7, @match.stats.find_by(period: 2, kind: "team").value,
+		assert_equal 7, match.stats.find_by(period: 2, kind: "team").value,
 										"the submitted period score is written as-is"
-		assert_equal 7, @match.stats.find_by(period: 0, kind: "team").value,
+		assert_equal 7, match.stats.find_by(period: 0, kind: "team").value,
 										"the derived team total is written automatically"
-		assert_equal 2, @match.stats.count,
+		assert_equal 2, match.stats.count,
 										"only the period score and its derived total should exist"
 	end
 
 	test "update_stats recomputes team total and clears a blank rival" do
 		b = Basketball.new
-		b.update_stat(event_id: @match.id, period: 0, concept: :pts, kind: :team,  value: 99)
-		b.update_stat(event_id: @match.id, period: 0, concept: :pts, kind: :rival, value: 88)
+		b.update_stat(event_id: match.id, period: 0, concept: :pts, kind: :team,  value: 99)
+		b.update_stat(event_id: match.id, period: 0, concept: :pts, kind: :rival, value: 88)
 
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"ours_q1_1"  => "10", "ours_q2_1"  => "12",
 				"ours_tot_1" => "",   "opps_tot_1" => ""
 			}
 		)
 
-		assert_equal 22, @match.stats.find_by(period: 0, kind: "team").value,
+		assert_equal 22, match.stats.find_by(period: 0, kind: "team").value,
 							"period-sum (22) must replace the stale 99"
-		assert_nil       @match.stats.find_by(period: 0, kind: "rival"),
+		assert_nil       match.stats.find_by(period: 0, kind: "rival"),
 							"no periods + blank total ⇒ rival row destroyed"
 	end
 
 	test "update_stats overwrites a manual total with the sum of periods" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"ours_q1_1"  => "10", "ours_tot_1"  => "51",
 				"opps_q1_1"  => "11", "opps_tot_1"  => "53"
 			}
 		)
 
-		assert_equal 10, @match.stats.find_by(period: 0, kind: "team").value,
+		assert_equal 10, match.stats.find_by(period: 0, kind: "team").value,
 							"period sum (10) must replace the manual 51"
-		assert_equal 11, @match.stats.find_by(period: 0, kind: "rival").value,
+		assert_equal 11, match.stats.find_by(period: 0, kind: "rival").value,
 							"period sum (11) must replace the manual 53"
 	end
 
 	test "form payload round-trips through match_score" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"home"       => "true",
 				"ours_q1_1"  => "13", "ours_q2_1"  => "9",  "ours_q3_1"  => "17", "ours_q4_1"  => "12",
@@ -342,7 +353,7 @@ class SportTest < ActiveSupport::TestCase
 			}
 		)
 
-		score = b.match_score(@match.id)
+		score = b.match_score(match.id)
 
 		assert_equal({ ours: 13, opps: 14 }, score[:q1])
 		assert_equal({ ours:  9, opps: 10 }, score[:q2])
@@ -355,14 +366,14 @@ class SportTest < ActiveSupport::TestCase
 	test "match_score falls back to computed total when no tot rows exist" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"ours_q1_1" => "10", "ours_q2_1" => "12",
 				"opps_q1_1" => "8",  "opps_q2_1" => "14"
 			}
 		)
 
-		score = b.match_score(@match.id)
+		score = b.match_score(match.id)
 		assert_equal({ ours: 22, opps: 22 }, score[:tot],
 								"with no persisted total, :tot must be the sum of periods")
 	end
@@ -377,16 +388,16 @@ class SportTest < ActiveSupport::TestCase
 	test "update_stats writes team totals for every athlete concept" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
-				"#{@assignment.id}_0_17" => "4",  # rebounds
-				"#{@assignment.id}_0_18" => "6",  # assists
-				"#{@assignment.id}_0_23" => "3"   # fouls
+				"#{assignment.id}_0_17" => "4",  # rebounds
+				"#{assignment.id}_0_18" => "6",  # assists
+				"#{assignment.id}_0_23" => "3"   # fouls
 			}
 		)
 
 		{ 17 => 4, 18 => 6, 23 => 3 }.each do |concept, expected|
-			stat = @match.stats.find_by(period: 0, kind: "team", concept:)
+			stat = match.stats.find_by(period: 0, kind: "team", concept:)
 			assert stat, "expected a team total for concept #{concept}"
 			assert_equal expected, stat.value
 		end
@@ -401,27 +412,27 @@ class SportTest < ActiveSupport::TestCase
 
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
-				"#{@assignment.id}_0_17" => "5",  # rebounds
+				"#{assignment.id}_0_17" => "5",  # rebounds
 				"#{a2.id}_0_17"          => "7",
-				"#{@assignment.id}_0_23" => "2",  # fouls
+				"#{assignment.id}_0_23" => "2",  # fouls
 				"#{a2.id}_0_23"          => "4"
 			}
 		)
 
-		assert_equal 12, @match.stats.find_by(period: 0, kind: "team", concept: 17).value
-		assert_equal 6, @match.stats.find_by(period: 0, kind: "team", concept: 23).value
+		assert_equal 12, match.stats.find_by(period: 0, kind: "team", concept: 17).value
+		assert_equal 6, match.stats.find_by(period: 0, kind: "team", concept: 23).value
 	end
 
 	test "update_stats writes 0 when an athlete concept sums to zero" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
-			stats_data: { "#{@assignment.id}_0_23" => "0" }
+			event_id: match.id,
+			stats_data: { "#{assignment.id}_0_23" => "0" }
 		)
 
-		stat = @match.stats.find_by(period: 0, kind: "team", concept: 23)
+		stat = match.stats.find_by(period: 0, kind: "team", concept: 23)
 		assert stat, "a zero-valued concept still gets a team total row"
 		assert_equal 0, stat.value
 	end
@@ -429,79 +440,79 @@ class SportTest < ActiveSupport::TestCase
 	test "team scoring total folds period scores AND athlete scoring" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"ours_q1_1"             => "10",
 				"ours_q2_1"             => "12",
-				"#{@assignment.id}_0_1" => "8",   # scoring concept contribution
+				"#{assignment.id}_0_1" => "8",   # scoring concept contribution
 				"ours_tot_1"            => ""     # blank — will be derived
 			}
 		)
 
-		assert_equal 30, @match.stats.find_by(period: 0, kind: "team", concept: 1).value,
+		assert_equal 30, match.stats.find_by(period: 0, kind: "team", concept: 1).value,
 							"team score = period sum + athlete sum (10 + 12 + 8)"
 	end
 
 	test "non-scoring concepts are independent of period scores" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
 				"ours_q1_1"             => "10",    # scoring, applies only to concept 1
-				"#{@assignment.id}_0_17" => "5"     # rebounds
+				"#{assignment.id}_0_17" => "5"     # rebounds
 			}
 		)
 
-		assert_equal 10, @match.stats.find_by(period: 0, kind: "team", concept:  1).value
-		assert_equal 5, @match.stats.find_by(period: 0, kind: "team", concept: 17).value
+		assert_equal 10, match.stats.find_by(period: 0, kind: "team", concept:  1).value
+		assert_equal 5, match.stats.find_by(period: 0, kind: "team", concept: 17).value
 	end
 
 	test "editing an athlete's fouls updates the team foul total" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
-			stats_data: { "#{@assignment.id}_0_23" => "5" }
+			event_id: match.id,
+			stats_data: { "#{assignment.id}_0_23" => "5" }
 		)
-		assert_equal 5, @match.stats.find_by(period: 0, kind: "team", concept: 23).value
+		assert_equal 5, match.stats.find_by(period: 0, kind: "team", concept: 23).value
 
 		b.update_stats(
-			event_id: @match.id,
-			stats_data: { "#{@assignment.id}_0_23" => "2" }
+			event_id: match.id,
+			stats_data: { "#{assignment.id}_0_23" => "2" }
 		)
-		assert_equal 2, @match.stats.find_by(period: 0, kind: "team", concept: 23).value
+		assert_equal 2, match.stats.find_by(period: 0, kind: "team", concept: 23).value
 	end
 
 	test "zero-sum scoring with positive manual total keeps the manual value" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: {
-				"#{@assignment.id}_0_1" => "0",
+				"#{assignment.id}_0_1" => "0",
 				"ours_tot_1"            => "100"
 			}
 		)
 
-		assert_equal 100, @match.stats.find_by(period: 0, kind: "team", concept: 1).value
+		assert_equal 100, match.stats.find_by(period: 0, kind: "team", concept: 1).value
 	end
 
 	test "rival scoring still respects the totals-only workflow" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
+			event_id: match.id,
 			stats_data: { "opps_tot_1" => "88" }
 		)
 
-		assert_equal 88, @match.stats.find_by(period: 0, kind: "rival", concept: 1).value
+		assert_equal 88, match.stats.find_by(period: 0, kind: "rival", concept: 1).value
 	end
 
 	test "rival non-scoring concepts are never touched by athlete entries" do
 		b = Basketball.new
 		b.update_stats(
-			event_id: @match.id,
-			stats_data: { "#{@assignment.id}_0_23" => "7" }
+			event_id: match.id,
+			stats_data: { "#{assignment.id}_0_23" => "7" }
 		)
 
-		assert_nil @match.stats.find_by(period: 0, kind: "rival", concept: 23),
+		assert_nil match.stats.find_by(period: 0, kind: "rival", concept: 23),
 							"athlete fouls must not create a rival foul total"
 	end
 

@@ -15,10 +15,13 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Generic builder for Sport UI fields
-class Sport
-	class FieldBuilder
+
+# app/models/core/stat/cell_builder.rb
+# ================================================
+# Generic builder for Stat UI items
+# ================================================
+class Stat
+	class CellBuilder
 		def initialize(sport)
 			@sport = sport
 		end

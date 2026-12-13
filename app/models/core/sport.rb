@@ -15,16 +15,18 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-#
+
+# app/models/core/sport.rb
+# ================================================
 # Generic Sport model.
 #
 # Sports persist configurable data shared by all clubs while delegating
 # behaviour to their corresponding Specific Sport implementation.
-#
+# ================================================
 class Sport < ApplicationRecord
 	localized_as "core.sport"
 
+	# CATALOGS to be implemented for all sports
 	CATALOGS = {
 		drill_categories: Catalog::Sport::DrillCategories,
 		court_modes:      Catalog::Sport::CourtModes,
@@ -50,10 +52,18 @@ class Sport < ApplicationRecord
 	# Common Sport API
 	# --------------------------------------------------------------------------
 
-	# Returns the generic Sport instance if needed
-	def generic
-		instance_of?(Sport) ? self : becomes(Sport)
+	# Persist defaults on fresh records so new rows are self-describing. Loaded
+	# records with partial settings are normalized in-memory by the getter above;
+	# we deliberately do not rewrite @attributes for them (preserves read_attribute).
+	after_initialize do
+		if new_record?
+			self.name ||= self.class.default_sport_name unless self.class == Sport
+			self.settings = default_settings.deep_merge(settings) unless self.class == Sport
+		end
 	end
+
+	# Returns the generic Sport instance if needed
+	def generic = instance_of?(Sport) ? self : becomes(Sport)
 
 	# Consistent helper for abstract methods.
 	def not_implemented!
@@ -66,9 +76,7 @@ class Sport < ApplicationRecord
 		try_symbol(concept, namespace: "sport", type:, variant:)
 	end
 
-	def to_s
-		specific&.label || name
-	end
+	def to_s = specific&.label || name
 
 	# --------------------------------------------------------------------------
 	# Specific Sport implementation access
@@ -141,10 +149,9 @@ class Sport < ApplicationRecord
 	# --------------------------------------------------------------------------
 	# Catalogs provide canonical metadata.
 	# --------------------------------------------------------------------------
-	def catalog(name)
-		self.class::CATALOGS.fetch(name.to_sym)
-	end
+	def catalog(name) = self.class::CATALOGS.fetch(name.to_sym)
 
+	# conveninence accessors for each sport catalog
 	CATALOGS.each_key do |name|
 		define_method(name) { catalog(name) }
 	end
@@ -152,6 +159,13 @@ class Sport < ApplicationRecord
 	# --------------------------------------------------------------------------
 	# Persistent configuration settings
 	# --------------------------------------------------------------------------
+
+	# Overridable hook: each specific Sport declares its defaults by merging on
+	# top of generic_settings. The base returns generic_settings alone.
+	def default_settings
+			generic_settings
+	end
+
 	def generic_settings
 		{
 			rules:   rules.enum,
@@ -167,6 +181,14 @@ class Sport < ApplicationRecord
 			raw = settings.fetch(:scoring, {})
 			raw.merge(points: raw[:points]&.to_sym, sets: raw[:sets])
 		end
+	end
+
+	# Getter ensures defaults are always present, regardless of how the instance
+	# was obtained: fresh .new, find(id), or becomes(klass) cast via .specific.
+	# becomes() does NOT fire after_initialize, so the callback alone is
+	# insufficient — this getter is the actual contract.
+	def settings
+			default_settings.deep_merge(super || {})
 	end
 
 	def limits
@@ -185,18 +207,29 @@ class Sport < ApplicationRecord
 	end
 
 	# --------------------------------------------------------------------------
+	# Stat accessors
+	# --------------------------------------------------------------------------
+	def parse_stats(event, stats_data)
+		stat_calculator.parse(event, stats_data)
+	end
+
+	# --------------------------------------------------------------------------
 	# Delegated PORO operations (Stats, Scores, Fields)
 	# --------------------------------------------------------------------------
-	def update_stat(**args)                = stat_writer.update_stat(**args)
-	def update_stats(event_id:, stats_data:) = stat_writer.update_stats(event_id:, stats_data:)
-	def match_score(event_id)              = score_reader.match_score(event_id)
+	def label_item(value, **opts) = cell_builder.label_item(value, **opts)
+	def match_score(event_id)     = score_reader.match_score(event_id)
 
-	def label_item(value, **opts)          = field_builder.label_item(value, **opts)
-	def stat_label(label, abbr = true)     = field_builder.stat_label(label, abbr)
 	def stat_field(prefix, stats, stat, edit: false, hide_mobile: nil)
-		field_builder.stat_field(prefix, stats, stat, edit:, hide_mobile:)
+		cell_builder.stat_field(prefix, stats, stat, edit:, hide_mobile:)
 	end
-	def stat_value(stats, stat)            = field_builder.stat_value(stats, stat)
+
+	def stat_label(label, abbr = true) = cell_builder.stat_label(label, abbr)
+	def stat_value(stats, stat)        = cell_builder.stat_value(stats, stat)
+	def update_stat(**args)            = stat_writer.update_stat(**args)
+
+	def update_stats(event_id:, stats_data:)
+		stat_writer.update_stats(event_id:, stats_data:)
+	end
 
 	# --------------------------------------------------------------------------
 	# Sport behaviour
@@ -215,8 +248,15 @@ class Sport < ApplicationRecord
 	def default_rules(category)       = delegate_to_specific(:default_rules, category)
 	def match_form(event, new: false) = delegate_to_specific(:match_form, event, new:)
 	def match_show(event)             = delegate_to_specific(:match_show, event)
-	def match_periods(rule)           = delegate_to_specific(:match_periods, rule)
-	def match_outings(rule)           = delegate_to_specific(:match_outings, rule)
+	def match_periods(rule)           = limits_for(rule)&.dig(:periods, :regular)
+
+	def match_outings(rule)
+		config  = limits_for(rule)
+		outings = config&.dig(:outings)
+		return nil if outings.blank?
+
+		outings.merge(total: config.dig(:periods, :regular))
+	end
 
 	def outings_table(event, outings, edit: false, rdx: nil)
 		delegate_to_specific(:outings_table, event, outings, edit:, rdx:)
@@ -229,21 +269,11 @@ class Sport < ApplicationRecord
 		delegate_to_specific(:stats_table, event, edit:, rdx:)
 	end
 
-	def parse_stats(...) = delegate_to_specific(:parse_stats, ...)
-	def period_key(...)  = delegate_to_specific(:period_key, ...)
-	def rules_key(...)   = delegate_to_specific(:rules_key, ...)
-	def stat_key(...)    = delegate_to_specific(:stat_key, ...)
-
 	# --------------------------------------------------------------------------
 	# Formatting Helpers
 	# --------------------------------------------------------------------------
-	def court_key(court)
-		court_entry(court).key
-	end
-
-	def court_name(court)
-		court_entry(court)&.label
-	end
+	def court_key(court)  = court_entry(court).key
+	def court_name(court) = court_entry(court)&.label
 
 	# Formats a duration expressed in seconds.
 	def time_string(seconds)
@@ -265,13 +295,12 @@ class Sport < ApplicationRecord
 	end
 
 	private
-		def stat_writer   = @stat_writer   ||= Sport::StatWriter.new(self)
-		def score_reader  = @score_reader  ||= Sport::ScoreReader.new(self)
-		def field_builder = @field_builder ||= Sport::FieldBuilder.new(self)
+		def catalog_enum(name) = catalog(name).enum
 
-		def catalog_enum(name)
-			catalog(name).enum
-		end
+		def score_reader    = @score_reader    ||= Stat::ScoreReader.new(specific)
+		def cell_builder    = @cell_builder    ||= Stat::CellBuilder.new(specific)
+		def stat_calculator = @stat_calculator ||= Stat::Calculator.new(specific)
+		def stat_writer     = @stat_writer     ||= Stat::Writer.new(specific)
 
 		def specific_class
 			klass = name.to_s.classify.safe_constantize
@@ -281,17 +310,13 @@ class Sport < ApplicationRecord
 			klass
 		end
 
-		def self.default_sport_name
-			name.demodulize.underscore
-		end
+		def self.default_sport_name = name.demodulize.underscore
 
-		# ---------------------------------------------------------------------------
 		# Delegation
 		#
 		# Raises if `self` is already the specific class (which happens only when a
 		# specific subclass calls `super`). This converts what used to be an
 		# infinite recursion into a clear, one-shot error.
-		# ---------------------------------------------------------------------------
 		def delegate_to_specific(method, ...)
 			target = specific
 
@@ -305,11 +330,6 @@ class Sport < ApplicationRecord
 		end
 
 	protected
-
-		# to update score totals
-		def accumulate_score(...)
-			not_implemented!
-		end
 
 		# fetches the catalog entry for a court_mode
 		def court_entry(court)
