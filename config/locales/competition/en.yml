@@ -1,0 +1,19 @@
+en:
+  competition:
+    match:
+      label:
+        single: Match
+        plural: Matches
+        short: Match
+      fields:
+        att_check: "Player list: "
+        default_rival: <Opponent>
+        home: Home
+        lost: L
+        rival: Opponent
+        roster: Active players
+        won: W
+      messages:
+        created: "Created match: "
+        deleted: "Deleted match: "
+        updated: "Updated match: "

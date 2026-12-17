@@ -6,4 +6,4 @@
 	<%= f.hidden_field :focus %>
 	<%= f.hidden_field :aspect %>
 <% end %>
-<%= form.number_field(:completion, value: form.object.completion, size: 2, in: 0..100, step: 5, class: f_cls + " text-right", title: I18n.t("target.completion")) %>
+<%= form.number_field(:completion, value: form.object.completion, size: 2, in: 0..100, step: 5, class: f_cls + " text-right", title: Target.fld(:completion)) %>

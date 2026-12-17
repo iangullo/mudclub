@@ -16,7 +16,7 @@
 							<%= render StepsComponent.new(steps: @drill.steps, court: @drill.court_key) %>
 						<% end %>
 					<% else %>
-					<%= t("drill.none") %>
+					<%= Training::Task.val(:none) %>
 					<% end %>
 			</turbo-frame>
 			<% @remarks.form = f %>

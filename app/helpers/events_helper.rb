@@ -19,7 +19,7 @@
 module EventsHelper
 	# self explanatory
 	def event_action_path(action, event: @event, cal: @cal, **opts)
-		path_for(event, action:, cal:, **opts)
+		path_for(event.generic, action:, cal:, **opts)
 	end
 
 	# fields to display athlete's stats for an event
@@ -64,12 +64,12 @@ module EventsHelper
 
 	# return adequate notice depending on @event kind
 	def event_create_notice
-		flash_message(@event.specific.created_notice, "success")
+		flash_message(@event.presenter.created_notice, "success")
 	end
 
 	# return adequate notice depending on @event kind
 	def event_delete_notice
-		flash_message(@event.specific.deleted_notice)
+		flash_message(@event.presenter.deleted_notice)
 	end
 
 	# fields to display athlete's edit stats form for an event
@@ -100,13 +100,13 @@ module EventsHelper
 			t_id = @team ? @team.id : teams.first.id
 			copy = true
 			res  = title_start(icon: @event.symbol, title: @event.title(copy: true),
-												rows: @event.specific.title_rows, cols:)
+												rows: @event.presenter.title_rows, cols:)
 			res << [ { kind: :select_collection, key: :team_id, options: teams, value: t_id, cols: cols } ]
 		else
 			res = title_start(icon: @event.symbol, title: @event.title(show: true),
-												rows: @event.specific.title_rows, cols:)
+												rows: @event.presenter.title_rows, cols:)
 			res.last << gap_item
-			@event.specific.header_fragments(
+			@event.presenter.header_fragments(
 				self, res:,
 				policy: @policy, user: current_user,
 				cols:, form:, subtitle:, chart:
@@ -180,7 +180,7 @@ module EventsHelper
 
 	# return adequate notice depending on @event kind
 	def event_update_notice(msg, changed: false)
-		flash_message(@event.specific.updated_notice(msg, changed:), changed ? "success" : "info")
+		flash_message(@event.presenter.updated_notice(msg, changed:), changed ? "success" : "info")
 	end
 
 	private
@@ -213,7 +213,7 @@ module EventsHelper
 			rows  = Array.new
 			events&.each do |event|
 				unless season_id && event.kind_holiday? && event.team_id.to_i > 0 # show only general holidays in season events view
-					url = path_for(event, cal: @cal)
+					url = path_for(event.generic, cal: @cal)
 					row = { url:, frame: (event.kind_holiday? ? "modal": "_top"), items: [] }
 					row[:items] << { kind: :normal, value: event.date_string, align: :center }
 					row[:items] << { kind: :normal, value: event.time_string(false), align: :center }
@@ -234,7 +234,7 @@ module EventsHelper
 				clubevent = @event.team_id.to_i > 0
 				res[0] << symbol_item(:calendar)
 				res[0] << { kind: :date_box, key: :start_date, s_year: clubevent ? @team.season.start_date : @event.start_date, e_year: clubevent ? @team.season.end_year : nil, value: @event.start_date }
-				if @event.specific.has_time? # add start_time inputs
+				if @event.presenter.has_time? # add start_time inputs
 					res[1] << symbol_item(:clock)
 					res[1] << { kind: :time_box, key: :hour, hour: @event.hour, mins: @event.min, mandatory: true }
 				end
@@ -242,9 +242,9 @@ module EventsHelper
 				h_fields << hidden_input(:kind, @event.kind)
 				res << h_fields
 			else
-				res[0] << normal_button({ kind: :link, symbol: symbol_hash(:calendar), url: path_for(@event, format: :ics), title: Calendar::Event.act(:add) })
+				res[0] << normal_button({ kind: :link, symbol: symbol_hash(:calendar), url: path_for(@event.generic, format: :ics), title: Calendar::Event.act(:add) })
 				res[0] << { kind: :string, value: @event.date_string }
-				if @event.specific.has_time?
+				if @event.presenter.has_time?
 					res[1] << gap_item if @task
 					res[1] << symbol_item(:clock, { title: Calendar::I18n.fld(:time) })
 					res[1] << { kind: :string, value: @event.time_string }

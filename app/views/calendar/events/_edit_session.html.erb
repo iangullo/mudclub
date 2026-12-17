@@ -15,7 +15,7 @@
 <table>
 	<% if @event.id # only allow editing tasks if we're not creating it from scratch %>
 		<tr>
-			<th colspan="2" align="left" class="text-indigo-900 text-center"><%= Task.label(:plural) %></th>
+			<th colspan="2" align="left" class="text-indigo-900 text-center"><%= Training::Task.label(:plural) %></th>
 		</tr><tr>
 			<td colspan="2" align="left" class="align-top">
 				<%= render SortableComponent.new(form:, key: "tasks", order: :order, row: "task_row") %>

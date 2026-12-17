@@ -102,7 +102,7 @@ module Training
 			# A longer string with kind included
 			def nice_string
 				cad = self.category_id ? ("#{self.category.name} | ") : ""
-				cad = cad + (self.name ? self.name : I18n.t("drill.default"))
+				cad = cad + (self.name ? self.name : Training::Drill.val(:default))
 				cad
 			end
 

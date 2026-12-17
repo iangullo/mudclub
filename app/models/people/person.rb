@@ -138,9 +138,9 @@ class Person < ApplicationRecord
 		active_memberships(Array(kind), club).exists?
 	end
 
-	def is_athlete?(club = nil)		= has_membership?(:athlete, club)
-	def is_coach?(club = nil)			= has_membership?(:coach, club)
-	def is_volunteer?(club = nil)	= has_membership?(:volunteer, club)
+	def is_athlete?(club = nil)	     = has_membership?(:athlete, club)
+	def is_coach?(club = nil)		   	 = has_membership?(:coach, club)
+	def is_volunteer?(club = nil)	   = has_membership?(:volunteer, club)
 	def is_board_member?(club = nil) = has_membership?(:board_member, club)
 
 	def has_assignment?(kind, club)
@@ -272,8 +272,8 @@ class Person < ApplicationRecord
 
 	# return if person is orphaned from any dependent objects
 	def orphan?
-		self&.id.to_i > 0 && memberships.empty? &&
-			player_id.nil? && coach_id.nil? && user_id.nil? && parent_id.nil? # DEPRECATED
+		self&.id.to_i > 0 && memberships.empty? # &&
+			# player_id.nil? && coach_id.nil? && user_id.nil? && parent_id.nil? # DEPRECATED
 	end
 
 	# hopefully return self...

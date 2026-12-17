@@ -3,5 +3,5 @@
 		<%= render 'form', event: @event, title: @event.title %>
 	<% end %>
 <% else %>
-	<%= render 'form', event: @event, title:  @event.kind_training? ? @event.title : @event.team.to_s %>
+	<%= render 'form', event: @event, title:  @event.kind_session? ? @event.title : @event.team.to_s %>
 <% end %>

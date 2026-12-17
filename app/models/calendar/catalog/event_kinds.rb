@@ -26,7 +26,8 @@ module Calendar
 
 			CATALOG = {
 				holiday: {
-					id: 0
+					id: 0,
+					specialization: "Calendar::Holiday"
 				},
 
 				session: {
@@ -57,9 +58,10 @@ module Calendar
 					id: 99
 				},
 
-				#
+				# ================================================
 				# Legacy enum aliases
-				#
+				# ================================================
+
 				rest: {
 					deprecated: true,
 					alias_of: :holiday

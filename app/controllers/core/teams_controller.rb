@@ -64,7 +64,7 @@ class TeamsController < ApplicationController
 		title  = helpers.team_header(title: @team.nick)
 		w_l = @team.win_loss
 		if w_l[:won] > 0 || w_l[:lost] > 0
-			wlstr = "(#{w_l[:won]}#{I18n.t("match.won")} - #{w_l[:lost]}#{I18n.t("match.lost")})"
+			wlstr = "(#{w_l[:won]}#{Competition::Match.fld(:won)} - #{w_l[:lost]}#{Competition::Match.fld(:lost)})"
 			title << [ helpers.gap_item, { kind: :text, value: wlstr } ]
 		end
 		@title  = create_fields(title)

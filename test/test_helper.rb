@@ -4,12 +4,12 @@ require_relative "../config/environment"
 require "rails/test_help"
 require "capybara/rails"
 require "nokogiri"
-Dir[Rails.root.join("test/support/controllers/*.rb")].sort.each do |f|
-	require f
-end
+
+Dir[Rails.root.join("test/support/**/*.rb")].sort.each { |f| require f }
 
 class ActiveSupport::TestCase
 	include Devise::Test::IntegrationHelpers
+	include EventHelpers
 
 	setup do
 		SymbolRegistry.doc_cache.clear

@@ -63,26 +63,26 @@ class Calendar::EventsController < ApplicationController
 		respond_to do |format|
 			format.html do
 				set_athlete
-				title  = helpers.event_header(cols: @event.kind_training? ? 3 : nil)
-				submit = path_for(@event, action: :edit, cal: @cal) if @policy.edit?
+				title  = helpers.event_header(cols: @event.kind_session? ? 3 : nil)
+				submit = path_for(@event.generic, action: :edit, cal: @cal) if @policy.edit?
 				person = @athlete&.person || u_person
 				if @event.kind_holiday?
 					@header = create_fields(title)
 					@submit = create_submit(submit:, frame: :modal)
-				elsif @event.kind_training? && @event.team.has_athlete?(person)	# we want to check athlete stats for a training session
+				elsif @event.kind_session? && @event.team.has_athlete?(person)	# we want to check athlete stats for a training session
 					athlete_id = (
 						@athlete ||
 						@event.team.athletes(on: @event.start_time.to_date).joins(:membership)
 									.find_by(memberships: { person_id: person.id })
 					)&.id
-					redirect_to path_for(@event, action: :athlete_stats, athlete_id:, cal: @cal), data: { turbo_action: "replace" }
+					redirect_to path_for(@event.generic, action: :athlete_stats, athlete_id:, cal: @cal), data: { turbo_action: "replace" }
 				else	# gotta be a coach or manager
 					@title  = create_fields(title)
-					@fields = create_fields(@event.specific.show_fields(helpers, policy: @policy, team: @team, cal: @cal))
-					if (t = @event.specific.show_targets(helpers, policy: @policy, team: @team))
+					@fields = create_fields(@event.presenter.show_fields(helpers, policy: @policy, team: @team, cal: @cal))
+					if (t = @event.presenter.show_targets(helpers, policy: @policy, team: @team))
 						@targets = create_fields(t)
 					end
-					if (tbl = @event.specific.show_table(helpers, policy: @policy, team: @team))
+					if (tbl = @event.presenter.show_table(helpers, policy: @policy, team: @team))
 						@table = create_table(tbl)
 					end
 					@submit = create_submit(close: :back, retlnk: back_link(default: anchor_lnk), submit:)
@@ -194,13 +194,13 @@ class Calendar::EventsController < ApplicationController
 	def destroy
 		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
+		a_desc     = helpers.event_delete_notice
 		team       = @event.team
 		start_date = @event.start_date
 		@event.destroy
 		respond_to do |format|
 			next_url = team.id > 0 ? path_for(team) : events_path(start_date:)
 			next_act = team.id > 0 ? :show : :index
-			a_desc   = helpers.event_delete_notice
 			register_action(:deleted, a_desc[:message])
 			format.html { redirect_to next_url, action: next_act.to_sym, status: :see_other, notice: a_desc, data: { turbo_action: "replace" } }
 			format.json { head :no_content }
@@ -249,7 +249,7 @@ class Calendar::EventsController < ApplicationController
 	def show_task
 		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
-		@fields = create_fields(@event.specific.task_show(helpers, task: @task, team: @event.team))
+		@fields = create_fields(@event.presenter.task_show(helpers, task: @task, team: @event.team))
 		submit  = edit_task_event_path(task_id: @task.id) if @policy.edit_task?
 		@submit = create_submit(close: :back, retlnk: :back, submit:)
 	end
@@ -258,8 +258,8 @@ class Calendar::EventsController < ApplicationController
 	def load_chart
 		@policy = check_policy!(Calendar::EventPolicy, record: @event)
 
-		header = helpers.event_header(cols: @event.kind_training? ? 3 : nil, chart: true)
-		@chart = ModalPieComponent.new(header:, chart: @event.specific.workload(params[:name]))
+		header = helpers.event_header(cols: @event.kind_session? ? 3 : nil, chart: true)
+		@chart = ModalPieComponent.new(header:, chart: @event.presenter.workload(params[:name]))
 	end
 
 	# GET /events/1/athlete_stats?athlete_id=X
@@ -267,9 +267,9 @@ class Calendar::EventsController < ApplicationController
 		@policy  = check_policy!(Calendar::EventPolicy, record: @event, person: @athlete&.person)
 
 		if @assignment && @event.has_athlete?(@athlete&.person)	# we do have an athlete
-			@header = create_fields(helpers.event_header(cols: @event.specific.show_cols))
+			@header = create_fields(helpers.event_header(cols: @event.presenter.show_cols))
 			@fields = create_fields(helpers.event_athlete_stats)
-			@submit = create_submit(submit: path_for(@event, action: :edit_athlete_stats, athlete_id: @athlete.id), frame: :modal)
+			@submit = create_submit(submit: path_for(@event.generic, action: :edit_athlete_stats, athlete_id: @athlete.id), frame: :modal)
 		else
 			redirect_to path_for(@team), data: { turbo_action: "replace" }
 		end
@@ -280,7 +280,7 @@ class Calendar::EventsController < ApplicationController
 		@policy  = check_policy!(Calendar::EventPolicy, record: @event, person: @athlete&.person)
 
 		if @event.has_athlete?(@athlete&.person)	# we do have an athlete
-			@header = create_fields(helpers.event_header(cols: @event.kind_training? ? 3 : nil))
+			@header = create_fields(helpers.event_header(cols: @event.kind_session? ? 3 : nil))
 			@fields = create_fields(helpers.event_edit_athlete_stats)
 			@submit = create_submit
 		else
@@ -296,10 +296,10 @@ class Calendar::EventsController < ApplicationController
 				club_events_path(@club, season_id: season&.id, start_date:)
 		end
 
-		def event_path(rdx: @rdx)	= path_for(@event, cal: @cal, rdx:)
+		def event_path(rdx: @rdx)	= path_for(@event.generic, cal: @cal, rdx:)
 
 		def event_action_path(action, **opts)
-			path_for(@event, action:, cal: @cal, **opts)
+			path_for(@event.generic, action:, cal: @cal, **opts)
 		end
 
 		def edit_event_path = event_action_path(:edit, season_id: @season&.id, cal: @cal)
@@ -386,7 +386,9 @@ class Calendar::EventsController < ApplicationController
 		# ensure a task is correctly added to event
 		def check_task(t_dat)
 			if t_dat  # we are adding a single task
-				@task          = t_dat[:task_id].present? ? Task.find(t_dat[:task_id]) : Task.new(event_id: @event.id)
+				@task = t_dat[:task_id].present? ?
+					Training::Task.find(t_dat[:task_id]) :
+					Training::Task.new(event_id: @event.id)
 				@task.order    = t_dat[:order].to_i if t_dat[:order]
 				@task.drill_id = t_dat[:drill_id] ? t_dat[:drill_id].to_i : params[:task][:drill_id].split("|")[0].to_i
 				@task.duration = t_dat[:duration].to_i if t_dat[:duration]
@@ -398,7 +400,7 @@ class Calendar::EventsController < ApplicationController
 		# establish redirection & notice for based on update kind
 		def cru_return(e_data)
 			if e_data[:task].present?
-				@notice  = Task.msg(:updated)
+				@notice  = Training::Task.msg(:updated)
 				@retview = :edit
 				@retlnk  = edit_event_path
 			elsif params[:event].present?
@@ -426,7 +428,7 @@ class Calendar::EventsController < ApplicationController
 			p_header = header.is_a?(Array) ? header.take(2) : [ [ label_item(header.to_s) ] ]
 			footer   = [ @event.team, @event.date_string ].compact.join(" ")
 			pdf      = pdf_create(header: p_header, footer:, full_width: true)
-			@event.specific.pdf(helpers, self)
+			@event.presenter.pdf(helpers, self)
 			pdf
 		end
 
@@ -462,7 +464,7 @@ class Calendar::EventsController < ApplicationController
 			elsif @team
 				path_for(@team)
 			else	# return to regular parent view
-				parent_path_for(@event, season_id: @season&.id) || "/"
+				parent_path_for(@event.generic, season_id: @season&.id) || "/"
 			end
 		end
 
@@ -476,7 +478,9 @@ class Calendar::EventsController < ApplicationController
 			else
 				t_param = params
 			end
-			@task = t_param[:task_id] ? Task.find(t_param[:task_id]) : Task.new(event: @event, order: @event.tasks.count + 1, duration: 5)
+			@task = t_param[:task_id] ?
+				Training::Task.find(t_param[:task_id]) :
+				Training::Task.new(event: @event, order: @event.tasks.count + 1, duration: 5)
 			if load_drills
 				@drills = filter!(Drill).pluck(:name, :id, :coach_id)
 				@drills = Drill.where(category_id: @task.drill&.category_id).pluck(:name, :id, :coach_id) if @drills.empty? && @task
@@ -502,16 +506,16 @@ class Calendar::EventsController < ApplicationController
 
 		# prepare new/edit event form
 		def prepare_event_form(new: nil)
-			@header = create_fields(helpers.event_header(form: true, cols: @event.specific.form_cols))
-			@fields = create_fields(@event.specific.form_fields(helpers, policy: @policy, team: @team, new:))
-			if (tbl = @event.specific.form_table(self, policy: @policy, team: @team, new:))
+			@header = create_fields(helpers.event_header(form: true, cols: @event.presenter.form_cols))
+			@fields = create_fields(@event.presenter.form_fields(helpers, policy: @policy, team: @team, new:))
+			if (tbl = @event.presenter.form_table(self, policy: @policy, team: @team, new:))
 				@table = create_table(tbl)
 			end
 
 			unless new
 				unless @event.kind_holiday?
-					if @event.kind_training?
-						@btn_add = create_button({ kind: :add, label: Task.act(:add),
+					if @event.kind_session?
+						@btn_add = create_button({ kind: :add, label: Training::Task.act(:add),
 																			url: event_action_path(:add_task) }) if @policy.create?
 						@drills  = @event.drill_list
 					end
@@ -524,14 +528,14 @@ class Calendar::EventsController < ApplicationController
 		# prepare edit/add task form
 		def prepare_task_form(action, search_in:)
 			scratch      = @task&.id.nil?
-			title        = @event.specific.task_header(helpers, subtitle: Task.act(action))
+			title        = @event.presenter.task_header(helpers, subtitle: Training::Task.act(action))
 			title       << helpers.drill_search_bar(search_in:, task_id: @task&.id, scratch:, cols: 5)
 			@title       = create_fields (title)
-			@fields      = create_fields(@event.specific.task_form(
+			@fields      = create_fields(@event.presenter.task_form(
 				helpers, task: @task, drill: @drill, drills: @drills, search_in:
 			))
-			@description = @event.specific.task_form_description(task: @task)
-			@remarks     = create_fields(@event.specific.task_form_remarks(helpers, task: @task))
+			@description = @event.presenter.task_form_description(task: @task)
+			@remarks     = create_fields(@event.presenter.task_form_remarks(helpers, task: @task))
 			@submit      = create_submit(retlnk: edit_event_path)
 		end
 
@@ -565,7 +569,7 @@ class Calendar::EventsController < ApplicationController
 		# Use callbacks to share common setup or constraints between actions.
 		def set_event
 			eventid = get_param(:id) || get_param(:event_id)
-			@event  = Calendar::Event.find_by_id(eventid)
+			@event  = Calendar::Event.find_by_id(eventid)&.specific
 			@sport  = @event&.team&.sport&.specific
 			get_event_context
 		end

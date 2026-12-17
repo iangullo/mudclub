@@ -29,13 +29,17 @@ class Stat
 		# Period accepts both the numeric id ("3") and the catalog key ("q3").
 		def parse(sport, key)
 			parts = key.to_s.split("_")
-			return nil unless parts.size == 3
 
-			owner, period_str, concept = parts
-			period = resolve_period(sport, period_str)
-			return nil if period.nil?
-
-			[ owner, period, concept ]
+			case parts.size
+			when 3
+				owner, period_str, concept = parts
+				period = resolve_period(sport, period_str)
+				return nil if period.nil?
+				[ owner, period, concept ]
+			when 2
+				Deprecated.warn!(:Stat, :check_stats)
+				[ parts[0], 0, parts[1] ]
+			end
 		end
 
 		def resolve_period(sport, period_str)

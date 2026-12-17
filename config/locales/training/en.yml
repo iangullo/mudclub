@@ -166,6 +166,10 @@ en:
         number: #
         remarks: Remarks
         remarks_short: Rem.
+      values:
+        default: "<New task>"
+        none: No task selected
+        none_short: None
       messages:
         created: Task created.
         updated: Task updated.
@@ -176,6 +180,18 @@ en:
         single: Version
         plural: Versions
         short: Ver.
+      changes:
+        single: Change
+        many: Changes
+        author: Author
+        name: Name
+        description: Description
+        explanation: Explanation
+        kind: Type
+        material: Material
+        skills: Skills
+        targets: Targets
+        unknown: Unknown
       fields:
         author: Author
         name: Name
@@ -192,173 +208,3 @@ en:
         created: Version created.
         updated: Version updated.
         deleted: Version deleted.
-
-  # -------------------------------------------------------------------------
-  # DEPRECATED - DO NOT MODIFY
-  #
-  # Compatibility keys preserved during the MudClub 1.x → 2.0 migration.
-  #
-  # Search for:
-  #
-  #   t(team.)
-  #   t(train.)
-  #   t(drill.)
-  #   t(kind.)
-  #   t(plan.)
-  #   t(task.)
-  #   t(target.)
-  #   t(step.)
-  #   t(skill.)
-  #   t(version.)
-  #   t(stat.)
-  #
-  # Remove once all callers have migrated.
-  # -------------------------------------------------------------------------
-  drill:
-    author: Author
-    default: <New Drill>
-    desc: Description
-    desc_a: Descrip.
-    material: Material
-    name: Name
-    none: No task selected
-    single: Drill
-
-    created: "Created drill:"
-    deleted: "Deleted drill:"
-    updated: "Updated drill:"
-
-    edit: Edit Drill
-    many: Drills
-    new: Create Drill
-
-  kind:
-    default: <type>
-    single: Type
-
-  plan:
-    abbr: Plan
-    single: Team-plan
-
-    edit: Edit Team-plan
-    new: Create Team-plan
-
-  skill:
-    abbr: Skill
-    default: <skill>
-    single: Skill
-
-    many: Skills
-
-  stat:
-    average: Average
-    average_a: Avg.
-    max: Max.
-    min: Min.
-    number_a: Num.
-    single: Stat
-    total: Total
-    total_a: Tot.
-    updated: Updated stats
-    many: Stats
-
-  step:
-    default: <step>
-    diagram: Diagram
-    explanation: Explanation
-    single: Step
-    edit: Edit step
-    edit_diagram: Edit diagram
-    load_diagram: Load diagram
-    many: Steps
-
-  target:
-    abbr: Tgt.
-    completion: Completion (%)
-    default: <target>
-    single: Target
-    aspect:
-      gen: General
-      ind: Individual
-      ind_a: Ind.
-      ind_l: Individual Skill
-      col: Collective
-      col_a: Col.
-      col_l: Collective Tactic
-    focus:
-      att: Offense
-      att_a: Off.
-      def: Defense
-      def_a: Def.
-      fit: Physical
-    edit: Edit Targets
-    many: Targets
-
-  task:
-    duration: Dur.
-    number: #
-    remarks: Remarks
-    single: Task
-    created: "Created task:"
-    deleted: "Deleted task:"
-    updated: "Updated task:"
-    add: Add Task
-    edit: Edit Task
-    many: Tasks
-
-  team:
-    home: "Homecourt:"
-    home_a: Home
-    name: Name
-    none: No teams
-    single: Team
-    created: "Created team:"
-    deleted: "Deleted team:"
-    updated: "Updated team:"
-    edit: Edit Team
-    many: Teams
-    new: Create Team
-    roster: Roster
-    roster_edit: Edit Roster
-    roster_opt: Additional players
-
-  train:
-    duration: Dur.
-    single: Session
-    workload: Workload
-    workload_by: Workload by
-    att_check: "Checked attendance:"
-    created: "Created session:"
-    deleted: "Deleted session:"
-    updated: "Updated session:"
-    edit: Edit session
-    many: Training sessions
-    new: Create session
-
-  match:
-    default_rival: <Opponent>
-    home: Home
-    lost: L
-    rival: Opponent
-    roster: Active players
-    single: Match
-    won: W
-    att_check: "Player list: "
-    created: "Created match: "
-    deleted: "Deleted match: "
-    updated: "Updated match: "
-    many: Matches
-
-  version:
-    author: author
-    changes: Changes
-    description: description
-    explanation: explanation
-    kind: type
-    material: material
-    name: name
-    single: Version
-    skills: skills
-    targets: targets
-    unknown: Unknown
-    many: Versions

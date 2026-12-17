@@ -144,7 +144,7 @@ module PeopleHelper
 				{ kind: :email_box, key: :email, value: person&.email, placeholder: l_email, mandatory: m_email  }
 			]
 		]
-		if person.is_a?(AdmissionPerson) || person&.coach_id? || person&.player_id?
+		if person.is_a?(AdmissionPerson) || person&.is_coach? || person&.is_athlete?
 			res << [ gap_item(1), person_idpic(person, idpic: :id_front, align: :left, cols: 4) ]
 			res << [ gap_item(1), person_idpic(person, idpic: :id_back, align: :left, cols: 4) ]
 		end

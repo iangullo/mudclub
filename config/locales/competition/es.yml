@@ -1,0 +1,25 @@
+# config/locales/competition/es.yml
+# -----------------------------------------------------------------------------
+# MudClub
+#
+# Traducciones para el módulo de competición.
+# -----------------------------------------------------------------------------
+es:
+  competition:
+    match:
+      label:
+        single: Partido
+        plural: Partidos
+        short: Part.
+      fields:
+        att_check: "Lista de jugadores: "
+        default_rival: "<Rival>"
+        home: Local
+        lost: D
+        rival: Rival
+        roster: Jugadores activos
+        won: V
+      messages:
+        created: "Partido creado: "
+        deleted: "Partido eliminado: "
+        updated: "Partido actualizado: "

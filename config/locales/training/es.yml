@@ -168,6 +168,10 @@ es:
         number: Nº
         remarks: Observaciones
         remarks_short: Obs.
+      values:
+        default: "<Nueva tarea>"
+        none: Ninguna tarea seleccionada
+        none_short: Ninguna
       messages:
         created: Tarea creada.
         updated: Tarea actualizada.
@@ -179,6 +183,17 @@ es:
         single: Versión
         plural: Versiones
         short: Ver.
+      changes:
+        many: Cambios
+        author: Autor
+        name: Nombre
+        description: Descripción
+        explanation: Explicación
+        kind: Tipo
+        material: Material
+        skills: Habilidades
+        targets: Objetivos
+        unknown: Desconocido
       fields:
         author: Autor
         name: Nombre
@@ -195,169 +210,3 @@ es:
         created: Versión creada.
         updated: Versión actualizada.
         deleted: Versión eliminada.
-
-  # -------------------------------------------------------------------------
-  # OBSOLETOS - NO MODIFICAR
-  #
-  # Compatibilidad para migración MudClub 1.x → 2.0
-  #
-  # Search for:
-  #
-  #   t(team.)
-  #   t(train.)
-  #   t(drill.)
-  #   t(kind.)
-  #   t(plan.)
-  #   t(task.)
-  #   t(target.)
-  #   t(step.)
-  #   t(skill.)
-  #   t(version.)
-  #   t(stat.)
-  #
-  # Remove once all callers have migrated.
-  # -------------------------------------------------------------------------
-  drill:
-    author: Autor
-    default: "<Nuevo Ejercicio>"
-    desc: Descripción
-    desc_a: Descrip.
-    material: Material
-    name: Nombre
-    none: Ninguna tarea seleccionada
-    single: Ejercicio
-    created: "Ejercicio creado:"
-    deleted: "Ejercicio eliminado:"
-    updated: "Ejercicio actualizado:"
-    edit: Editar Ejercicio
-    many: Ejercicios
-    new: Crear Ejercicio
-
-  kind:
-    default: "<tipo>"
-    single: Tipo
-
-  plan:
-    abbr: Plan
-    single: Plan de equipo
-    edit: Editar Plan de equipo
-    new: Crear Plan de equipo
-
-  skill:
-    abbr: Habilidad
-    default: "<habilidad>"
-    single: Habilidad
-    many: Habilidades
-
-  stat:
-    average: Media
-    average_a: Med.
-    max: Máx.
-    min: Mín.
-    number_a: Núm.
-    single: Estad.
-    total: Total
-    total_a: Tot.
-    updated: Estadísticas actualizadas
-    many: Estadísticas
-
-  step:
-    default: "<paso>"
-    diagram: Diagrama
-    explanation: Explicación
-    single: Paso
-    edit: Editar paso
-    edit_diagram: Editar diagrama
-    load_diagram: Cargar diagrama
-    many: Pasos
-
-  target:
-    abbr: Obj.
-    completion: Finalización (%)
-    default: "<objetivo>"
-    single: Objetivo
-    aspect:
-      gen: General
-      ind: Individual
-      ind_a: Ind.
-      ind_l: Habilidad individual
-      col: Colectivo
-      col_a: Col.
-      col_l: Táctica colectiva
-    focus:
-      att: Ataque
-      att_a: Atq.
-      def: Defensa
-      def_a: Def.
-      fit: Físico
-    edit: Editar Objetivos
-    many: Objetivos
-
-  task:
-    duration: Dur.
-    number: Nº
-    remarks: Observaciones
-    single: Tarea
-    created: "Tarea creada:"
-    deleted: "Tarea eliminada:"
-    updated: "Tarea actualizada:"
-    add: Añadir Tarea
-    edit: Editar Tarea
-    many: Tareas
-
-  team:
-    home: "Campo local:"
-    home_a: Local
-    name: Nombre
-    none: Ningún equipo
-    single: Equipo
-    created: "Equipo creado:"
-    deleted: "Equipo eliminado:"
-    updated: "Equipo actualizado:"
-    edit: Editar Equipo
-    many: Equipos
-    new: Crear Equipo
-    roster: Plantilla
-    roster_edit: Editar Plantilla
-    roster_opt: Jugadores adicionales
-
-  train:
-    duration: Dur.
-    single: Sesión
-    workload: Carga de trabajo
-    workload_by: Carga de trabajo por
-    att_check: "Asistencia verificada:"
-    created: "Sesión creada:"
-    deleted: "Sesión eliminada:"
-    updated: "Sesión actualizada:"
-    edit: Editar sesión
-    many: Sesiones de entrenamiento
-    new: Crear sesión
-
-  match:
-    default_rival: "<Rival>"
-    home: Local
-    lost: D
-    rival: Rival
-    roster: Jugadores activos
-    single: Partido
-    won: V
-    att_check: "Lista de jugadores: "
-    created: "Partido creado: "
-    deleted: "Partido eliminado: "
-    updated: "Partido actualizado: "
-    many: Partidos
-
-  version:
-    author: autor
-    changes: Cambios
-    description: descripción
-    explanation: explicación
-    kind: tipo
-    material: material
-    name: nombre
-    single: Versión
-    skills: habilidades
-    targets: objetivos
-    unknown: Desconocido
-    many: Versiones

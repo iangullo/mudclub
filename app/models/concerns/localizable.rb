@@ -72,10 +72,6 @@ module Localizable
 		hint
 		description
 		tooltip
-		home
-		won
-		lost
-		roster
 	].freeze
 
 	GENDERS = %i[male female neutral].freeze

@@ -112,13 +112,14 @@ class CalendarComponent < ApplicationComponent
 			b_color       = "gray"  # default
 			c_event       = { id: event.id }
 			c_event[:url] = event_path(event)
+			s_event       = event.specific
 
 			case event.kind.to_sym
 			when :match
-				sc = event.total_score	# our team first
+				sc = s_event.total_score	# our team first
 				c_event[:symbol] = { concept: :match, options: { namespace: event&.team&.sport&.name || "sport" } }
-				c_event[:home]   = event.home? ? sc[:ours] : sc[:opps]
-				c_event[:away]   = event.home? ? sc[:opps] : sc[:ours]
+				c_event[:home]   = s_event.home? ? sc[:ours] : sc[:opps]
+				c_event[:away]   = s_event.home? ? sc[:opps] : sc[:ours]
 				b_color =
 					if sc[:ours][:points] > sc[:opps][:points]
 						"green"
@@ -129,16 +130,16 @@ class CalendarComponent < ApplicationComponent
 					end
 			when :session, :training, :train
 				c_event[:symbol] = { concept: :session, options: { namespace: "sport" } }
-				c_event[:label]  = event.to_s
+				c_event[:label]  = s_event.to_s
 				c_event[:time]   = event.time_string(true)
-				if @user && event.has_athlete?(@user.person)
+				if @user && s_event.has_athlete?(@user.person)
 					c_event[:url]  = "/events/#{event[:id]}/player_stats?retlnk=#{@anchor}"
 					c_event[:data] = { turbo_frame: :modal }
 				end
 				b_color          = "blue"
 			when :holiday, :rest
 				c_event[:symbol] =  { concept: :rest, options: { namespace: "sport" } }
-				c_event[:label]  = event.to_s
+				c_event[:label]  = s_event.to_s
 				c_event[:data]   = { turbo_frame: :modal }
 				b_color          = "gray"
 			end

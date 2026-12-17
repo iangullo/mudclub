@@ -82,7 +82,7 @@ class CalendarComponentTest < ActiveSupport::TestCase
 
 	# ─── event styling ──────────────────────────────
 	test "match event renders with green class when home wins" do
-		event = make_event(kind: :match, offset_days: 3, home: true, name: "vs Rivals")
+		event = make_event(kind: :match, offset_days: 3, home: true, name: "vs Rivals").specific
 		def event.total_score
 			{ ours: { points: 80, team: "TC" }, opps: { points: 70, team: "Rivals" } }
 		end
@@ -93,7 +93,7 @@ class CalendarComponentTest < ActiveSupport::TestCase
 	end
 
 	test "match event renders with red class when home loses" do
-		event = make_event(kind: :match, offset_days: 3, home: true, name: "vs Rivals")
+		event = make_event(kind: :match, offset_days: 3, home: true, name: "vs Rivals").specific
 		def event.total_score
 			{ ours: { points: 60, team: "TC" }, opps: { points: 70, team: "Rivals" } }
 		end

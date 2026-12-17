@@ -15,7 +15,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
 # app/helpers/routing_helper.rb
 module RoutingHelper
 	# --------------------------------------------------------------------------

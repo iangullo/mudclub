@@ -57,10 +57,10 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 			name: "Rival BC"
 		)
 
-		get club_team_event_path(@club, @team, match)
+		get club_team_event_path(@club, @team, match.generic)
 		assert_response :success
 
-		get club_team_event_path(@club, @team, match, format: :ics)
+		get club_team_event_path(@club, @team, match.generic, format: :ics)
 		assert_response :success
 		assert_includes response.content_type, "text/calendar"
 	end
@@ -74,7 +74,7 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 			start_time: 1.day.from_now
 		)
 
-		get club_team_event_path(@club, @team, training)
+		get club_team_event_path(@club, @team, training.generic)
 		assert_response :success
 	end
 

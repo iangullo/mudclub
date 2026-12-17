@@ -297,9 +297,9 @@ module DrillsHelper
 		def version_changes(d_ver)
 			d_vch = nil
 			d_ver.changeset.each_key { |key|
-				keyst = I18n.t("version.changes.#{key}")
+				keyst = I18n.t("training.version.changes.#{key}")
 				d_vch = (d_vch ? "#{d_vch}, #{keyst}" : "#{keyst}") unless key=="updated_at"
 			}
-			d_vch ? d_vch : I18n.t("version.changes.unknown")
+			d_vch ? d_vch : I18n.t("training.version.changes.unknown")
 		end
 end

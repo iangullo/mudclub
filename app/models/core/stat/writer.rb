@@ -16,7 +16,6 @@
 #
 # contact email - iangullo@gmail.com.
 
-
 # app/models/core/stat/writer.rb
 # ================================================
 # Generic updater for Stat

@@ -237,7 +237,11 @@ class SportTest < ActiveSupport::TestCase
 		assert_nil Stat::Key.parse(b, "home")
 		assert_nil Stat::Key.parse(b, "name")
 		assert_nil Stat::Key.parse(b, "ours_bogus_1")
-		assert_nil Stat::Key.parse(b, "ours_q1")
+	end
+
+	test "Stat::Key.parse accepts legacy 2-part keys (deprecated)" do
+		b = Basketball.new
+		assert_equal [ "ours", 0, "q1" ], Stat::Key.parse(b, "ours_q1")
 	end
 
 	test "resolve_stat_owner maps ours/opps to team/rival" do

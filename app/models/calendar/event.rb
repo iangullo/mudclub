@@ -15,7 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/models/calendar/event.rb
+# ================================================
+# Base Event objects - unspecialised
+# ================================================
 class Calendar::Event < ApplicationRecord
 	localized_as "calendar.event"
 	self.table_name = "events"
@@ -98,34 +102,67 @@ class Calendar::Event < ApplicationRecord
 	# Access to specialised domain variants
 	#-------------------------------------
 
+	def generic
+		return self if instance_of?(Calendar::Event)
+		becomes(Calendar::Event)
+	end
+
 	def kind_entry
 		@kind_entry ||= kind_catalog.resolve(kind)
 	end
 
-	def specialized
-		@specialized ||= begin
-			klass = kind_entry.specialization
-			klass = klass.constantize if klass.is_a?(String)
-			klass ? klass.new(self) : self
-		end
+	# Return specific presenter extension for this kind of Event
+	def specific
+		return self unless instance_of?(Calendar::Event)
+		klass = self.class.specialization_for(kind)
+		(klass && klass < Calendar::Event) ? becomes(klass) : self
+	end
+
+	def self.specialization_for(kind)
+	  Calendar::Catalog::EventKinds.resolve(kind).specialization&.safe_constantize
 	end
 
 	#-------------------------------------
 	# Event model Generic API
 	#-------------------------------------
 
-	# show this event?
-	def display?
-		return true unless kind_holiday?
-		return true if team.present?
-
-		true
+	# Attendees are always Assignments (team-level or club-level). Only
+	# assignments whose Attendance row for this event # has status :present are
+	# returned. This is the intentional contract for outings/stats editing:
+	# coaches mark attendance first, then enter data.
+	def attendees(kind = nil)
+		scope = attendances.present
+		scope = scope.for_membership_kind(kind) if kind
+		Assignment.where(id: scope.select(:assignment_id)).by_number
 	end
+
+	# returns list of attendee ids
+	def attendee_ids(kind = nil) = attendees(kind).pluck(:id)
+
+	def attendee_url(assignment, rdx: nil)
+		url = "/clubs/#{club&.id}"
+		url += "/teams/#{team.id}" if team
+		url += "/assignments/#{assignment.id}?event_id=#{self.id}"
+		url += "&rdx=#{rdx}" if rdx
+		url
+	end
+
+	# convenience accessors
+	def athletes               = attendees(:athlete)
+	def athlete_assignment_ids = attendee_ids(:athlete)
+	def coaches                = attendees(:coach)
+	def coach_assignment_ids   = attendee_ids(:coach)
 
 	def date_string
 		cad = self.start_time.year.to_s
 		cad = cad + "/" + two_dig(self.start_date.month)
 		cad = cad + "/" + two_dig(self.start_date.day)
+	end
+
+	# show this event?
+	def display?
+		return true if team.present?
+		!kind_session?    # club events show; a teamless session is data error
 	end
 
 	def duration
@@ -138,6 +175,25 @@ class Calendar::Event < ApplicationRecord
 		return if start_time.blank?
 
 		self.end_time = start_time + minutes.to_i.minutes
+	end
+
+	# Checks if a person has an attendance record for this event.
+	# Only makes sense for team events; for club events, returns false.
+	def has_athlete?(person, status: :present)
+		return false unless team.present?
+
+		scope = attendances
+							.joins(assignment: :membership)
+							.merge(Assignment.of_membership_kind(:athlete).for_team(team))
+							.where(memberships: { person_id: person&.id })
+
+		if status.is_a?(Array)
+			scope = scope.where(attendances: { status: status })
+		elsif status.present?
+			scope = scope.where(attendances: { status: status })
+		end
+
+		scope.exists?
 	end
 
 	def hour
@@ -171,95 +227,36 @@ class Calendar::Event < ApplicationRecord
 		res
 	end
 
+	# prepare default values for an event
+	def prepare_defaults(start_date: nil)
+		self.name  = self.kind_label
+		date = start_date.present? ? Date.parse(start_date) : Date.current
+		apply_schedule(date)
+	end
+
+	def presenter
+		@presenter ||= begin
+			spec = specific
+			spec.equal?(self) ?
+				Presenter.new(self) :
+				spec.presenter
+		end
+	end
+
+	# rebuild Event using raw hash from a form submittal
+	def rebuild(f_data, s_data = nil)
+		spec = specific
+		spec.equal?(self) ?
+			apply_rebuild(f_data, s_data) :
+			spec.rebuild(f_data, s_data)
+	end
+
 	def start_date
 		self.start_time.to_date
 	end
 
 	def time_string(t_end = true)
-		timeslot_string(t_begin: self.start_time, t_end: ((self.kind_training? && t_end) ? self.end_time : nil))
-	end
-
-	# Return specific presenter extension for this kind of Event
-	def specific
-		@specific ||= Calendar::EventPresenter.specific(event: self)
-	end
-
-	# rebuild Event using raw hash from a form submittal
-	def rebuild(f_data, s_data = nil)
-		self.start_time  = f_data[:start_date]       if f_data[:start_date].present?
-		self.hour        = f_data[:hour].to_i        if f_data[:hour].present?
-		self.min         = f_data[:min].to_i         if f_data[:min].present?
-		self.duration    = f_data[:duration].to_i    if f_data[:duration].present?
-		self.name        = f_data[:name]             if f_data[:name].present?
-		self.location_id = f_data[:location_id].to_i if f_data[:location_id].present?
-		self.home        = f_data[:home]             if f_data[:home].present?
-
-		check_stats(s_data) if s_data # manage stats if provided
-		check_targets(f_data[:event_targets_attributes]) if f_data[:event_targets_attributes]
-		check_tasks(f_data[:tasks_attributes]) if f_data[:tasks_attributes]
-	end
-
-	# prepare default values for an event
-	def prepare_defaults(start_date: nil)
-		self.name = self.kind_label
-		date = start_date.present? ? Date.parse(start_date) : Date.current
-
-		case kind.to_sym
-		when :holiday, :rest
-			prepare_holiday(date)
-
-		when :session, :training, :train
-			prepare_training(date)
-
-		when :competition, :match
-			prepare_match(date)
-		end
-	end
-
-	# Attendees are always Assignments (team-level or club-level). Only
-	# assignments whose Attendance row for this event # has status :present are
-	# returned. This is the intentional contract for outings/stats editing:
-	# coaches mark attendance first, then enter data.
-	def attendees(kind = nil)
-		scope = attendances.present
-		scope = scope.for_membership_kind(kind) if kind
-		Assignment.where(id: scope.select(:assignment_id)).by_number
-	end
-
-	# returns list of attendee ids
-	def attendee_ids(kind = nil) = attendees(kind).pluck(:id)
-
-	# convenience accessors
-	def athletes               = attendees(:athlete)
-	def athlete_assignment_ids = attendee_ids(:athlete)
-	def coaches                = attendees(:coach)
-	def coach_assignment_ids   = attendee_ids(:coach)
-
-	# Checks if a person has an attendance record for this event.
-	# Only makes sense for team events; for club events, returns false.
-	def has_athlete?(person, status: :present)
-		return false unless team.present?
-
-		scope = attendances
-							.joins(assignment: :membership)
-							.merge(Assignment.of_membership_kind(:athlete).for_team(team))
-							.where(memberships: { person_id: person&.id })
-
-		if status.is_a?(Array)
-			scope = scope.where(attendances: { status: status })
-		elsif status.present?
-			scope = scope.where(attendances: { status: status })
-		end
-
-		scope.exists?
-	end
-
-	def attendee_url(assignment, rdx: nil)
-		url = "/clubs/#{club&.id}"
-		url += "/teams/#{team.id}" if team
-		url += "/assignments/#{assignment.id}?event_id=#{self.id}"
-		url += "&rdx=#{rdx}" if rdx
-		url
+		timeslot_string(t_begin: self.start_time, t_end: ((self.kind_session? && t_end) ? self.end_time : nil))
 	end
 
 	#-------------------------------------
@@ -273,139 +270,25 @@ class Calendar::Event < ApplicationRecord
 
 	# return name of assocatied symbol
 	def symbol
-		case self.kind.to_sym
-		when :session
-			concept   = "session"
-			namespace = self&.team&.sport&.name || "sport"
-		when :match
-			concept   = "match"
-			namespace = self&.team&.sport&.name || "sport"
-		when :holiday
-			concept   = "holiday"
-			namespace = "sport"
-		else
-			concept   = "team"
-			namespace = "common"
-		end
-		{ concept:, options: { namespace: } }
+		{ concept: "calendar" }
 	end
 
-	# return event title depending on kind & data
 	def title(show: nil, copy: nil, print: nil)
-		cad = show ? "" : (self.id ? (copy ? "#{UI::Action.act(:copy)} " : "#{UI::Action.act(:edit)} ") : "#{UI::Action.act(:create)}")
-		e_string = self.kind_label
-		case self.kind.to_sym
-		when :holiday, :rest
-			cad += e_string
-			cad += ": #{self.name}" if print
-		when :session, :training, :train
-			cad = show ? self.team.to_s : "#{cad}#{e_string}"
-		when :match, :competition
-			if print
-				m_data = self.to_hash
-				return "#{m_data[:home_t]} - #{m_data[:away_t]}"
-			else
-				cad = self.team.to_s
-			end
-		else
-			cad += "(¿?)"
-		end
-		cad
+		"#{title_action_prefix(show:, copy:)}#{kind_label}"
 	end
 
-	# hash view of event data
-	# {home_t:, home_p, away_t:, away_p}
-	def to_hash(mode: 1)
-		if self.kind_match?
-			m_score = self.total_score
-			ours = m_score[:ours]
-			opps = m_score[:opps]
-			if self.home?
-				res = { home_t: ours[:team], home_p: ours[:points], away_t: opps[:team], away_p: opps[:points] }
-			else
-				res = { home_t: opps[:team], home_p: opps[:points], away_t: ours[:team], away_p: ours[:points] }
-			end
-		else
-			res = { home_t: self.name }
-		end
-		res
+	def title_action_prefix(show: nil, copy: nil)
+		return "" if show
+		return "#{UI::Action.act(:copy)} " if copy && id
+		return "#{UI::Action.act(:edit)} " if id
+		"#{UI::Action.act(:create)}"
 	end
 
 	# string view of object
 	def to_s(style: nil)
-		res = self.kind_label
-
-		case self.kind.to_sym
-		when :match
-			unless style != "short"
-				m_row = self.to_hash
-				home = m_row[:home_t] + " [" + m_row[:home_p].to_s + "]"
-				away = "[" + m_row[:away_p].to_s + "] " + m_row[:away_t]
-				res = home + "-" + away
-			end
-		when :holiday, :rest
-			res +=  "- #{self.name}"
-		end
+		res  = self.kind_label
 		res += " (#{self.date_string})" if style == "notice"
 		res
-	end
-
-	#-------------------------------------
-	# Training events
-	#-------------------------------------
-
-	# return list of defensive targets
-	def def_targets
-		res = Array.new
-		self.event_targets.each { |tev|
-			res << tev if tev.target.defense?
-		}
-		res
-	end
-
-	# return list of offensive targets
-	def off_targets
-		res = Array.new
-		self.event_targets.each { |tev|
-			res << tev if tev.target.offense?
-		}
-		res
-	end
-
-	# return strings fro associated targets
-	def print_targets(kind: nil)
-		cad = ""
-		self.targets.each do |target|
-			cad += "\n\t" unless cad == ""
-			cad += target.concept
-		end
-		cad
-	end
-
-	# return a collection of Drills associated with this event
-	def drill_list
-		res = Array.new
-		self.tasks.each { |tsk| res.push(tsk.drill) }
-		res.uniq
-	end
-
-	def work_duration
-		res = 0
-		self.tasks.each { |tsk| res = res + tsk.duration }
-		res.to_s + "\'"
-	end
-
-	#-------------------------------------
-	# Competition events
-	#-------------------------------------
-
-	# Scores accessor modes:
-	# places  our team first
-	def total_score
-		score = self.team.sport.specific.match_score(self.id)
-		our_s = { team: self.team.to_s, points: score[:tot][:ours] }
-		opp_s = { team: self.name, points: score[:tot][:opps] }
-		{ ours: our_s, opps: opp_s }
 	end
 
 	#-------------------------------------
@@ -471,151 +354,39 @@ class Calendar::Event < ApplicationRecord
 
 	private
 
-		# Default values for a rest Event
-		def prepare_holiday(date)
-			self.start_time = date
-			self.duration = 1440
-			self.location_id = 0
-		end
+		# parse form data to get it pushed into the event attributes & stats
+		def apply_rebuild(f_data, s_data)
+			self.start_time  = f_data[:start_date]       if f_data[:start_date].present?
+			self.hour        = f_data[:hour].to_i        if f_data[:hour].present?
+			self.min         = f_data[:min].to_i         if f_data[:min].present?
+			self.duration    = f_data[:duration].to_i    if f_data[:duration].present?
+			self.name        = f_data[:name]             if f_data[:name].present?
+			self.location_id = f_data[:location_id].to_i if f_data[:location_id].present?
+			self.home        = f_data[:home]             if f_data[:home].present?
 
-		def prepare_training(date)
-			return unless team
-
-			slot = team.next_slot(team.events.sessions.last)
-			if slot
-				training_date =  slot.next_date || date
-
-				self.start_time =
-					(training_date + slot.hour.hours + slot.min.minutes).to_datetime
-
-				self.duration = slot.duration
-				self.location_id = slot.location_id
-			else
-				self.start_time = (date + 16.hours).to_datetime
-				self.duration = 60
-				self.location_id = 0
+			# manage stats if provided
+			if s_data && team
+					Stat::Writer.new(team.sport).update_stats(event_id: id, stats_data: s_data)
 			end
+
+			rebuild_extras(f_data, s_data)
 		end
 
-		def prepare_match(date)
-			return unless team
-
-			last = team.events.matches.last || Calendar::Event.new(start_time: Time.current)
-
-			self.start_time =
-				if last
-					last.start_time + 7.days
-				else
-					date + last.hour.hours + ((last.min / 15).round * 5).minutes
-				end
-
-			self.duration = 120
-			self.location_id = team.homecourt_id
+		# base: no-op; subclasses schedule
+		def apply_schedule(date)
 		end
 
-		# Parse and persist stats from a form payload.
-		#
-		# Each s_param is [key, value]. Key shape:
-		#   NEW: "<assignment_uuid>_<period>_<concept>"
-		#   OLD: "<player_id>_<concept>"  (legacy — 2 parts)
-		#   OLD: "<player_id>_<period>_<concept>"  (legacy — 3 parts)
-		#
-		# Callers must save the event (or the stat collection) afterwards.
-		def check_stats(s_data)
-			return unless s_data.is_a?(Array) || s_data.respond_to?(:each_pair)
-
-			e_stats = self.stats.to_a   # single load for the whole batch
-
-			s_data.each do |s_param|
-				key, raw_value = s_param
-				owner, period, concept = parse_stat_key(key)
-				next unless owner && concept
-
-				kind, athlete_id = resolve_stat_owner(owner)
-				next unless kind
-
-				attrs = Stat.build_attrs(
-					event_id: self.id, period: period, concept: concept,
-					kind:, athlete_id:, value: raw_value.to_i
-				)
-
-				stat = e_stats.find do |s|
-					s.event_id == self.id &&
-						s.period == period &&
-						s.concept.to_s == concept.to_s &&
-						s.kind.to_s == kind.to_s &&
-						s.athlete_id == athlete_id
-				end
-
-				if stat
-					stat[:value] = raw_value.to_i
-					stat.save! if stat.persisted? && stat.changed?
-				else
-					new_stat = Stat.new(attrs)
-					self.stats << new_stat   # persists now that event is persisted
-					e_stats << new_stat
-				end
-			end
-		end
-
-		# checks targets_attributes parameter received and manage adding/removing
-		# from the target collection - remove duplicates from list
-		def check_targets(params)
-			priorities = { off: 1, def: 1 }
-
-			@modified ||= Calendar::EventTarget.synchronize_from_params(
-				collection: event_targets,
-				params:
-			) do |event_target|
-				event_target.priority =
-					if event_target.target&.offense?
-						priorities[:off].tap { priorities[:off] += 1 }
-					elsif event_target.target&.defense?
-						priorities[:def].tap { priorities[:def] += 1 }
-					else
-						1
-					end
-			end
-		end
-
-		# checks tasks_attributes parameter received and manage adding/removing
-		# from the task collection - ALLOWING DUPLICATES.
-		def check_tasks(t_array)
-			order = 1
-			t_array.each { |t| # manage associations
-				tsk = self.tasks.find_by_id(t[1][:id].to_i)
-				if t[1][:_destroy] == "1" # delete task
-					tsk.delete
-				else
-					tsk.rebuild(t[1])
-					tsk.order = order
-					@event_changed = tsk.save if tsk.changed?
-					order += 1
-				end
-			}
+		# no-op base — subclasses override only when their kind has extra
+		# rebuild concerns (currently: Training::Session's targets & tasks)
+		def rebuild_extras(_f_data, _s_data)
 		end
 
 		def set_changed_flag
 			@event_changed = false
 		end
 
-		# cleanup dependent teams, reassigning to 'dummy' category
+		# Cleanup related actions - probably needs changing to just remove the url
 		def unlink
-			case self.kind.to_sym
-			when :rest
-				unless self.team_id # clean off copies
-					season = Season.search_date(self.start_date)
-					if season # we have a season for this event
-						club.teams.for_season(season.id).each { |team| # delete event from all teams
-							e_copy = Calendar::Event.holidays.where(team_id: team.id, name: self.name, start_time: self.start_time).first
-							e_copy.delete if e_copy # delete linked event
-						}
-					end
-				end
-			when :train, :match
-				# DEPRECATED. Delete in v2.1
-				# self.players.delete_all
-			end
 			UserAction.prune("/events/#{self.id}")
 		end
 
@@ -624,30 +395,5 @@ class Calendar::Event < ApplicationRecord
 			return if team.club_id == club_id
 
 			errors.add(:team, :invalid)
-		end
-
-		# Split a form key. Returns [owner, period, concept].
-		def parse_stat_key(key)
-			parts = key.to_s.split("_")
-
-			case parts.size
-			when 3
-				Stat::Key.parse(team.sport, key) || [ nil, nil, nil ]
-			when 2   # legacy "<player_id>_<concept>"
-				Deprecated.warn!(:Event, :check_stats)
-				[ parts[0], 0, parts[1] ]
-			else
-				[ nil, nil, nil ]
-			end
-		end
-
-		# Turn the "owner" token (UUID or legacy integer) into [kind, assignment_id].
-		def resolve_stat_owner(owner)
-			if uuid?(owner)
-				[ :athlete, owner ]
-			else
-				Deprecated.warn!(:Event, :check_stats)
-				Stat.translate_player_id(owner.to_i, self.id, nil, nil)
-			end
 		end
 end

@@ -8,3 +8,13 @@ warmup:
   sport: basketball
   author: alice
   coach: alice_coach
+one_v_one:
+  uuid: 00000000-0000-0000-0000-000000000002
+  name: "1x1 drill"
+  description: "regular 1x1"
+  material: "1 balls"
+  court_mode: 2
+  category: warmup
+  sport: basketball
+  author: alice
+  coach: alice_coach

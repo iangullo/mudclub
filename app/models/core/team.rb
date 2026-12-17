@@ -246,7 +246,7 @@ class Team < ApplicationRecord
 		t_events = self.events.past.sessions.includes(:attendances)
 		t_att    = Calendar::Attendance.for_team(self).for_membership_kind(:athlete)
 		t_events.each do |event|
-			if event.kind_training?
+			if event.kind_session?
 				e_cnt           = t_att.for_event(event).count
 				e_date          = event.start_date
 				l_season[:tot] += t_athletes
@@ -307,7 +307,7 @@ class Team < ApplicationRecord
 		res     = { won: 0, lost: 0 }
 		matches = self.events.matches
 		matches.each do |m|
-			score = m.total_score # our team first
+			score = m.specific.total_score # our team first
 			if score[:ours][:points] > score[:opps][:points]
 				res[:won]  += 1
 			elsif score[:opps][:points] > score[:ours][:points]
