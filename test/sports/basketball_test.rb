@@ -59,6 +59,11 @@ class BasketballTest < ActiveSupport::TestCase
 		end
 	end
 
+	test "basketball Periods and Rules inherit from the Sport base class" do
+		assert Catalog::Basketball::Periods.ancestors.include?(Catalog::Sport::Periods),
+			"Basketball::Periods must extend Sport::Periods for domain + category helpers"
+		assert Catalog::Basketball::Rules.ancestors.include?(Catalog::Sport::Rules)
+	end
 
 	# ---------------------------------------------------------------
 	# Regression — icon resolution
@@ -75,8 +80,8 @@ class BasketballTest < ActiveSupport::TestCase
 			node = SymbolRegistry.fetch(namespace: "basketball", type: :object, concept: "shot")
 			assert_equal "shot.default", node["id"],
 					"basketball defines shot.default"
-			assert_match /\/basketball\//, node.document.url.to_s,
-					"must resolve from basketball/object.svg, not missing.default"
+			assert_match(/\/basketball\//, node.document.url.to_s,
+					"must resolve from basketball/object.svg, not missing.default")
 	end
 
 	# ---------------------------------------------------------------
