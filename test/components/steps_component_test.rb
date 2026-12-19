@@ -173,12 +173,14 @@ class StepsComponentTest < ActiveSupport::TestCase
 
 	# ─── edge case ─────────────────────────────────────────────────
 	test "renders header but no step containers when steps are empty" do
-		html = render_inline(build_component(steps: [])).to_html
+		I18n.with_locale(:en) do
+			html = render_inline(build_component(steps: [])).to_html
 
-		assert_includes html, "responsive-steps"
-		assert_equal 0, parsed(html).css(".step-container").size
-		# @many = false (0 > 1) → singular header
-		assert_includes html, I18n.t("step.explanation")
+			assert_includes html, "responsive-steps"
+			assert_equal 0, parsed(html).css(".step-container").size
+			# @many = false (0 > 1) → singular header
+			assert_includes html, Training::Step.fld(:explanation)
+		end
 	end
 
 	# ─── CSS presence ──────────────────────────────────────────────

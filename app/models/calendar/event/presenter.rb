@@ -51,6 +51,7 @@ class Calendar::Event::Presenter
 	private
 		def notice(verb) = Calendar::Event.msg(verb, kind: event.kind_label)
 		def notice_suffix = ": #{event.to_s(style: "notice")}"
+		def location = @location ||= @event.location
 		def team     = @team     ||= @event.team
 		def club     = @club     ||= team&.club || @event.club
 		def sport    = @sport    ||= team&.sport&.specific

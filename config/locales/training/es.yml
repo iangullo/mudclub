@@ -184,6 +184,7 @@ es:
         plural: Versiones
         short: Ver.
       changes:
+        single: Cambio
         many: Cambios
         author: Autor
         name: Nombre

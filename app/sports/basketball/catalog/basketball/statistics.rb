@@ -41,7 +41,7 @@ module Catalog
 					minimum: 0,
 					maximum: 3960,
 					size: 2,
-					# units: "\"",
+					units: "\"",
 					step: 1
 				},
 
