@@ -23,52 +23,70 @@
 class Competition::Match::Presenter < ::Calendar::Event::Presenter
 	def form_cols  = 2
 
-	def show_fields(view, policy:, team: nil, cal: nil)
-		sport.match_show(event)
+	def show_fields(policy: nil, team: nil, cal: nil, **)
+	  layout_fields(edit: false, new: false)
 	end
 
-	def show_table(view, policy:, team: nil, cal: nil)
-		roster_table(view, edit: false)
+	def show_table(policy: nil, team: nil, cal: nil, rdx: nil)
+		roster_table(edit: false, cal:, rdx:)
 	end
 
-	def form_fields(view, policy:, team: nil, cal: nil, new: false)
-		sport.match_form(event, new:)
+	def form_fields(policy: nil, team: nil, cal: nil, new: false, **)
+		layout_fields(edit: true, new:)
 	end
 
-	def form_table(view, policy:, team: nil, cal: nil, new: false)
-		new ? nil : roster_table(view, edit: true)
+	def form_table(policy: nil, team: nil, cal: nil, new: false)
+		new ? nil : roster_table(edit: true, cal:)
 	end
 
-	def header_fragments(view, res:, policy:, form: nil, cols: nil, **)
-		res << [ { kind: :subtitle, value: category.name }, view.gap_item ]
-		res << [ view.gap_item(1), view.string_item("#{division.name} (#{season.name})"), view.gap_item ]
+	def header_fragments(res:, policy: nil, form: nil, cols: nil, cal: nil, **)
+		item = UI::Item
+
+		res << [ item.subtitle(category.name), item.gap ]
+		res << [ item.gap(1), item.string("#{division.name} (#{season.name})"), item.gap ]
 
 		if form
 			res[0][1][:cols] = nil
-			res << [ view.gap_item(1),
-							{ kind: :side_cell, value: event.term(:match), align: :left, cols: 2 } ]
-			res << [ view.symbol_item(:location, { title: Location.label }, align: :right),
-							{ kind: :select_collection, key: :location_id, options: Location.home,
-								value: event.location_id,
-								s_target: "data-match-location-target='locationId'", cols: 6 },
-							view.hidden_input(:homecourt_id, team.homecourt_id,
-																i_data: { match_location_target: "homeCourtId" }) ]
+			res << [
+				item.gap(1),
+				item.side_cell(sport.term(:match), align: :left, cols: 2)
+			]
+			res << [
+				item.symbol(:location, { title: Location.label }, align: :right),
+				item.field(
+					kind: :select_collection,
+					key: :location_id,
+					options: Location.home,
+					value: event.location_id,
+					s_target: "data-match-location-target='locationId'",
+					cols: 6
+				),
+				item.hidden_input(:homecourt_id, team.homecourt_id, i_data: { match_location_target: "homeCourtId" })
+			]
 		else
-			if event.location.gmaps_url
-				res.last << view.normal_button(
-					{ kind: :location, symbol: :gmaps, url: event.location.gmaps_url, label: event.location.name },
+			if location.gmaps_url
+				res.last << item.button(
+					{ kind: :location, symbol: :gmaps, url: location.gmaps_url, label: location.name },
 					cols: 2
 				)
 			end
-			if policy.attendance?
-				res << [ view.gap_item(1),
-								{ kind: :side_cell, value: team.term(:match), align: :left, cols: 2 },
-								view.normal_button(
-									{ kind: :link, symbol: :attendance, label: team.term(:match, :roster),
-										url: view.event_action_path(:attendance, event:), frame: :modal },
-									align: :left, cols: 2
-								) ]
-				res << view.gap_row
+			if policy&.attendance?
+				res << [
+					item.gap(1),
+					item.side_cell(team.term(:match), align: :left, cols: 2),
+					item.button(
+						{
+							kind: :link,
+							symbol: :attendance,
+							label: team.term(:match, :roster),
+							url: event_action_path(:attendance, cal:),
+							frame: :modal
+						},
+						align: :left,
+						cols: 2
+					)
+				]
+				res << item.gap_row
 			end
 		end
 		res
@@ -76,24 +94,281 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 
 	# PDF rendering not quite implemented for Match — returns bare.
 	# When completed, should dump stats as well
-	def pdf(_view, pdf_context)
+	def pdf(pdf_context)
 		pdf_context.pdf_subtitle(team.term(:match, :roster))
-		event.team.athletes.by_number.each do |athlete|
+		team.athletes.by_number.each do |athlete|
 			pdf_context.pdf_label_text(label: athlete.to_s(style: 3), text: "_")
 		end
 		pdf_context.pdf_separator_line(style: "empty")
 		pdf_context.pdf_subtitle(::Training::Task.fld(:remarks))
 	end
 
+	# shows active roster for a match
+	def roster_table(edit:, cal: nil, rdx: nil)
+		rule  = sport.rules.key(team.category.rules)
+		if (outings = sport.match_outings(rule))
+			table = outings_table(outings, edit:, rdx:)
+			table[:controller] = "outings" if table
+			return table
+		end
+		stats_table(edit:, cal:, rdx:)
+	end
+
 	private
-		# `match_roster_table` was already kind-specific — move its body here.
-		def roster_table(view, edit:)
-			rule  = sport.rules.key(team.category.rules)
-			if (outings = sport.match_outings(rule))
-				table = sport.outings_table(event, outings, edit:)
-				table[:controller] = "outings" if table
-				return table
+
+		def column_visible?(col, edit:)
+			return false if col[:only] == :show && edit
+			return false if col[:only] == :edit && !edit
+			true
+		end
+
+		def header_cell(col, edit:)
+			case col[:kind]
+			when :stat
+				stat  = sport.statistics.fetch(col[:key])
+				value = s_label(col[:key])
+				value = "#{value} (#{stat[:units]})" if stat[:units]
+				UI::Item.field(kind: :normal, value:, align: :center, hide_mobile: col[:hide_mobile])
+			when :pair
+				UI::Item.field(kind: :normal, value: s_label(col[:label]), cols: 3, align: :center, hide_mobile: col[:hide_mobile])
 			end
-			sport.stats_table(event, edit:)
+		end
+
+		def match_score_fields(home, score, periods, t_pers, head, t_home, t_away, edit: false)
+			rsc = { ours: 0, opps: 0 }
+			1.upto(t_pers) do |key|
+				per = periods.key(key)
+				val = score[per]
+				if val
+					rsc[:ours] += val[:ours]
+					rsc[:opps] += val[:opps]
+				end
+				head << UI::Item.top_cell(sport.t_path(:periods, :values, "#{per}_short".to_sym))
+				team_period_score(home, per, t_home, t_away, val, edit:)
+			end
+			if edit || (rsc[:ours] == rsc[:opps] && rsc[:ours] > 0)
+				head << UI::Item.top_cell(sport.t_path(:periods, :values, :ot_short))
+				team_period_score(home, :ot, t_home, t_away, score[:ot], edit:)
+			end
+		end
+
+		def match_stats_header(edit: false)
+			fields = [
+				UI::Item.field(kind: :normal, value: Assignment.fld(:number, :short), align: :center),
+				UI::Item.field(kind: :normal, value: Person.fld(:name))
+			]
+			sport.match_columns.each do |col|
+				next unless column_visible?(col, edit:)
+				fields << header_cell(col, edit:)
+			end
+			fields
+		end
+
+		def match_stats_row(athlete, stats, edit: false)
+			prefix = "#{athlete.id}_0_"
+
+			fields = [
+				UI::Item.field(kind: :normal, value: athlete.number, align: :center),
+				UI::Item.field(kind: :normal, value: athlete.s_name)
+			]
+
+			sport.match_columns.each do |col|
+				next unless column_visible?(col, edit:)
+				fields.concat(row_cells(col, prefix, stats, edit:))
+			end
+			fields
+		end
+
+		def normal_label(value, align: :right)
+			UI::Item.field(kind: :normal, value:, class: "text-center border px-1 py-1", align:)
+		end
+
+		def layout_fields(edit: false, new: false)
+			item   = UI::Item
+			gender = team.category.female? ? :female : nil
+			t_pers = sport.match_periods(team.category.rules)
+			t_cols = t_pers + (edit ? 3 : 2)
+			head   = edit ? [ item.side_cell(sport.term(:match, :home), cols: 2, align: :left) ] : [ item.gap(1) ]
+			t_home = team_name(home: event.home?, edit:)
+			t_away = team_name(home: !event.home?, edit:)
+
+			if new
+				fields = [ [] ]
+				head   = [ item.gap(2) ] + head
+				t_home = [ item.gap(2) ] + t_home
+				t_away = [ item.gap(2) ] + t_away
+			else
+				fields  = [ item.gap_row(cols: t_cols) ]
+				score   = sport.match_score(event.id)
+				periods = sport.periods
+				match_score_fields(event.home?, score, periods, t_pers, head, t_home, t_away, edit:)
+				head << item.top_cell(Stat.fld(:total, :short))
+				team_period_score(event.home?, :tot, t_home, t_away, score[:tot], edit:)
+			end
+
+			fields += [ head, t_home, t_away ]
+
+			unless new
+				fields << item.gap_row(cols: t_pers + 3)
+				fields << [ item.side_cell(sport.term(:athlete, :plural, gender:), align: :left, cols: t_cols) ]
+			end
+			fields
+		end
+
+		def outings_table(outings, edit: false, rdx: nil)
+			item  = UI::Item
+			title = [
+				item.field(kind: :normal, value: Assignment.fld(:number, :short), align: :center),
+				item.field(kind: :normal, value: Person.fld(:name))
+			]
+			rows       = []
+			kind       = (edit ? :text : :normal)
+			e_stats    = event.stats
+			raw_rule   = team.category.rules
+			t_rules    = raw_rule.is_a?(Integer) ? sport.rules.key(raw_rule) : raw_rule&.to_sym
+			config     = sport.limits[t_rules] || {}
+			data       = (config[:outings] || {}).dup
+			data[:tot] = config.dig(:periods, :regular)
+			data[:act] = config.dig(:playing, :max)
+			return nil if data.empty? || data[:tot].nil?
+
+			if sport.periods
+				q_athletes = {}
+				1.upto(outings[:total]) do |i|
+					title << item.field(kind: :normal, value: sport.t_path(:periods, :values, "q#{i}_short".to_sym))
+					q_athletes[i] = 0
+				end
+			end
+
+			event.athletes.each do |athlete|
+				a_outings = 0
+				a_stats   = Stat.fetch(kind: :athlete, athlete_id: athlete.id, stats: e_stats, create: false)
+				row       = { items: [] }
+				unless edit
+					row[:url]   = event.attendee_url(athlete, rdx:)
+					row[:frame] = :modal
+				end
+				row[:items] << item.field(kind:, value: athlete.number.to_s, align: :center)
+				row[:items] << item.field(kind:, value: athlete.s_name)
+				1.upto(outings[:total]) do |q|
+					q_val = Stat.fetch(period: q, stats: a_stats, create: false).first&.value.to_i
+					if edit
+						row[:items] << item.field(
+							kind: :checkbox_q,
+							key: :outings,
+							athlete_id: athlete.id,
+							q: "q#{q}",
+							value: q_val,
+							align: :center,
+							class: "",
+							data: { columnId: "q#{q}" }
+						)
+					elsif q_val == 1
+						a_outings     += 1 if q <= data[:first]
+						q_athletes[q] += 1
+						row[:items] << item.symbol("yes", {}, class: "")
+					else
+						row[:items] << item.field(kind: :gap, size: 1, class: "border px-1 py-1")
+					end
+				end
+				row[:classes] = (a_outings < data[:min]) || (a_outings > data[:max]) ? [ "border", "px-1", "py-1", "bg-red-300" ] : []
+				rows << row
+			end
+
+			unless edit
+				1.upto(outings[:total]) do |i|
+					if q_athletes[i] != data[:act]
+						rows.each { |row| row[:items][1 + i][:class] = "#{row[:items][1 + i][:class]} bg-red-300".strip }
+					end
+				end
+			end
+
+			{ title:, rows:, data:, controller: "outings" }
+		end
+
+		def row_cells(col, prefix, stats, edit:)
+			hide = col[:hide_mobile]
+			case col[:kind]
+			when :stat
+				[ sport.stat_field(prefix, stats, sport.statistics.fetch(col[:key]), edit:, hide_mobile: hide) ]
+			when :pair
+				[
+					sport.stat_field(prefix, stats, sport.statistics.fetch(col[:made]),    edit:, hide_mobile: hide),
+					UI::Item.field(kind: :normal, value: "/", hide_mobile: hide),
+					sport.stat_field(prefix, stats, sport.statistics.fetch(col[:attempt]), edit:, hide_mobile: hide)
+				]
+			end
+		end
+
+		def s_label(stat, short: true)
+			sport.statistics.val(stat, short ? :short : :label)
+		end
+
+		def stats_table(edit: false, cal: nil, rdx: nil)
+			title   = match_stats_header(edit:)
+			rows    = []
+			e_stats = event.stats
+			event.athletes.each do |athlete|
+				a_stats     = Stat.fetch(athlete_id: athlete.id, period: 0, stats: e_stats, create: false)
+				row         = { items: [] }
+				row[:url]   = event.attendee_url(athlete, cal:, rdx:) unless edit
+				row[:frame] = :modal
+				row[:items] = match_stats_row(athlete, a_stats, edit:)
+				rows << row
+			end
+			{ title:, rows: }
+		end
+
+		def team_name(home:, edit: false)
+			item = UI::Item
+
+			if edit
+				action = "change->match-location#selectHomeCourt"
+				rivals = team.rival_teams_info
+				if home
+					[
+						item.field(
+							kind: :radio_button, key: :home, value: true,
+							checked: event.home, align: :right,
+							data: { action:, match_location_target: "homeRadio" }
+						),
+						item.side_cell(team.to_s, align: :left)
+					]
+				else
+					[
+						item.field(
+							kind: :radio_button, key: :home, value: false,
+							checked: !event.home, align: :right,
+							data: { action: }
+						),
+						item.field(
+							kind: :text_box, key: :name, value: event.name,
+							placeholder: sport.term(:rival, :default),
+							options: rivals.keys, size: 12,
+							data: {
+								action:, homecourts: rivals.values,
+								match_location_target: "rivalName"
+							}
+						)
+					]
+				end
+			else
+				[ { kind: :side_cell, value: (home ? team.to_s : event.name), align: :left } ]
+			end
+		end
+
+		def team_period_score(home, period, t_home, t_away, val, edit: false)
+			p_home = (val ? (home ? val[:ours] : val[:opps]) : 0)
+			p_away = (val ? (home ? val[:opps] : val[:ours]) : 0)
+			k_tail = "_#{period}_1"
+			k_home = "#{(home ? 'ours' : 'opps')}#{k_tail}"
+			k_away = "#{(home ? 'opps' : 'ours')}#{k_tail}"
+			if edit
+				t_home << UI::Item.number_box(key: k_home, value: p_home)
+				t_away << UI::Item.number_box(key: k_away, value: p_away)
+			else
+				t_home << normal_label(p_home)
+				t_away << normal_label(p_away)
+			end
 		end
 end

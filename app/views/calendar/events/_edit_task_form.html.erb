@@ -1,7 +1,7 @@
 <div id="edit-task-form"  class="diagram-container">
-	<%= form_with model: resource_route(@event), authenticity_token: true, data: {turbo_frame: "_top"} do |form| %>
+	<%= form_with model: resource_route(@event.generic), authenticity_token: true, data: {turbo_frame: "_top"} do |form| %>
 		<div id="drill_selector">
-		<%= form.fields_for @task do |f| %>
+		<%= form.fields_for :task, @task do |f| %>
 			<%= turbo_frame_tag "search-results" do %>
 				<% @fields.form = f %>
 				<%= render @fields %>

@@ -19,7 +19,9 @@
 # frozen_string_literal: true
 
 # app/components/responsive_steps_component.rb
+# ================================================
 # ViewComponent to render drill steps.
+# ================================================
 class StepsComponent < ApplicationComponent
 	WIDTH_CLASSES = { text: "md:w-1/2", full: "md:w-full" }.freeze
 
@@ -69,7 +71,7 @@ class StepsComponent < ApplicationComponent
 		end
 
 		def render_diagram(step)
-			return if step.has_text? && !(step.has_image? || step.has_svg?)
+			return unless step.has_image? || step.has_svg?
 
 			width = step.has_text? ? WIDTH_CLASSES[:text] : WIDTH_CLASSES[:full]
 
@@ -85,12 +87,13 @@ class StepsComponent < ApplicationComponent
 		end
 
 		def render_explanation(step)
-			return unless step.has_text? || @split
+			has_media = step.has_image? || step.has_svg?
+			return unless step.has_text? || @split || !has_media
 
 			content_tag(:div,
 				class: "step-explanation md:min-w-[50%] rich-text-fitted",
 				style: "--embedded-media-max-height: #{@max_height}") do
-				concat(step.explanation&.body&.to_s) if step.has_text?
+				concat(step.explanation&.body&.to_s.presence || step.explanation.to_s)
 			end
 		end
 end

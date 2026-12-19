@@ -64,15 +64,21 @@ class Basketball < Sport
 	def rules_limits = rules_config.rules_limits
 
 	# ── Match Presenters ─────────────────────────────────────
-	def match_show(event)             = match_presenter.match_fields(event, edit: false)
-	def match_form(event, new: false) = match_presenter.match_fields(event, edit: true, new:)
 
-	def outings_table(event, outings, edit: false, rdx: nil)
-		match_presenter.outings_table(event, outings, edit:, rdx:)
-	end
-
-	def stats_table(event, edit: false, rdx: nil)
-		match_presenter.stats_table(event, edit:, rdx:)
+	def match_columns
+		@match_columns ||= [
+			{ kind: :stat, key: :sec, hide_mobile: true },
+			{ kind: :stat, key: :pts, only: :show },
+			{ kind: :pair, made: :t2m, attempt: :t2a, label: :t2, hide_mobile: true },
+			{ kind: :pair, made: :t3m, attempt: :t3a, label: :t3, hide_mobile: true },
+			{ kind: :pair, made: :ftm, attempt: :fta, label: :ft, hide_mobile: true },
+			{ kind: :stat, key: :trb },
+			{ kind: :stat, key: :ast },
+			{ kind: :stat, key: :stl },
+			{ kind: :stat, key: :blk },
+			{ kind: :stat, key: :to },
+			{ kind: :stat, key: :pfc }
+	].freeze
 	end
 
 	# ── Training Presenters ──────────────────────────────────
@@ -93,10 +99,8 @@ class Basketball < Sport
 
 	private
 		def rules_config      = @rules_config      ||= Rules::BasketballConfig.new(self)
-		def match_presenter   = @match_presenter   ||= Presenters::BasketballMatch.new(self)
 		def session_presenter = @session_presenter ||= Presenters::BasketballSession.new(self)
 
 		# Compatibility wrappers for private methods called via `send` in BasketballTest
 		def show_shooting_data(...)  = session_presenter.send(:show_shooting_data, ...)
-		def match_score_fields(...)  = match_presenter.send(:match_score_fields, ...)
 end

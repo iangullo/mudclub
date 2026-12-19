@@ -24,15 +24,13 @@ class Calendar::Holiday::Presenter < ::Calendar::Event::Presenter
 	def has_time?  = false
 	def title_rows = 3
 
-	def header_fragments(view, res:, form: nil, cols: nil, **)
-		t = team
-		res << [ { kind: :subtitle, value: t&.nick || "", cols: } ] if t
+	def header_fragments(res:, policy: nil, user: nil, form: nil, cols: nil, **)
 		if form
-			res << [ { kind: :text_box, key: :name, value: event.name,
-								placeholder: event.kind_label, cols: cols.to_i + 4, size: 22 } ]
+			res << [ UI::Item.field(kind: :text_box, key: :name, value: event.name, cols:) ]
 		else
-			res << [ view.label_item(event.name) ]
+			res << [ UI::Item.label(event.name, cols:) ]
 		end
+		res << UI::Item.gap_row(cols: cols || 1)
 		res
 	end
 end

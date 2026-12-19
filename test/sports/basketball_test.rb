@@ -65,6 +65,21 @@ class BasketballTest < ActiveSupport::TestCase
 		assert Catalog::Basketball::Rules.ancestors.include?(Catalog::Sport::Rules)
 	end
 
+	test "match_columns covers the usage: :match catalog set" do
+		sport = Basketball.new
+		column_keys = sport.match_columns.flat_map do |col|
+			case col[:kind]
+			when :stat then [ col[:key] ]
+			when :pair then [ col[:made], col[:attempt] ]
+			end
+		end
+		catalog_keys = sport.statistics.where(usage: :match)
+											.reject { |e| e[:family] == :outings }
+											.map(&:key)
+		assert_equal catalog_keys.sort, column_keys.sort,
+			"match_columns must declare exactly the usage: :match catalog entries"
+	end
+
 	# ---------------------------------------------------------------
 	# Regression — icon resolution
 	# ---------------------------------------------------------------
@@ -151,16 +166,15 @@ class BasketballTest < ActiveSupport::TestCase
 	# outings_table
 	# ---------------------------------------------------------------
 
-	test "#outings_table renders a row per present athlete for U14" do
-		event = create_u14_match
+	test "#roster_table uses outings for a U14 match" do
+		event   = create_u14_match
 		athlete = event.team.athletes.first
 		Calendar::Attendance.create!(event:, assignment: athlete, status: :present)
 
-		b = basketball
-		outings = b.match_outings(b.rules.enum[:u14])
-		table   = b.outings_table(event, outings)
+		table = event.presenter.roster_table(edit: false)
 
 		assert table
+		assert_equal "outings", table[:controller]
 		assert_equal 1, table[:rows].size
 		assert_equal athlete.number.to_s, table[:rows].first[:items][0][:value]
 	end
@@ -296,8 +310,8 @@ class BasketballTest < ActiveSupport::TestCase
 		)
 
 		head, home, away = [], [], []
-		b.send(:match_score_fields, true, b.match_score(match.id), b.periods, 4,
-																head, home, away, edit: true)
+		match.presenter.send(:match_score_fields, true, b.match_score(match.id), b.periods, 4,
+										head, home, away, edit: true)
 
 		{
 			"ours_q1_1" => 13, "ours_q2_1" => 9,  "ours_q3_1" => 17, "ours_q4_1" => 12,
@@ -322,8 +336,8 @@ class BasketballTest < ActiveSupport::TestCase
 		)
 
 		head, home, away = [], [], []
-		b.send(:match_score_fields, true, b.match_score(match.id), b.periods, 4,
-																head, home, away, edit: false)
+		match.presenter.send(:match_score_fields, true, b.match_score(match.id), b.periods, 4,
+										head, home, away, edit: true)
 
 		# 4 regulation periods + 1 OT column, applied to header and both sides.
 		assert_equal 5, head.size, "tied regulation must add an OT header cell"
@@ -341,9 +355,11 @@ class BasketballTest < ActiveSupport::TestCase
 			}
 		)
 
+		score = b.match_score(match.id)
+
 		head, home, away = [], [], []
-		b.send(:match_score_fields, true, b.match_score(match.id), b.periods, 4,
-																head, home, away, edit: false)
+		match.presenter.send(:match_score_fields, true, score, b.periods, 4,
+												head, home, away, edit: false)
 
 		assert_equal 4, head.size, "non-tied regulation must not add an OT header cell"
 		assert_equal 4, home.size

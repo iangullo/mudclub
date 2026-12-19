@@ -246,8 +246,7 @@ class Sport < ApplicationRecord
 	end
 
 	def default_rules(category)       = delegate_to_specific(:default_rules, category)
-	def match_form(event, new: false) = delegate_to_specific(:match_form, event, new:)
-	def match_show(event)             = delegate_to_specific(:match_show, event)
+	def match_columns                 = delegate_to_specific(:match_columns)
 	def match_periods(rule)           = limits_for(rule)&.dig(:periods, :regular)
 
 	def match_outings(rule)
@@ -258,16 +257,8 @@ class Sport < ApplicationRecord
 		outings.merge(total: config.dig(:periods, :regular))
 	end
 
-	def outings_table(event, outings, edit: false, rdx: nil)
-		delegate_to_specific(:outings_table, event, outings, edit:, rdx:)
-	end
-
 	def rules_limits  = delegate_to_specific(:rules_limits)
 	def rules_options = rules.option_list
-
-	def stats_table(event, edit: false, rdx: nil)
-		delegate_to_specific(:stats_table, event, edit:, rdx:)
-	end
 
 	# --------------------------------------------------------------------------
 	# Formatting Helpers

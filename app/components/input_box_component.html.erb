@@ -98,7 +98,7 @@
 	</select>
 <% when :select_load %>
 	<fieldset class='contents' data-controller='search-params select-load'>
-		<select class='<%= @i_class %>' name='<%= @form.object.class.to_s.downcase + "[#{@fdata[:key]}]" %>' id='<%= @fdata[:key] %>' data-action='change->search-params#encode change->select-load#click' autocomplete='off'>
+		<select class='<%= @i_class %>' name='<%= @form.field_name(@fdata[:key]) %>' id='<%= @fdata[:key] %>' data-action='change->search-params#encode change->select-load#click' autocomplete='off'>
 			<% @fdata[:options].each do |opt| %>
 				<option value=<%="#{opt[1]}" + (@fdata[:hidden] ? "|#{@fdata[:hidden]}" : "")%><% if opt[1] == @fdata[:value] %> selected='selected'<% end %>><%= opt[0] %></option>
 			<% end %>

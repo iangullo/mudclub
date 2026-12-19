@@ -157,8 +157,8 @@ Rails.application.routes.draw do
 						get :attendance
 						get :copy
 						get :load_chart
-						get :player_stats
-						get :edit_player_stats
+						get :athlete_stats
+						get :edit_athlete_stats
 						get :show_task
 						get :add_task
 						get :edit_task

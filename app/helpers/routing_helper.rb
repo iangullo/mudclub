@@ -165,13 +165,14 @@ module RoutingHelper
 		end
 
 		def routing_opts(record = nil, rdx: @rdx, token: @token, kind: nil)
-			opts      = { rdx:, status: @status || params[:status].presence, token: }
+			req_params = respond_to?(:params) ? params : {}
+			opts       = { rdx:, status: @status || req_params[:status].presence, token: }
 			# TODO - check this is not messing with other workflows
 			member_id = @member&.id	# || params[:member_id].presence
 			if member_id
-				opts[:kind]      = kind || @kind || params[:kind].presence
+				opts[:kind]      = kind || @kind || req_params[:kind].presence
 				opts[:member_id] = member_id unless record.is_a?(Membership)
-			elsif !record.is_a?(User) && (user_id = @user&.id || params[:user_id].presence)
+			elsif !record.is_a?(User) && (user_id = @user&.id || req_params[:user_id].presence)
 				opts[:user_id] = user_id
 			end
 			opts

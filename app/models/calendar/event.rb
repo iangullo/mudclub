@@ -83,20 +83,20 @@ class Calendar::Event < ApplicationRecord
 	scope :for_season,    ->(season) { between(season.start_date, season.end_date) }
 	scope :club_events,   -> { where(team_id: nil) }
 	scope :team_events,   -> { where.not(team_id: nil) }
-	scope :past, -> { where("start_time < ?", Time.current) }
-	scope :upcoming, -> { where("start_time > ?", Time.current) }
-	scope :last7, -> { between(Date.today - 7, Date.today + 1) }
-	scope :last30, -> { between(Date.today - 30, Date.today + 1) }
-	scope :this_week, -> { between(Time.current.at_beginning_of_week, Time.current.at_end_of_week) }
-	scope :this_month, -> { between(Time.current.at_beginning_of_month, Time.current.at_end_of_month) }
-	scope :this_season, -> { where("end_time < ?", Time.current) }
-	scope :short_term, -> { between(Time.current - 1.day.to_i, Time.current + 1.week.to_i) }
-	scope :for_season, ->(season) { between(season.start_date, season.end_date) }
-	scope :normal,    -> { where("kind > 0") }
-	scope :matches,   -> { where(kind: :match) }
-	scope :sessions,  -> { where(kind: :session) }
-	scope :holidays,  -> { where(kind: :holiday) }
-	scope :non_training, -> { where("kind=2 or (kind=0 and team_id=0)") }
+	scope :past,          -> { where("start_time < ?", Time.current) }
+	scope :upcoming,      -> { where("start_time > ?", Time.current) }
+	scope :last7,         -> { between(Date.today - 7, Date.today + 1) }
+	scope :last30,        -> { between(Date.today - 30, Date.today + 1) }
+	scope :this_week,     -> { between(Time.current.at_beginning_of_week, Time.current.at_end_of_week) }
+	scope :this_month,    -> { between(Time.current.at_beginning_of_month, Time.current.at_end_of_month) }
+	scope :this_season,   -> { where("end_time < ?", Time.current) }
+	scope :short_term,    -> { between(Time.current - 1.day.to_i, Time.current + 1.week.to_i) }
+	scope :for_season,    ->(season) { between(season.start_date, season.end_date) }
+	scope :normal,        -> { where("kind > 0") }
+	scope :matches,       -> { where(kind: :match) }
+	scope :sessions,      -> { where(kind: :session) }
+	scope :holidays,      -> { where(kind: :holiday) }
+	scope :non_training,  -> { where("kind=2 or (kind=0 and team_id=0)") }
 
 	#-------------------------------------
 	# Access to specialised domain variants
@@ -196,17 +196,13 @@ class Calendar::Event < ApplicationRecord
 		scope.exists?
 	end
 
-	def hour
-		self.start_time.hour
-	end
+	def hour = start_time&.hour || 18
 
 	def hour=(newhour)
 		self.start_time = self.start_time.change({ hour: newhour })
 	end
 
-	def min
-		self.start_time.min
-	end
+	def min = start_time&.min  || 0
 
 	def min=(newmin)
 		self.start_time = self.start_time.change({ min: newmin })
@@ -230,7 +226,7 @@ class Calendar::Event < ApplicationRecord
 	# prepare default values for an event
 	def prepare_defaults(start_date: nil)
 		self.name  = self.kind_label
-		date = start_date.present? ? Date.parse(start_date) : Date.current
+		date = start_date.present? ? start_date.to_date : Date.current
 		apply_schedule(date)
 	end
 
@@ -251,9 +247,7 @@ class Calendar::Event < ApplicationRecord
 			spec.rebuild(f_data, s_data)
 	end
 
-	def start_date
-		self.start_time.to_date
-	end
+	def start_date = self.start_time&.to_date
 
 	def time_string(t_end = true)
 		timeslot_string(t_begin: self.start_time, t_end: ((self.kind_session? && t_end) ? self.end_time : nil))
@@ -264,15 +258,12 @@ class Calendar::Event < ApplicationRecord
 	#-------------------------------------
 
 	# string with duration and minutes indication (')
-	def s_dur
-		self.duration.to_s + "\'"
-	end
+	def s_dur = self.duration.to_s + "\'"
 
 	# return name of assocatied symbol
-	def symbol
-		{ concept: "calendar" }
-	end
+	def symbol = { concept: "calendar" }
 
+	# event title string
 	def title(show: nil, copy: nil, print: nil)
 		"#{title_action_prefix(show:, copy:)}#{kind_label}"
 	end

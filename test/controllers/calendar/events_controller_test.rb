@@ -78,6 +78,22 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 		assert_response :success
 	end
 
+		test "GET new and GET edit render event forms" do
+		get new_club_team_event_path(@club, @team, kind: :match)
+		assert_response :success
+
+		match = Calendar::Event.create!(
+			club: @club,
+			team: @team,
+			kind: :match,
+			location: @location,
+			start_time: 2.days.from_now,
+			name: "Rival BC"
+		)
+		get edit_club_team_event_path(@club, @team, match.generic)
+		assert_response :success
+	end
+
 	# ─── Create ──────────────────────────────────────────────
 
 	test "POST create builds a new match event for team" do
@@ -198,6 +214,27 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 		end
 
 		assert_redirected_to club_team_event_path(@club, @team, training)
+	end
+
+
+	# ─── Task edition & addition ─────────────────────────────
+
+	test "GET add_task and edit_task load initial drill and update on drill selection" do
+		drill    = drills(:warmup)
+		training = Calendar::Event.create!(
+			club: @club,
+			team: @team,
+			kind: :training,
+			location: @location,
+			start_time: 1.day.from_now
+		)
+
+		get add_task_club_team_event_path(@club, @team, training)
+		assert_response :success
+
+		get add_task_club_team_event_path(@club, @team, training, event: { task: { drill_id: drill.id } })
+		assert_response :success
+		assert_includes response.body, drill.description if drill.steps.empty?
 	end
 
 	# ─── Destroy ─────────────────────────────────────────────

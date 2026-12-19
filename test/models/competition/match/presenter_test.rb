@@ -5,46 +5,47 @@ class Competition::Match::PresenterTest < ActiveSupport::TestCase
 		assert_equal 2, build_match.presenter.form_cols
 	end
 
-	test "show_fields delegates to sport.match_show" do
-		e = build_match
-		p = e.presenter
-		called = false
-		p.send(:sport).define_singleton_method(:match_show) { |_e| called = true; [] }
-		p.show_fields(view_double, policy: nil)
-		assert called
+	test "show_fields returns the match layout" do
+		e     = persisted_match
+		frags = e.presenter.show_fields(policy: policy_double)
+
+		assert_kind_of Array, frags
+		assert frags.any? { |row| row.any? { |f| f.is_a?(Hash) && f[:kind] == :side_cell } },
+		       "expected at least one :side_cell (team name row)"
 	end
 
-	test "form_fields delegates to sport.match_form" do
-		e = build_match
-		p = e.presenter
-		called = false
-		p.send(:sport).define_singleton_method(:match_form) { |_e, new:| called = true; [] }
-		p.form_fields(view_double, policy: nil, new: true)
-		assert called
+	test "form_fields returns the editable match layout" do
+		e     = persisted_match
+		frags = e.presenter.form_fields(policy: policy_double, new: false)
+
+		assert_kind_of Array, frags
+		assert frags.any? { |row| row.any? { |f| f.is_a?(Hash) && f[:kind] == :number_box } },
+		       "expected at least one :number_box (editable period score)"
 	end
 
 	test "roster_table uses outings when match_outings returns a config" do
-		e = build_match
+		e = persisted_match
 		e.presenter.send(:sport).define_singleton_method(:match_outings) { |_r| { total: 4 } }
-		e.presenter.send(:sport).define_singleton_method(:outings_table) { |_e, _o, edit:| { rows: :outings } }
+		e.presenter.define_singleton_method(:outings_table) { |*_args, **_kwargs| { rows: :outings } }
+
 		assert_equal({ rows: :outings, controller: "outings" },
-								e.presenter.send(:roster_table, view_double, edit: false))
+		             e.presenter.roster_table(edit: false))
 	end
 
 	test "roster_table falls back to stats_table without outings" do
-		e = build_match
+		e = persisted_match
 		e.presenter.send(:sport).define_singleton_method(:match_outings) { |_r| nil }
-		e.presenter.send(:sport).define_singleton_method(:stats_table) { |_e, edit:| { rows: :stats } }
-		assert_equal({ rows: :stats }, e.presenter.send(:roster_table, view_double, edit: false))
+		e.presenter.define_singleton_method(:stats_table) { |edit:, cal: nil, rdx: nil| { rows: :stats } }
+
+		assert_equal({ rows: :stats }, e.presenter.roster_table(edit: false, cal: nil))
 	end
 
 	private
-
-		def view_double
-			@view_double ||= Class.new do
-				def label_item(value, **) = { kind: :label,  value: }
-				def gap_item(size = 1)    = { kind: :gap,    size: }
-				def string_item(value)    = { kind: :string, value: }
+		def policy_double
+			@policy_double ||= Class.new do
+				def export?     = false
+				def attendance? = false
+				def copy?       = false
 			end.new
 		end
 end

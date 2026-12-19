@@ -15,8 +15,8 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# app/policies/event_policy.rb
+
+# app/policies/calendar/event_policy.rb
 class Calendar::EventPolicy < ApplicationPolicy
 	def initialize(actor, record: nil, club: nil, team: nil, person: nil, token: nil)
 		if record.is_a?(Calendar::Event)
@@ -88,7 +88,6 @@ class Calendar::EventPolicy < ApplicationPolicy
 		return has_team_assignment?(@target_team) if @target_team
 		has_club_assignment?(target_club)
 	end
-	alias edit_task? add_task?
 
 	def athlete_stats?
 		return false unless @target_person&.is_athlete? || @record&.persisted?

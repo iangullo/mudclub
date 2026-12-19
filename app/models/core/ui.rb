@@ -53,6 +53,49 @@ module UI
 		const_set(name, klass)
 	end
 
+	def header_start(icon:, title:, subtitle: nil, size: nil, rows: nil, cols: nil, css: nil, form: nil)
+		img = { size:, rows:, class: css }.compact
+		if form
+			img[:kind]  = :image_box
+			img[:key]   = :avatar
+			img[:value] = icon
+		else
+			img[:kind] = :header_icon
+			icon.is_a?(Hash) ? img[:symbol] = icon : img[:icon] = icon
+		end
+		res  = [ [ img, { kind: :title, value: title, cols: }.compact ] ]
+		res << [ Item.subtitle(subtitle, cols:) ] if subtitle
+		res
+	end
+
+	def hidden_input_definitions(attrs, prefix: nil)
+		fields = []
+
+		attrs.each do |key, value|
+			next if %w[authenticity_token button].include?(key.to_s)
+
+			c_key = prefix ? "#{prefix}][#{key}" : key.to_s
+
+			if value.is_a?(Hash) || value.is_a?(ActionController::Parameters)
+				fields.concat(hidden_input_definitions(value, prefix: c_key))
+			elsif value.is_a?(Array)
+				value.each do |item|
+					if item.is_a?(Hash) || item.is_a?(ActionController::Parameters)
+						fields.concat(hidden_input_definitions(item, prefix: "#{c_key}][]"))
+					else
+						fields << Item.hidden_input("#{c_key}][]", item)
+					end
+				end
+			else
+				fields << Item.hidden_input(c_key, value)
+			end
+		end
+
+		fields
+	end
+
+	module_function :header_start, :hidden_input_definitions
+
 	# Reusable ViewComponent item definition hash wrappers
 	module Item
 		module_function
@@ -96,6 +139,13 @@ module UI
 			{ kind: :number_box, key:, value:, min:, max:, size:, align:, **opts }
 		end
 
+		def pdf_button(url)
+			button(
+				{ kind: :link, symbol: symbol_hash(:pdf, size: "20x20"), url: },
+				align: :center
+			)
+		end
+
 		def side_cell(value, align: :left, cols: nil, **opts)
 			{ kind: :side_cell, value:, align:, cols:, **opts }.compact
 		end
@@ -123,6 +173,10 @@ module UI
 
 		def top_cell(value, cols: nil, align: :center, rows: nil)
 			{ kind: :top_cell, value:, cols:, align:, rows: }.compact
+		end
+
+		def upload_button(key, label, value = nil, symbol: nil, **f_opts)
+			{ kind: :upload, label:, key:, value:, symbol:, **f_opts }.compact
 		end
 	end
 end
