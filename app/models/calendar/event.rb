@@ -311,10 +311,10 @@ class Calendar::Event < ApplicationRecord
 		return nil unless club
 		return nil if team && team.club != club
 
-		event = new(club:, team:, kind: data[:kind]&.to_sym)
+		event = new(club:, team:, kind: data[:kind]&.to_sym).specific
 		event.prepare_defaults(start_date: data[:start_date])
 
-		event&.specific
+		event
 	end
 
 	# Search for a list of Events
