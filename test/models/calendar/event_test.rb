@@ -129,6 +129,20 @@ class Calendar::EventTest < ActiveSupport::TestCase
 			"calling generic must not mutate the specific instance"
 	end
 
+	test "Calendar::Event.prepare returns specific subclass with team attached" do
+		team = teams(:senior_a)
+
+		session = Calendar::Event.prepare(team_id: team.id, club_id: team.club_id, kind: :training, start_date: Date.current.to_s)
+		assert_instance_of Training::Session, session
+		assert_instance_of Training::Session::Presenter, session.presenter
+		assert_equal team, session.team
+
+		match = Calendar::Event.prepare(team_id: team.id, club_id: team.club_id, kind: :match, start_date: Date.current.to_s)
+		assert_instance_of Competition::Match, match
+		assert_instance_of Competition::Match::Presenter, match.presenter
+		assert_equal team, match.team
+	end
+
 	# ── Scopes (small regression set) ──────────────────────────
 
 	test "scopes filter by kind" do

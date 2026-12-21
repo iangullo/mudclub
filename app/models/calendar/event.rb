@@ -314,7 +314,7 @@ class Calendar::Event < ApplicationRecord
 		event = new(club:, team:, kind: data[:kind]&.to_sym)
 		event.prepare_defaults(start_date: data[:start_date])
 
-		event
+		event&.specific
 	end
 
 	# Search for a list of Events

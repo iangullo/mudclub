@@ -96,6 +96,21 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 
 	# ─── Create ──────────────────────────────────────────────
 
+	test "GET new instantiates specific event subclass with team and presenter" do
+		get new_club_team_event_path(@club, @team, kind: :training)
+		assert_response :success
+		assert_includes response.body, @team.category.name
+		assert_includes response.body, @team.division.name
+		assert_select "input[name='event[team_id]'][value='#{@team.id}']"
+
+		get new_club_team_event_path(@club, @team, kind: :match)
+		assert_response :success
+		assert_includes response.body, @team.category.name
+		assert_includes response.body, @team.division.name
+		assert_select "input[name='event[team_id]'][value='#{@team.id}']"
+	end
+
+
 	test "POST create builds a new match event for team" do
 		assert_difference -> { Calendar::Event.count }, 1 do
 			post club_team_events_path(@club, @team), params: {
