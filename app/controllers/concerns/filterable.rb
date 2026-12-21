@@ -15,7 +15,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
 module Filterable
 	def filter!(resource)
 		store_filters(resource)
@@ -24,17 +24,23 @@ module Filterable
 
 	private
 
-	def store_filters(resource)
-		session["#{resource.to_s.underscore}_filters"] = {} unless session.key?("#{resource.to_s.underscore}_filters")
+		def apply_filters(resource)
+			filters = (session[filter_session_key(resource)] || {}).with_indifferent_access
+			resource.filter(filters)
+		end
 
-		session["#{resource.to_s.underscore}_filters"].merge!(filter_params_for(resource))
-	end
+		def filter_params_for(resource)
+			allowed_keys = resource::FILTER_PARAMS.flat_map { |k| k.is_a?(Hash) ? k.keys : k }
+			params.slice(*allowed_keys).permit(resource::FILTER_PARAMS).to_h
+		end
 
-	def filter_params_for(resource)
-		params.permit(resource::FILTER_PARAMS)
-	end
+		def filter_session_key(resource)
+			"#{resource.to_s.underscore}_filters"
+		end
 
-	def apply_filters(resource)
-		resource.filter(session["#{resource.to_s.underscore}_filters"])
-	end
+		def store_filters(resource)
+			key = filter_session_key(resource)
+			session[key] ||= {}
+			session[key].merge!(filter_params_for(resource))
+		end
 end
