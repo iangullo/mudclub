@@ -16,12 +16,12 @@
 #
 # contact email - iangullo@gmail.com.
 #
-#
-# Document
-#
+
+# app/models/core/document.rb
+# ================================================
 # Versioned documents published by a Club.
 # Used during registrations, memberships and other club workflows.
-#
+# ================================================
 class Document < ApplicationRecord
 	localized_as "core.documents"
 

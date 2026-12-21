@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Class to manage club seasons
+
+# app/models/core/season.rb
+# ================================================
+# Class to manage sporting seasons
+# ================================================
 class Season < ApplicationRecord
 	localized_as "core.season"
 	before_destroy :unlink

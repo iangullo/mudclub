@@ -15,7 +15,12 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/models/core/user.rb
+# ================================================
+# MudClub users - used by Devise for authentication.
+#                 accessed by Policies for authorization
+# ================================================
 class User < ApplicationRecord
 	localized_as("core.user")
 	before_destroy :unlink

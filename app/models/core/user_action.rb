@@ -15,7 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/models/core/user_action.rb
+# ================================================
+# handle log of actions performed by users on the server.
+# ================================================
 class UserAction < ApplicationRecord
 	localized_as "core.user_action"
 

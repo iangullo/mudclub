@@ -15,7 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/models/core/location.rb
+# ================================================
+# Location linked to a club or team
+# ================================================
 class Location < ApplicationRecord
 	localized_as "core.location"
 	before_destroy :unlink

@@ -19,8 +19,10 @@
 # frozen_string_literal: true
 
 # app/models/core/ui.rb
-# frozen_string_literal: true
-
+# ================================================
+# Common abstratciotns for shared UI labels and
+# standardised ViewComponent definition hashes.
+# ================================================
 module UI
 	CONCEPTS = {
 		Action:    :actions,
@@ -138,6 +140,10 @@ module UI
 
 		def label(value, **opts)
 			{ kind: :label, value:, **opts }
+		end
+
+		def normal_cell(value, css: nil)
+			{ kind: :normal, value:, class: css }.compact
 		end
 
 		def number_box(key:, value:, min: 0, max: 200, size: 1, align: :center, **opts)

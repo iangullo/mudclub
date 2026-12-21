@@ -17,7 +17,10 @@
 # contact email - iangullo@gmail.com.
 #
 
-# app/models/current.rb
+# app/models/core/current.rb
+# ================================================
+# PORO to access current server settings
+# ================================================
 class Current < ActiveSupport::CurrentAttributes
 	attribute :server_settings
 end

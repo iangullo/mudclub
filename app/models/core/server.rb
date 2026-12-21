@@ -16,7 +16,10 @@
 #
 # contact email - iangullo@gmail.com.
 
-# app/models/server.rb
+# app/models/core/server.rb
+# ================================================
+# Handle server settings
+# ================================================
 class Server < ApplicationRecord
 	localized_as "core.server"
 	self.table_name = "server_settings"
