@@ -33,8 +33,12 @@ module Rules
 		end
 
 		private
+			def normal_cell(value, css: nil)
+				::UI::Item.normal_cell(value, css:)
+			end
+
 			def topcell(value, cols: nil, rows: nil, align: :center)
-				{ kind: :top_cell, cols:, rows:, align:, value: }
+				::UI::Item.top_cell(value, cols:, rows:, align:)
 			end
 
 			def rules_limits_title
@@ -79,18 +83,18 @@ module Rules
 				r_play = limit[:playing]
 				r_out  = limit[:outings] || { first: "N/A", min: "N/A", max: "N/A" }
 				[
-					{ kind: :normal, value: @sport.t_path(:rules, :values, rule), class: g_cls },
-					{ kind: :normal, value: r_per[:regular], class: n_cls },
-					{ kind: :normal, value: r_dur[:regular] / 60, class: n_cls },
-					{ kind: :normal, value: r_per[:extra], class: n_cls },
-					{ kind: :normal, value: r_dur[:extra] / 60, class: n_cls },
-					{ kind: :normal, value: r_ros[:max], class: n_cls },
-					{ kind: :normal, value: r_ros[:min], class: n_cls },
-					{ kind: :normal, value: r_play[:max], class: n_cls },
-					{ kind: :normal, value: r_play[:min], class: n_cls },
-					{ kind: :normal, value: r_out[:first] || r_out["first"], class: n_cls },
-					{ kind: :normal, value: r_out[:max]   || r_out["max"], class: n_cls },
-					{ kind: :normal, value: r_out[:min]   || r_out["min"], class: n_cls }
+					normal_cell(@sport.t_path(:rules, :values, rule), css: g_cls),
+					normal_cell(r_per[:regular], css: n_cls),
+					normal_cell(r_dur[:regular] / 60, css: n_cls),
+					normal_cell(r_per[:extra], css: n_cls),
+					normal_cell(r_dur[:extra] / 60, css: n_cls),
+					normal_cell(r_ros[:max], css: n_cls),
+					normal_cell(r_ros[:min], css: n_cls),
+					normal_cell(r_play[:max], css: n_cls),
+					normal_cell(r_play[:min], css: n_cls),
+					normal_cell(r_out[:first] || r_out["first"], css: n_cls),
+					normal_cell(r_out[:max]   || r_out["max"], css: n_cls),
+					normal_cell(r_out[:min]   || r_out["min"], css: n_cls)
 				]
 			end
 	end
