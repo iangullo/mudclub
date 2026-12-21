@@ -139,10 +139,11 @@ class Calendar::Event < ApplicationRecord
 	# returns list of attendee ids
 	def attendee_ids(kind = nil) = attendees(kind).pluck(:id)
 
-	def attendee_url(assignment, rdx: nil)
+	def attendee_url(assignment, cal: nil, rdx: nil)
 		url = "/clubs/#{club&.id}"
 		url += "/teams/#{team.id}" if team
 		url += "/assignments/#{assignment.id}?event_id=#{self.id}"
+		url += "&cal=#{cal}" if cal
 		url += "&rdx=#{rdx}" if rdx
 		url
 	end
