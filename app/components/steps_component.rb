@@ -77,9 +77,9 @@ class StepsComponent < ApplicationComponent
 
 			content_tag(:div, class: "step-diagram flex justify-center w-full #{width}") do
 				if step.has_image?
-					render_image(value: step.diagram.attachment,
+					render_image({ value: step.diagram.attachment,
 						i_class: "w-auto object-contain mx-auto",
-						style: "max-height: #{@max_height};")
+						style: "max-height: #{@max_height};" })
 				else
 					render DiagramComponent.new(sport: step.sport.name, court: @court, svgdata: step.svgdata, max_height: @max_height)
 				end
