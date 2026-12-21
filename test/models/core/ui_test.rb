@@ -61,4 +61,35 @@ class UITest < ActiveSupport::TestCase
 		assert_equal({ kind: :dropdown, button: { kind: :add } }, UI::Item.dropdown({ kind: :add }))
 		assert_equal({ kind: :table, rows: [] }, UI::Item.table(rows: []))
 	end
+
+	test "UI::Item builds form-input cells with extra options pass-through" do
+		assert_equal(
+			{ kind: :radio_button, key: :home, value: true, checked: false, align: :right,
+				data: { action: "x" } },
+			UI::Item.radio_button(key: :home, value: true, align: :right, data: { action: "x" })
+		)
+		assert_equal(
+			{ kind: :select_collection, key: :location_id, options: %w[a b], value: 1, cols: 6 },
+			UI::Item.select_collection(key: :location_id, options: %w[a b], value: 1, cols: 6)
+		)
+		assert_equal(
+			{ kind: :text_box, key: :name, value: "Rival", placeholder: "Opponent", size: 12,
+				options: %w[a b], data: { action: "y" } },
+			UI::Item.text_box(key: :name, value: "Rival", placeholder: "Opponent", size: 12,
+												options: %w[a b], data: { action: "y" })
+		)
+	end
+
+	test "UI::Item.gap accepts css to match gap_row's convention" do
+		assert_equal({ kind: :gap, size: 1, class: "border" },
+								UI::Item.gap(1, class: "border"))
+		assert_equal({ kind: :gap, size: 1, cols: 3 },
+								UI::Item.gap(1, cols: 3),       # class nil → no :class key
+								"class nil must not add :class to the hash")
+	end
+
+	test "UI::Item.radio_button defaults checked to false" do
+		h = UI::Item.radio_button(key: :home, value: true)
+		assert_equal false, h[:checked]
+	end
 end

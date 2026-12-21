@@ -37,8 +37,18 @@ class Stat
 				return nil if period.nil?
 				[ owner, period, concept ]
 			when 2
+				owner, tail = parts
+
+				# Outings format: "<uuid>_qN". The qN suffix is both the period
+				# key (periods catalog) and the concept key (statistics catalog).
+				if tail.match?(/\Aq\d+\z/)
+					period = resolve_period(sport, tail)
+					return [ owner, period, tail ] if period
+				end
+
+				# Legacy "<player_id>_<concept>"
 				Deprecated.warn!(:Stat, :check_stats)
-				[ parts[0], 0, parts[1] ]
+				[ owner, 0, tail ]
 			end
 		end
 

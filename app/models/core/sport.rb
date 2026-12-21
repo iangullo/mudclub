@@ -244,9 +244,12 @@ class Sport < ApplicationRecord
 		delegate_to_specific(:athlete_training_stats_show, event, athlete_id:)
 	end
 
-	def default_rules(category)       = delegate_to_specific(:default_rules, category)
-	def match_columns                 = delegate_to_specific(:match_columns)
-	def match_periods(rule)           = limits_for(rule)&.dig(:periods, :regular)
+	def default_rules(category) = delegate_to_specific(:default_rules, category)
+	def limit_fields            = delegate_to_specific(:limit_fields)
+	def limit_groups            = delegate_to_specific(:limit_groups)
+	def limit_sub_groops        = delegate_to_specific(:limit_sub_groups)
+	def match_columns           = delegate_to_specific(:match_columns)
+	def match_periods(rule)     = limits_for(rule)&.dig(:periods, :regular)
 
 	def match_outings(rule)
 		config  = limits_for(rule)
@@ -256,7 +259,11 @@ class Sport < ApplicationRecord
 		outings.merge(total: config.dig(:periods, :regular))
 	end
 
-	def rules_limits  = delegate_to_specific(:rules_limits)
+	# Concrete — the base knows how to render the table; the sport knows its shape.
+	def rules_limits(edit: false)
+		LimitsTable.new(specific).render(edit:)
+	end
+
 	def rules_options = rules.option_list
 
 	# --------------------------------------------------------------------------

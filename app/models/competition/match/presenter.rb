@@ -106,8 +106,7 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 		rule  = sport.rules.key(team.category.rules)
 		if (outings = sport.match_outings(rule))
 			table = outings_table(outings, edit:, rdx:)
-			table[:controller] = "outings" if table
-			return table
+			return table if table
 		end
 		stats_table(edit:, cal:, rdx:)
 	end
@@ -178,7 +177,7 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 		end
 
 		def normal_label(value, align: :right)
-			item.field(kind: :normal, value:, class: "text-center border px-1 py-1", align:)
+			item.normal_cell(value, align:, class: "text-center border p-1")
 		end
 
 		def layout_fields(edit: false, new: false)
@@ -212,72 +211,99 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 			fields
 		end
 
-		def outings_table(outings, edit: false, rdx: nil)
-			title = [
-				item.field(kind: :normal, value: Assignment.fld(:number, :short), align: :center),
-				item.field(kind: :normal, value: Person.fld(:name))
-			]
-			rows       = []
-			kind       = (edit ? :text : :normal)
-			e_stats    = event.stats
-			raw_rule   = team.category.rules
-			t_rules    = raw_rule.is_a?(Integer) ? sport.rules.key(raw_rule) : raw_rule&.to_sym
-			config     = sport.limits[t_rules] || {}
-			data       = (config[:outings] || {}).dup
+		def outings_cell(q_val, quarter, athlete, edit:)
+			if edit
+				item.field(
+					kind: :checkbox_q, key: :outings, athlete_id: athlete.id,
+					q: "q#{quarter}", value: q_val, align: :center,
+					class: "", data: { columnId: "q#{quarter}" }
+				)
+			elsif q_val == 1
+				item.symbol(:yes, {}, class: "border")
+			else
+				item.gap(1, class: "border p-1")
+			end
+		end
+
+		# Limits-derived configuration: { tot:, act:, first:, min:, max: } or nil
+		# when the ruleset has no :outings block (e.g. :fiba).
+		def outings_data(rule)
+			t_rules = rule.is_a?(Integer) ? sport.rules.key(rule) : rule&.to_sym
+			config  = sport.limits[t_rules] || {}
+			data    = (config[:outings] || {}).dup
 			data[:tot] = config.dig(:periods, :regular)
 			data[:act] = config.dig(:playing, :max)
-			return nil if data.empty? || data[:tot].nil?
+			data[:tot].nil? ? nil : data
+		end
 
-			if sport.periods
-				q_athletes = {}
-				1.upto(outings[:total]) do |i|
-					title << item.field(kind: :normal, value: sport.t_path(:periods, :values, "q#{i}_short".to_sym))
-					q_athletes[i] = 0
+		# Header row (number, name, one cell per quarter).
+		# Returns [title_cells, quarter_count].
+		def outings_header(outings)
+			title = [
+				item.normal_cell(Assignment.fld(:number, :short)),
+				item.normal_cell(Person.fld(:name))
+			]
+			q_count = outings[:total]
+			1.upto(q_count) do |i|
+				title << item.normal_cell(sport.t_path(:periods, :values, "q#{i}_short".to_sym))
+			end
+			[ title, q_count ]
+		end
+
+		# Red-highlight any quarter column whose count ≠ expected active count.
+		def outings_highlight(rows, tallies, data, q_count)
+			1.upto(q_count) do |q|
+				next if tallies[q] == data[:act]
+				rows.each do |row|
+					cell = row[:items][1 + q]
+					cell[:class] = "#{cell[:class]} bg-red-300".strip
 				end
 			end
+		end
 
-			event.athletes.each do |athlete|
-				a_outings = 0
-				a_stats   = Stat.fetch(kind: :athlete, athlete_id: athlete.id, stats: e_stats, create: false)
-				row       = { items: [] }
-				unless edit
-					row[:url]   = event.attendee_url(athlete, rdx:)
-					row[:frame] = :modal
-				end
-				row[:items] << item.field(kind:, value: athlete.number.to_s, align: :center)
-				row[:items] << item.field(kind:, value: athlete.s_name)
-				1.upto(outings[:total]) do |q|
-					q_val = Stat.fetch(period: q, stats: a_stats, create: false).first&.value.to_i
-					if edit
-						row[:items] << item.field(
-							kind: :checkbox_q,
-							key: :outings,
-							athlete_id: athlete.id,
-							q: "q#{q}",
-							value: q_val,
-							align: :center,
-							class: "",
-							data: { columnId: "q#{q}" }
-						)
-					elsif q_val == 1
-						a_outings     += 1 if q <= data[:first]
-						q_athletes[q] += 1
-						row[:items] << item.symbol("yes", {}, class: "")
-					else
-						row[:items] << item.field(kind: :gap, size: 1, class: "border px-1 py-1")
-					end
-				end
-				row[:classes] = (a_outings < data[:min]) || (a_outings > data[:max]) ? [ "border", "px-1", "py-1", "bg-red-300" ] : []
-				rows << row
-			end
-
+		# One athlete's outings row. Mutates `tallies` — { quarter => count }.
+		def outings_row(athlete, data, tallies, edit:, rdx:, q_count:)
+			stats  = Stat.fetch(kind: :athlete, athlete_id: athlete.id, stats: event.stats, create: false)
+			kind   = edit ? :text : :normal
+			row    = { items: [
+				item.field(kind:, value: athlete.number.to_s, align: :center),
+				item.field(kind:, value: athlete.s_name)
+			] }
 			unless edit
-				1.upto(outings[:total]) do |i|
-					if q_athletes[i] != data[:act]
-						rows.each { |row| row[:items][1 + i][:class] = "#{row[:items][1 + i][:class]} bg-red-300".strip }
-					end
-				end
+				row[:url]   = event.attendee_url(athlete, rdx:)
+				row[:frame] = :modal
 			end
+
+			outings_count = 0
+			1.upto(q_count) do |q|
+				q_val = Stat.fetch(period: q, stats:, create: false).first&.value.to_i
+				row[:items] << outings_cell(q_val, q, athlete, edit:)
+
+				next unless q_val == 1
+				outings_count += 1 if !edit && q <= data[:first]
+				tallies[q]    += 1 unless edit
+			end
+
+			row[:classes] = outings_row_classes(outings_count, data)
+			row
+		end
+
+		def outings_row_classes(outings_count, data)
+			(outings_count < data[:min] || outings_count > data[:max]) ?
+				[ "border", "px-1", "py-1", "bg-red-300" ] : []
+		end
+
+		def outings_table(outings, edit: false, rdx: nil)
+			data = outings_data(team.category.rules)
+			return nil unless data
+
+			title, q_count = outings_header(outings)
+			tallies        = Hash.new(0)
+			rows           = event.athletes.map do |athlete|
+				outings_row(athlete, data, tallies, edit:, rdx:, q_count:)
+			end
+
+			outings_highlight(rows, tallies, data, q_count) unless edit
 
 			{ title:, rows:, data:, controller: "outings" }
 		end
@@ -321,8 +347,8 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 				rivals = team.rival_teams_info
 				if home
 					[
-						item.field(
-							kind: :radio_button, key: :home, value: true,
+						item.radio_button(
+							key: :home, value: true,
 							checked: event.home, align: :right,
 							data: { action:, match_location_target: "homeRadio" }
 						),
@@ -330,13 +356,13 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 					]
 				else
 					[
-						item.field(
-							kind: :radio_button, key: :home, value: false,
+						item.radio_button(
+							key: :home, value: false,
 							checked: !event.home, align: :right,
 							data: { action: }
 						),
-						item.field(
-							kind: :text_box, key: :name, value: event.name,
+						item.text_box(
+							key: :name, value: event.name,
 							placeholder: sport.term(:rival, :default),
 							options: rivals.keys, size: 12,
 							data: {
@@ -347,7 +373,7 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 					]
 				end
 			else
-				[ { kind: :side_cell, value: (home ? team.to_s : event.name), align: :left } ]
+				[ item.side_cell(home ? team.to_s : event.name, align: :left) ]
 			end
 		end
 

@@ -242,4 +242,15 @@ class StatTest < ActiveSupport::TestCase
 																	athlete_id: @athlete.id, value: 3))
 		assert_equal 1, Stat.for_athlete(@athlete).count
 	end
+
+	# ------------------------------------------------------------------
+	# Outings handling
+	# ------------------------------------------------------------------
+
+	test "Stat::Key.parse recognises outings qN format" do
+		b = Basketball.new
+		assert_equal [ "610452de-…", 1, "q1" ], Stat::Key.parse(b, "610452de-…_q1"),
+			"outings key: uuid_q1 → period 1, concept q1"
+		assert_equal [ "610452de-…", 4, "q4" ], Stat::Key.parse(b, "610452de-…_q4")
+	end
 end

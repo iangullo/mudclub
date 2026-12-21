@@ -63,7 +63,7 @@ en:
           single: Period
           plural: Periods
           short: Q
-        regular: Normal
+        regular: Regular
         extra: Extra
         values:
           tot: Complete game

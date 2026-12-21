@@ -130,6 +130,10 @@ module UI
 			)
 		end
 
+		def radio_button(key:, value:, checked: false, **opts)
+			{ kind: :radio_button, key:, value:, checked:, **opts }.compact
+		end
+
 		def upload_button(key, label, value = nil, symbol: nil, **f_opts)
 			{ kind: :upload, label:, key:, value:, symbol:, **f_opts }.compact
 		end
@@ -138,16 +142,20 @@ module UI
 		# TableComponent item definitions
 		#-------------------------------------
 
-		def normal_cell(value, css: nil)
-			{ kind: :normal, value:, class: css }.compact
+		def normal_cell(value, **opts)
+			opts[:align] ||= :center
+			opts[:class] ||= "text-center border p-1"
+			{ kind: :normal, value:, **opts }.compact
 		end
 
-		def side_cell(value, align: :left, cols: nil, **opts)
-			{ kind: :side_cell, value:, align:, cols:, **opts }.compact
+		def side_cell(value, **opts)
+			opts[:align] ||= :left
+			{ kind: :side_cell, value:, **opts }.compact
 		end
 
-		def top_cell(value, cols: nil, align: :center, rows: nil)
-			{ kind: :top_cell, value:, cols:, align:, rows: }.compact
+		def top_cell(value, **opts)
+			opts[:align] ||= :center
+			{ kind: :top_cell, value:, **opts }.compact
 		end
 
 		def table(**options)
@@ -158,50 +166,65 @@ module UI
 		#-------------------------------------
 		# Common Regular FieldItemComponents
 		#-------------------------------------
-		def field(kind:, key: nil, value: nil, **opts)
-			{ kind:, key:, value: }.compact.merge(opts)
+
+		# Generic component builder. Use this for one-off cell kinds that
+		# don't deserve a dedicated method (radio_button, text_box, accordion,
+		# rich_text_area, steps, ...). Prefer the specific builders
+		# (normal_cell, side_cell, top_cell, gap, number_box, hidden_input,
+		# symbol, button, label, string, subtitle) for common kinds.
+		def field(kind:, value: nil, **opts)
+			{ kind:, value:, **opts }.compact
 		end
 
-		def gap(size = nil, cols: nil, rows: nil)
-			{ kind: :gap, size:, cols:, rows: }.compact
+		def gap(size = nil, **opts)
+			field(kind: :gap, size:, **opts)
 		end
 
-		def gap_row(size: 1, cols: 1, css: "text-xs")
-			[ { kind: :gap, size:, cols:, class: css }.compact ]
+		def gap_row(size: 1, cols: 1, class: "text-xs")
+			[ { kind: :gap, size:, cols:, class: }.compact ]
 		end
 
 		def hidden_input(key, value = nil, **opts)
-			{ kind: :hidden, key:, value:, **opts }.compact
+			field(kind: :hidden, key:, value:, **opts)
 		end
 
 		def icon(source, **opts)
 			return symbol(source[:symbol], source.except(:symbol), **opts) if source.is_a?(Hash) && source.key?(:symbol)
 
 			opts[:class] = iclass if (iclass = opts.delete(:iclass)).present?
-			{ kind: :icon, icon: source, **opts }
+			field(kind: :icon, icon: source, **opts)
 		end
 
 		def label(value, **opts)
-			{ kind: :label, value:, **opts }
+			field(kind: :label, value:, **opts)
 		end
 
-		def number_box(key:, value:, min: 0, max: 200, size: 1, align: :center, **opts)
-			{ kind: :number_box, key:, value:, min:, max:, size:, align:, **opts }
+		def number_box(key:, value:, min: 0, max: 200, size: 1, **opts)
+			opts[:align] ||= :center
+			field(kind: :number_box, key:, value:, min:, max:, size:, **opts)
 		end
 
-		def string(value, align: nil, cols: nil, rows: nil, **opts)
-			{ kind: :string, value:, align:, cols:, rows:, **opts }.compact
+		def select_collection(key:, options:, value: nil, **opts)
+			{ kind: :select_collection, key:, options:, value:, **opts }.compact
 		end
 
-		def subtitle(value, cols: nil, **opts)
-			{ kind: :subtitle, value:, cols:, **opts }.compact
+		def string(value, **opts)
+			field(kind: :string, value:, **opts)
+		end
+
+		def subtitle(value, **opts)
+			field(kind: :subtitle, value:, **opts)
 		end
 
 		# standardised symbol field definitions.
 		# f_opts: expects field options align:, cols:, rows:, class:
 		# s_opts are options for the symbol itself (namespace and such)
 		def symbol(concept, s_opts = {}, **f_opts)
-			{ kind: :symbol, symbol: UI.symbol_hash(concept, **s_opts), **f_opts }
+			field(kind: :symbol, symbol: UI.symbol_hash(concept, **s_opts), **f_opts)
+		end
+
+		def text_box(key:, value: nil, placeholder: nil, size: nil, **opts)
+			{ kind: :text_box, key:, value:, placeholder:, size:, **opts }.compact
 		end
 	end
 end

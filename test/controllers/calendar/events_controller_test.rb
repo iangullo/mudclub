@@ -237,6 +237,54 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 		assert_includes response.body, drill.description if drill.steps.empty?
 	end
 
+	# ─── Match outings ───────────────────────────────────────
+
+	test "PATCH update persists athlete outings at the correct quarter" do
+		# U14 team — one of the rulesets with :outings in DEFAULT_LIMITS
+		basketball = @team.sport.specific
+		cat = Category.create!(
+			age_group: "U14", sex: "mixed",
+			min_years: 12, max_years: 14,
+			rules: basketball.rules.enum[:u14],
+			sport: @team.sport
+		)
+		u14 = Team.create!(
+			club: @club, season: @team.season, category: cat,
+			division: @team.division, sport: @team.sport,
+			homecourt: @location, locked: false
+		)
+
+		# Athlete in that team
+		member = Membership.create!(
+			person: people(:bob), club: @club,
+			kind: :athlete, status: :active, joined_on: 1.month.ago.to_date
+		)
+		assignment = Assignment.create!(
+			membership: member, team: u14,
+			kind: :athlete, status: :active,
+			starts_on: 1.month.ago.to_date, number: "7"
+		)
+
+		# The match
+		match = Calendar::Event.create!(
+			club: @club, team: u14, kind: :match,
+			location: @location, start_time: Time.current, name: "Rival BC"
+		)
+		Calendar::Attendance.create!(event: match, assignment: assignment, status: :present)
+
+		# Submit outings — the shape the form produces for this team
+		patch club_team_event_path(@club, u14, match), params: {
+			event:   { kind: :match, stats_attributes: { "0" => {} } },
+			outings: { "#{assignment.id}_q1" => "1", "#{assignment.id}_q2" => "0" }
+		}
+
+		stat = match.stats.find_by(
+			kind: :athlete, athlete_id: assignment.id, period: 1, concept: 25
+		)
+		assert stat,     "outing must be stored at period 1, concept q1 (id 25)"
+		assert_equal 1,  stat.value
+	end
+
 	# ─── Destroy ─────────────────────────────────────────────
 
 	test "DELETE destroy removes event and redirects to team" do

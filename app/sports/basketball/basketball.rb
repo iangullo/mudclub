@@ -61,7 +61,49 @@ class Basketball < Sport
 	# Delegated PORO accessors
 	# --------------------------------------------------------------------------
 
-	def rules_limits = rules_config.rules_limits
+	# limits to be shown for rule sets defined in Basketball
+	def limit_fields
+		@limit_fields ||= [
+			{ key: :periods_regular,  group: :periods,  sub_group: :regular,
+				path: [ :periods, :regular ],  kind: :count,   label: term(:period, :short) },
+			{ key: :duration_regular, group: :periods,  sub_group: :regular,
+				path: [ :duration, :regular ], kind: :minutes, label: Stat.fld(:duration, :short) },
+			{ key: :periods_extra,    group: :periods,  sub_group: :extra,
+				path: [ :periods, :extra ],    kind: :count,   label: term(:overtime, :short) },
+			{ key: :duration_extra,   group: :periods,  sub_group: :extra,
+				path: [ :duration, :extra ],   kind: :minutes, label: Stat.fld(:duration, :short) },
+			{ key: :roster_max,       group: :roster,
+				path: [ :roster, :max ],       kind: :count,   label: Stat.fld(:max, :short) },
+			{ key: :roster_min,       group: :roster,
+				path: [ :roster, :min ],       kind: :count,   label: Stat.fld(:min, :short) },
+			{ key: :playing_max,      group: :playing,
+				path: [ :playing, :max ],      kind: :count,   label: Stat.fld(:max, :short) },
+			{ key: :playing_min,      group: :playing,
+				path: [ :playing, :min ],      kind: :count,   label: Stat.fld(:min, :short) },
+			{ key: :outings_first,    group: :outings,
+				path: [ :outings, :first ],    kind: :count,   label: t_path(:outings, :first) },
+			{ key: :outings_max,      group: :outings,
+				path: [ :outings, :max ],      kind: :count,   label: Stat.fld(:max, :short) },
+			{ key: :outings_min,      group: :outings,
+				path: [ :outings, :min ],      kind: :count,   label: Stat.fld(:min, :short) }
+		].freeze
+	end
+
+	def limit_groups
+		@limit_groups ||= {
+			periods: term(:period, :plural),
+			roster:  Team.fld(:roster),
+			playing: t_path(:outings, :playing),
+			outings: t_path(:outings, :quarter)
+		}.freeze
+	end
+
+	def limit_sub_groups
+		@limit_sub_groups ||= {
+			regular: t_path(:periods, :regular),
+			extra:   t_path(:periods, :extra)
+		}.freeze
+	end
 
 	# ── Match Presenters ─────────────────────────────────────
 
@@ -98,7 +140,6 @@ class Basketball < Sport
 	end
 
 	private
-		def rules_config      = @rules_config      ||= Rules::BasketballConfig.new(self)
 		def session_presenter = @session_presenter ||= Presenters::BasketballSession.new(self)
 
 		# Compatibility wrappers for private methods called via `send` in BasketballTest

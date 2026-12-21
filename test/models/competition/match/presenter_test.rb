@@ -26,7 +26,7 @@ class Competition::Match::PresenterTest < ActiveSupport::TestCase
 	test "roster_table uses outings when match_outings returns a config" do
 		e = persisted_match
 		e.presenter.send(:sport).define_singleton_method(:match_outings) { |_r| { total: 4 } }
-		e.presenter.define_singleton_method(:outings_table) { |*_args, **_kwargs| { rows: :outings } }
+		e.presenter.define_singleton_method(:outings_table) { |*_a, **_kw| { rows: :outings, controller: "outings" } }
 
 		assert_equal({ rows: :outings, controller: "outings" },
 		             e.presenter.roster_table(edit: false))

@@ -61,7 +61,7 @@ es:
           single: Periodo
           plural: Periodos
           short: Q
-        regular: Normal
+        regular: Normales
         extra: Extra
         values:
           tot: Partido completo

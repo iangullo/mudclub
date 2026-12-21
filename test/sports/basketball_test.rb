@@ -141,6 +141,30 @@ class BasketballTest < ActiveSupport::TestCase
 	# Rule limits & period counts
 	# ---------------------------------------------------------------
 
+	test "limit_fields covers every branch of DEFAULT_LIMITS" do
+		b = Basketball.new
+		branches = b.limit_fields.map { |f| f[:path].first }.uniq.sort
+		assert_equal %i[duration outings periods playing roster].sort, branches
+	end
+
+	test "rules_limits returns 3 header rows + one row per ruleset" do
+		b = Basketball.new
+		table = b.rules_limits
+		assert_equal b.rules.enum.count + 3, table.size,
+			"expected 3 header rows plus one per ruleset"
+		assert_equal b.fld(:rules), table.first.first[:value]
+	end
+
+	test "rules_limits fiba row renders correct duration and count values" do
+		b = Basketball.new
+		row = b.rules_limits.find { |r| r.first[:value] == b.t_path(:rules, :values, :fiba) }
+		# Order in limit_fields: periods_regular, duration_regular, periods_extra, duration_extra, ...
+		assert_equal 4,  row[1][:value]   # 4 regular periods
+		assert_equal 10, row[2][:value]   # 600s / 60 = 10 minutes
+		assert_equal 10, row[3][:value]   # 10 extra periods (overtime limit)
+		assert_equal 5,  row[4][:value]   # 300s / 60 = 5 minutes per OT
+	end
+
 	test "#match_periods is public (Sport delegates via public_send)" do
 		u14 = basketball.rules.enum[:u14]
 		assert_equal 4, basketball.match_periods(u14)
