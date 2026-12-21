@@ -261,12 +261,12 @@ module Concerns
 
 			# Member/Assignment notifications
 			def notify_status_change(_action)
-				# TODO
+					# TODO
 			end
 
 			# Audit recording
 			def record_status_change(_action, from:, to:)
-				# TODO
+					# TODO
 			end
 
 			# Unified state transition method
