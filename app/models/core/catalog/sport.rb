@@ -214,6 +214,39 @@ module Catalog
 				boxscore
 			].freeze
 
+			def self.columns_for(usage, only_pairs: false)
+				entries = where(usage:).reject { |e| e[:family] == :outings }
+				paired  = {}
+
+				entries.each do |entry|
+					next unless %i[made attempt].include?(entry[:kind])
+
+					label = entry[:pair_label] || entry.key.to_s.sub(/[ma]\z/, "").to_sym
+					paired[label] ||= { kind: :pair, label: }
+					paired[label][entry[:kind]] = entry.key
+					paired[label][:hide_mobile] = true if entry[:hide_mobile]
+					paired[label][:only]        = entry[:only] if entry[:only]
+				end
+
+				seen_pairs = Set.new
+				entries.filter_map do |entry|
+					if %i[made attempt].include?(entry[:kind])
+						label = entry[:pair_label] || entry.key.to_s.sub(/[ma]\z/, "").to_sym
+						next if seen_pairs.include?(label)
+
+						seen_pairs.add(label)
+						paired[label]
+					elsif !only_pairs
+						{
+							kind: :stat,
+							key: entry.key,
+							hide_mobile: entry[:hide_mobile],
+							only: entry[:only]
+						}.compact
+					end
+				end
+			end
+
 			CATALOG = {}.freeze
 		end
 	end

@@ -140,4 +140,9 @@ class Calendar::Event::Presenter
 
 		def notice(verb)  = Calendar::Event.msg(verb, kind: event.kind_label)
 		def notice_suffix = ": #{event.to_s(style: "notice")}"
+
+
+		def s_label(stat, short: true)
+			sport.statistics.val(stat, short ? :short : :label)
+		end
 end

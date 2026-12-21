@@ -213,6 +213,25 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 		pdf_context.pdf_subtitle(::Training::Task.fld(:remarks))
 	end
 
+	# --- athlete session stats handlers ---
+	def athlete_stats_form(athlete_id:)
+		stats = Stat.fetch(event_id: event.id, period: 0, athlete_id:)
+		key   = "#{athlete_id}_0_"
+		rows  = session_columns.select { |c| c[:only] != :show }.map do |col|
+			stat_form_row(key, stats, col)
+		end
+		[ *stat_header, *rows ]
+	end
+
+	def athlete_stats_show(athlete_id:)
+		stats = Stat.fetch(event_id: event.id, period: 0, athlete_id:, create: false)
+		Stat::Calculator.new(sport).recompute(event.id, athlete_id, stats)   # ← refresh computed rows first
+		rows = session_columns.select { |c| c[:only] != :edit }.map do |col|
+			stat_row(stats, col)
+		end
+		[ *stat_header, *rows ]
+	end
+
 	private
 		def copy_button(cal: nil)
 			{
@@ -224,8 +243,58 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 			}
 		end
 
+		def session_columns = sport.session_columns
+
 		def skill_label
 			sport&.term(:skill) || ::Training::Skill.label
+		end
+
+		def stat_header
+			res = [ [ item.gap, item.side_cell(sport.statistics.label(:plural), align: :middle, cols: 5) ] ]
+			res << [
+				item.gap,
+				item.top_cell(Stat.fld(:made, :short)),
+				item.label("/"),
+				item.top_cell(Stat.fld(:attempt, :short))
+			]
+			res
+		end
+
+		def stat_row(stats, col)
+			s_key = sport.statistics.enum[col[:made]]
+			a_key = sport.statistics.enum[col[:attempt]]
+			made  = Stat.fetch(concept: s_key, period: 0, stats:).first&.value.to_i
+			taken = Stat.fetch(concept: a_key, period: 0, stats:).first&.value.to_i
+			pctg  = taken.zero? ? "N/A" : (made * 100 / taken)
+			pcol  = pctg_color(taken, pctg)
+			[
+				item.gap,
+				sport.stat_label(s_label(col[:label])),
+				item.string(made,  align: :right, class: "border px-1 py-1"),
+				item.label("/"),
+				item.string(taken, align: :right, class: "border px-1 py-1"),
+				item.field(kind: :text, value: taken.zero? ? pctg : "#{pctg}%", align: :center, class: "align-middle text-#{pcol}")
+			]
+		end
+
+		def stat_form_row(key, stats, col)
+			k_made  = sport.statistics.enum[col[:made]]
+			k_taken = sport.statistics.enum[col[:attempt]]
+			[
+				item.gap,
+				sport.stat_label(s_label(col[:label])),
+				item.number_box(key: "#{key}#{k_made}",  value: Stat.fetch(concept: k_made,  stats:).first&.value.to_i, class: "shots-made border px-1 py-1",   align: :right, size: 1),
+				item.label("/"),
+				item.number_box(key: "#{key}#{k_taken}", value: Stat.fetch(concept: k_taken, stats:).first&.value.to_i, class: "shots-taken border px-1 py-1", align: :right, size: 1)
+			]
+		end
+
+		def pctg_color(taken, pctg)
+			return "gray-300"   if taken.zero?
+			return "red-900"    if pctg < 20
+			return "yellow-700" if pctg < 50
+			return "gray-700"   if pctg < 70
+			"green-700"
 		end
 
 		def workload_button(policy:, cal: nil, cols: 2, rows: 1, align: :center, css: "align-top")

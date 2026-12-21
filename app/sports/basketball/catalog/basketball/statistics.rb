@@ -36,8 +36,9 @@ module Catalog
 					id: 0,
 					family: :scoring,
 					kind: :time,
-					usage: %i[match reports boxscore],
+					usage: %i[match training reports boxscore],
 					editable: true,
+					hide_mobile: true,
 					minimum: 0,
 					maximum: 3960,
 					size: 2,
@@ -106,7 +107,8 @@ module Catalog
 					kind: :attempt,
 					size: 1,
 					components: %i[t2a t3a],
-					usage: %i[reports],
+					usage: %i[training reports],
+					only: :show,
 					editable: false,
 					minimum: 0
 				},
@@ -117,7 +119,8 @@ module Catalog
 					kind: :made,
 					size: 1,
 					components: %i[t2m t3m],
-					usage: %i[reports],
+					usage: %i[training reports],
+					only: :show,
 					editable: false,
 					minimum: 0
 				},
@@ -189,7 +192,7 @@ module Catalog
 					points: 2,
 					size: 1,
 					components: %i[tza tma],
-					usage: %i[match training reports boxscore],
+					usage: %i[match reports boxscore],
 					editable: true,
 					minimum: 0,
 					step: 1
@@ -202,7 +205,7 @@ module Catalog
 					points: 2,
 					size: 1,
 					components: %i[tzm tmm],
-					usage: %i[match training reports boxscore],
+					usage: %i[match reports boxscore],
 					editable: true,
 					minimum: 0,
 					step: 1
@@ -284,6 +287,7 @@ module Catalog
 					size: 1,
 					usage: %i[match training reports boxscore],
 					editable: true,
+					hide_mobile: true,
 					minimum: 0,
 					step: 1
 				},
@@ -295,6 +299,7 @@ module Catalog
 					size: 1,
 					usage: %i[match training reports boxscore],
 					editable: true,
+					hide_mobile: true,
 					minimum: 0,
 					step: 1
 				},
@@ -310,6 +315,7 @@ module Catalog
 					size: 1,
 					usage: %i[match training reports boxscore],
 					editable: true,
+					hide_mobile: true,
 					minimum: 0,
 					step: 1
 				},
@@ -321,6 +327,7 @@ module Catalog
 					size: 1,
 					usage: %i[match training reports boxscore],
 					editable: true,
+					hide_mobile: true,
 					minimum: 0,
 					step: 1
 				},
@@ -332,6 +339,7 @@ module Catalog
 					size: 1,
 					usage: %i[reports boxscore],
 					editable: true,
+					hide_mobile: true,
 					minimum: 0,
 					step: 1
 				},
@@ -358,6 +366,7 @@ module Catalog
 					size: 1,
 					usage: %i[reports boxscore],
 					editable: true,
+					hide_mobile: true,
 					minimum: 0,
 					step: 1
 				},

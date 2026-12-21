@@ -28,7 +28,7 @@ module EventsHelper
 
 	# fields to display athlete's stats for an event
 	def event_athlete_stats
-		@sport.athlete_training_stats_show(@event, athlete_id: @athlete.id)
+		@sport.presenter.athlete_stats_show(athlete_id: @athlete.id)
 	end
 
 	# FieldComponents for event attendance
@@ -78,7 +78,7 @@ module EventsHelper
 
 	# fields to display athlete's edit stats form for an event
 	def event_edit_athlete_stats
-		@sport.athlete_training_stats_form(@event, athlete_id: @athlete.id)
+		@event.presenter.athlete_stats_form(athlete_id: @athlete.id)
 	end
 
 	def event_form_data_options(event, title)

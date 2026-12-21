@@ -130,11 +130,21 @@ class BasketballTest < ActiveSupport::TestCase
 	# Regression — show_shooting_data / self.stats
 	# ---------------------------------------------------------------
 
-	test "#show_shooting_data reads via statistics catalog (regression)" do
-		stats = Stat.fetch(event_id: match.id, period: 0, athlete_id: assignment.id, create: false)
-		assert_nothing_raised do
-			basketball.send(:show_shooting_data, "FT", stats, :ftm, :fta)
-		end
+	test "#athlete_stats_show returns one row per session_columns entry" do
+		e     = persisted_session
+		frags = e.presenter.athlete_stats_show(athlete_id: assignment.id)
+		# 2 header rows + N pair rows (Total is show-mode so kept)
+		assert_equal 2 + basketball.session_columns.size, frags.size
+	end
+
+	test "session_columns covers usage: :training pairs in the catalog" do
+		b = basketball
+		column_keys = b.session_columns.flat_map { |c| [ c[:made], c[:attempt] ] }.sort
+		catalog_keys = b.statistics.where(usage: :training)
+											.select { |e| %i[made attempt].include?(e[:kind]) }
+											.map(&:key).sort
+		assert_equal catalog_keys, column_keys,
+			"session_columns must declare every :training-usage made/attempt pair"
 	end
 
 	# ---------------------------------------------------------------
@@ -248,18 +258,34 @@ class BasketballTest < ActiveSupport::TestCase
 
 	test "presenter stats header uses catalog labels" do
 		I18n.with_locale(:en) do
-			presenter = Presenters::BasketballMatch.new(basketball)
-			head      = presenter.send(:match_stats_header)
-			labels    = head.map { |f| f[:value] }.compact
+			head   = match.presenter.send(:match_stats_header)
+			labels = head.map { |f| f[:value] }.compact
 
 			assert_includes labels, "PTS"
 			assert_includes labels, "REB"
 		end
 	end
 
-	test "training s_label delegates to catalog val" do
+	test "athlete_stats_form uses number_box cells for pair attempts" do
+		e     = persisted_session
+		frags = e.presenter.athlete_stats_form(athlete_id: assignment.id)
+		boxes = frags.flatten.select { |f| f.is_a?(Hash) && f[:kind] == :number_box }
+		assert_equal 8, boxes.size, # 4 editable pairs × made + attempt (Total is only: :show)
+			"expected number_box per editable made/attempt cell"
+	end
+
+	test "stat_header labels made / attempt from core.stat" do
 		I18n.with_locale(:en) do
-			pres = Presenters::BasketballSession.new(basketball)
+			head   = persisted_session.presenter.send(:stat_header)
+			labels = head.flatten.select { |f| f.is_a?(Hash) && f[:kind] == :top_cell }.map { |f| f[:value] }
+			assert_includes labels, "M."
+			assert_includes labels, "A."
+		end
+	end
+
+	test "match s_label delegates to catalog val" do
+		I18n.with_locale(:en) do
+			pres = match.presenter
 			assert_equal "PTS", pres.send(:s_label, :pts)
 			assert_equal "Points", pres.send(:s_label, :pts, short: false)
 		end
@@ -389,4 +415,12 @@ class BasketballTest < ActiveSupport::TestCase
 		assert_equal 4, home.size
 		assert_equal 4, away.size
 	end
+
+	private
+		def persisted_session
+			@persisted_session ||= Calendar::Event.create!(
+				club: @club, team: @team, kind: :training,
+				location: @location, start_time: Time.current
+			).specific
+		end
 end

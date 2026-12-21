@@ -216,7 +216,15 @@ class Sport < ApplicationRecord
 	# --------------------------------------------------------------------------
 	# Delegated PORO operations (Stats, Scores, Fields)
 	# --------------------------------------------------------------------------
+	def match_columns
+		@match_columns ||= statistics.columns_for(:match).freeze
+	end
+
 	def match_score(event_id) = score_reader.match_score(event_id)
+
+	def session_columns
+		@session_columns ||= statistics.columns_for(:training, only_pairs: true).freeze
+	end
 
 	def stat_field(prefix, stats, stat, edit: false, hide_mobile: nil)
 		cell_builder.stat_field(prefix, stats, stat, edit:, hide_mobile:)
@@ -236,19 +244,10 @@ class Sport < ApplicationRecord
 	# delegation contract is: `Sport#foo` → `specific.foo`, and `specific.foo`
 	# is the terminal call. See `delegate_to_specific` for the guard.
 	# --------------------------------------------------------------------------
-	def athlete_training_stats_form(event, athlete_id:)
-		delegate_to_specific(:athlete_training_stats_form, event, athlete_id:)
-	end
-
-	def athlete_training_stats_show(event, athlete_id:)
-		delegate_to_specific(:athlete_training_stats_show, event, athlete_id:)
-	end
-
 	def default_rules(category) = delegate_to_specific(:default_rules, category)
 	def limit_fields            = delegate_to_specific(:limit_fields)
 	def limit_groups            = delegate_to_specific(:limit_groups)
 	def limit_sub_groops        = delegate_to_specific(:limit_sub_groups)
-	def match_columns           = delegate_to_specific(:match_columns)
 	def match_periods(rule)     = limits_for(rule)&.dig(:periods, :regular)
 
 	def match_outings(rule)
@@ -264,7 +263,7 @@ class Sport < ApplicationRecord
 		LimitsTable.new(specific).render(edit:)
 	end
 
-	def rules_options = rules.option_list
+	def rules_options   = rules.option_list
 
 	# --------------------------------------------------------------------------
 	# Formatting Helpers

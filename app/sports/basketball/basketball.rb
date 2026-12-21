@@ -105,43 +105,10 @@ class Basketball < Sport
 		}.freeze
 	end
 
-	# ── Match Presenters ─────────────────────────────────────
-
-	def match_columns
-		@match_columns ||= [
-			{ kind: :stat, key: :sec, hide_mobile: true },
-			{ kind: :stat, key: :pts, only: :show },
-			{ kind: :pair, made: :t2m, attempt: :t2a, label: :t2, hide_mobile: true },
-			{ kind: :pair, made: :t3m, attempt: :t3a, label: :t3, hide_mobile: true },
-			{ kind: :pair, made: :ftm, attempt: :fta, label: :ft, hide_mobile: true },
-			{ kind: :stat, key: :trb },
-			{ kind: :stat, key: :ast },
-			{ kind: :stat, key: :stl },
-			{ kind: :stat, key: :blk },
-			{ kind: :stat, key: :to },
-			{ kind: :stat, key: :pfc }
-	].freeze
-	end
-
-	# ── Training Presenters ──────────────────────────────────
-	def athlete_training_stats_show(event, athlete_id:)
-		session_presenter.show(event, athlete_id:)
-	end
-
-	def athlete_training_stats_form(event, athlete_id:)
-		session_presenter.form(event, athlete_id:)
-	end
-
 	def default_settings
 		generic_settings.deep_merge(
 			scoring: { sets: false, points: :pts },
 			limits:  DEFAULT_LIMITS
 		)
 	end
-
-	private
-		def session_presenter = @session_presenter ||= Presenters::BasketballSession.new(self)
-
-		# Compatibility wrappers for private methods called via `send` in BasketballTest
-		def show_shooting_data(...)  = session_presenter.send(:show_shooting_data, ...)
 end

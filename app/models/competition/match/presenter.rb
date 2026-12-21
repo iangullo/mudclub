@@ -322,10 +322,6 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 			end
 		end
 
-		def s_label(stat, short: true)
-			sport.statistics.val(stat, short ? :short : :label)
-		end
-
 		def stats_table(edit: false, cal: nil, rdx: nil)
 			title   = match_stats_header(edit:)
 			rows    = []

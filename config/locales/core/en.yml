@@ -182,10 +182,14 @@ en:
         plural: Statistics
         short: Stat.
       fields:
+        attempt: Attempted
+        attempt_short: "A."
         avg: Average
         avg_short: Avg.
         duration: Duration
         duration_short: Dur.
+        made: Made
+        made_short: "M."
         max: Maximum
         max_short: Máx.
         min: Minimum
@@ -194,6 +198,8 @@ en:
         number_short: "#"
         qty: Quantity
         qty_short: Qty.
+        time: Time
+        time_short: T.
         total: Total
         total_short: Tot.
       messages:

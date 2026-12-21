@@ -183,10 +183,14 @@ es:
         plural: Estadísticas
         short: Estad.
       fields:
+        attempt: Intentos
+        attempt_short: "I."
         avg: Media
         avg_short: Med.
         duration: Duración
         duration_short: Dur.
+        made: Convertidos
+        made_short: "C."
         max: Máximo
         max_short: Máx.
         min: Mínimo
@@ -195,6 +199,8 @@ es:
         number_short: Nº
         qty: Cantidad
         qty_short: Cant.
+        time: Tiempo
+        time_short: T.
         total: Total
         total_short: Tot.
       messages:
