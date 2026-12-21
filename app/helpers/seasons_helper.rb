@@ -15,18 +15,22 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/seasons_helper.rb
+# ================================================
+# View helpers for season pages
+# ================================================
 module SeasonsHelper
 	# return HeaderComponent @fields for forms
 	def season_form(title:, cols: nil)
-		res = season_title(title:, cols:)
+		res = season_header(title:, cols:)
 		res << [ { kind: :subtitle, value: @season.name } ]
 		res << [
-			label_item(Calendar::I18n.fld(:start), align: :right),
+			item.label(Calendar::I18n.fld(:start), align: :right),
 			{ kind: :date_box, key: :start_date, s_year: 2020, value: @season.start_date }
 		]
 		res << [
-			label_item(Calendar::I18n.fld(:end), align: :right),
+			item.label(Calendar::I18n.fld(:end), align: :right),
 			{ kind: :date_box, key: :end_date, s_year: 2020, value: @season.end_date }
 		]
 		res
@@ -39,7 +43,7 @@ module SeasonsHelper
 			{ kind: :normal, value: Team.label(:plural), align: :center },
 			{ kind: :normal, value: Membership.kind_label(:athlete, :short), align: :center }
 		]
-		title << normal_button({ kind: :add, url: new_season_path(rdx: @rdx), frame: :modal }) if @policy.new?
+		title << item.button({ kind: :add, url: new_season_path(rdx: @rdx), frame: :modal }) if @policy.new?
 
 		rows = Array.new
 		seasons.each do |season|
@@ -47,7 +51,7 @@ module SeasonsHelper
 			row[:items] << { kind: :normal, value: season.name, align: :center }
 			row[:items] << { kind: :normal, value: season.teams.count, align: :center }
 			row[:items] << { kind: :normal, value: Assignment.where(team: season.teams).of_kind(:athlete).uniq.count, align: :center }
-			row[:items] << normal_button({ kind: :delete, url: row[:url], name: season.to_s }) if @policy.destroy?
+			row[:items] << item.button({ kind: :delete, url: row[:url], name: season.to_s }) if @policy.destroy?
 			rows << row
 		end
 		{ title:, rows: }
@@ -55,14 +59,14 @@ module SeasonsHelper
 
 	# return HeaderComponent @fields for forms
 	def season(cols: nil)
-		res = season_title(title: @season.label, cols:)
+		res = season_header(title: @season.label, cols:)
 		res << [ { kind: :subtitle, value: @season.name } ]
 		res << [
-			label_item(Calendar::I18n.fld(:start), align: :right),
+			item.label(Calendar::I18n.fld(:start), align: :right),
 			{ kind: :text, value: @season.start_date }
 		]
 		res << [
-			label_item(Calendar::I18n.fld(:end), align: :right),
+			item.label(Calendar::I18n.fld(:end), align: :right),
 			{ kind: :text, value: @season.end_date }
 		]
 		res
@@ -70,7 +74,7 @@ module SeasonsHelper
 
 
 	# return icon and top of HeaderComponent
-	def season_title(icon: symbol_hash(:calendar), title:, cols: nil)
-		title_start(icon:, title:, cols:)
+	def season_header(icon: symbol_hash(:calendar), title:, cols: nil)
+		UI.header_start(icon:, title:, cols:)
 	end
 end

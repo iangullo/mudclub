@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Managament of MudClub server seasons
+
+# app/controllers/core/seasons_controller.rb
+# ================================================
+# Management of MudClub server seasons
+# ================================================
 class SeasonsController < ApplicationController
 	before_action :set_season, only: [ :index, :show, :edit, :update, :destroy ]
 
@@ -27,7 +30,7 @@ class SeasonsController < ApplicationController
 
 		@seasons = Season.real
 		page  = paginate(@seasons, 1.6)	# paginate results
-		title = helpers.season_title(icon: Server.server_logo, title: Season.label(:plural))
+		title = helpers.season_header(icon: Server.server_logo, title: Season.label(:plural))
 		table = helpers.season_table(seasons: page)
 		create_index(title:, table:, page:, retlnk: server_path)
 	end

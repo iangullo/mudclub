@@ -15,7 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/registrations_helper.rb
+# ================================================
+# View helpers to handle registrations
+# ================================================
 module RegistrationsHelper
 	def registration_header(registration = @registration, action: :show)
 		icon     = registration.club&.logo
@@ -25,10 +29,10 @@ module RegistrationsHelper
 			"#{@team} - #{@team.season.name}" :
 			registration.kind_label
 
-		header = title_start(icon:, title:, subtitle:)
+		header = UI.header_start(icon:, title:, subtitle:)
 		header[1].last[:cols] = 3
 		header[0] += [
-			gap_item,
+			item.gap,
 			participation_status_field(registration)
 		]
 
@@ -37,10 +41,10 @@ module RegistrationsHelper
 
 	# fields to show when looking a registration request
 	def registration_show_header(registration = @registration)
-		fields = person_show_title(registration, title: Registration.fld(:candidate))
+		fields = person_show_header(registration, title: Registration.fld(:candidate))
 		fields[3][1][:cols] = 2
-		fields[4][0] = gap_item
-		fields << [ label_item(Relationship.kind_label(:guardian, :plural), cols: 3) ] if registration.candidate.minor?
+		fields[4][0] = item.gap
+		fields << [ item.label(Relationship.kind_label(:guardian, :plural), cols: 3) ] if registration.candidate.minor?
 		fields
 	end
 
@@ -48,7 +52,7 @@ module RegistrationsHelper
 		fields = []
 
 		fields << [
-			normal_button({ kind: :link, symbol: symbol_hash(:document, size: "25x25"), url: rails_blob_path(registration&.send(:payment_terms), disposition: "attachment"), label: Document.kind_label(:payment_terms) }, cols: 3)
+			item.button({ kind: :link, symbol: symbol_hash(:document, size: "25x25"), url: rails_blob_path(registration&.send(:payment_terms), disposition: "attachment"), label: Document.kind_label(:payment_terms) }, cols: 3)
 		] if registration.payment_terms.attached?
 
 		unless registration.guardian1.blank?
@@ -56,7 +60,7 @@ module RegistrationsHelper
 			fields += person_summary_fields(registration.guardian2, prepend_gap: true) if registration.guardian2
 		end
 		unless registration.requester_kind == "self" || registration.requester.blank? || registration.requester == registration.guardian1
-			fields << [ label_item(registration.fld(:requester), cols: 3) ]
+			fields << [ item.label(registration.fld(:requester), cols: 3) ]
 			fields += person_summary_fields(registration.requester, prepend_gap: true)
 		end
 		fields
@@ -64,7 +68,7 @@ module RegistrationsHelper
 
 	#
 	def registration_form_header(registration = @registration, action: :edit)
-		person_form_title(
+		person_form_header(
 			registration,
 			icon: registration.candidate.picture,
 			title: registration.act(action),
@@ -84,12 +88,12 @@ module RegistrationsHelper
 		club   = @team&.club || @club
 		fields << [
 			# TODO: SPAN OF FIRST FIELD IS WIDER THAN INTENDED FOR SOME UNKNOWN REASON
-			symbol_item(:team, { title: Team.label }, align: :right),
+			item.symbol(:team, { title: Team.label }, align: :right),
 			{ kind: :select_box, key: :requested_team_id, options: club&.open_team_list, value: @team&.id },
-			hidden_input(:kind, registration.kind || @kind)
+			item.hidden_input(:kind, registration.kind || @kind)
 		]
 
-		fields.last << hidden_input(:token, @token) if @token
+		fields.last << item.hidden_input(:token, @token) if @token
 
 		fields += registration_message_fields(action:, cols: 2)
 
@@ -99,9 +103,9 @@ module RegistrationsHelper
 			payment_form = registration.payment_terms.attached? ? registration.payment_terms : nil
 			fields += [
 				[
-					normal_button({ kind: :link, symbol: symbol_hash(:document, size: "25x25"), url: rails_blob_path(doc.file, disposition: "attachment"), label: doc.kind_label }, cols: 3)
+					item.button({ kind: :link, symbol: symbol_hash(:document, size: "25x25"), url: rails_blob_path(doc.file, disposition: "attachment"), label: doc.kind_label }, cols: 3)
 				],
-				[ upload_button(:payment_terms, doc.kind_label, payment_form, cols: 3) ]
+				[ item.upload_button(:payment_terms, doc.kind_label, payment_form, cols: 3) ]
 			]
 		end
 
@@ -116,7 +120,7 @@ module RegistrationsHelper
 			key       = :message
 			value     = nil
 			mandatory = { length: 3 }
-			res << [ label_item(Registration.act(action)) ]
+			res << [ item.label(Registration.act(action)) ]
 		when :edit, :create, :new
 			key       = :remarks
 			value     = registration.remarks
@@ -181,9 +185,9 @@ module RegistrationsHelper
 			label:, value:, url:, frame:, flip:, data: }
 	end
 
-	def my_registrations_title
+	def my_registrations_header
 		key = user_signed_in? ? :my_registrations_signed : :my_registrations_anonymous
-		title_start(icon: { concept: :registration }, title: Registration.act(key))
+		UI.header_start(icon: { concept: :registration }, title: Registration.act(key))
 	end
 
 	def my_registrations_empty
@@ -215,7 +219,7 @@ module RegistrationsHelper
 
 			if @policy.new?
 				url = new_path_for(@team || @club, :registration, kind: :athlete)
-				header << normal_button({ kind: :add, url:, frame: :modal })
+				header << item.button({ kind: :add, url:, frame: :modal })
 			end
 
 			header
@@ -227,7 +231,7 @@ module RegistrationsHelper
 			registrations.each do |reg|
 				row = { url: path_for(reg), items: [] }
 				if @clubs
-					row[:items] << icon_item(reg.club.logo, title: reg.club.nick, align: :center)
+					row[:items] << item.icon(reg.club.logo, title: reg.club.nick, align: :center)
 				end
 
 				row[:items] << { kind: :normal, value: reg.requested_team ? reg.requested_team.name : "-" }
@@ -235,7 +239,7 @@ module RegistrationsHelper
 				row[:items] += [
 					{ kind: :normal, value: reg.kind_label },
 					{ kind: :normal, value: "#{reg.candidate.name} #{reg.candidate.surname}" },
-					symbol_item(
+					item.symbol(
 						:status,
 						{
 							variant: reg.status.to_sym,
@@ -268,9 +272,9 @@ module RegistrationsHelper
 				{
 					url:   available ? path_for(reg, token:) : "#",
 					items: [
-						icon_item(reg.club&.logo, title: reg.club&.nick, align: :center),
+						item.icon(reg.club&.logo, title: reg.club&.nick, align: :center),
 						{ kind: :normal, value: reg.requested_team&.name || "—" },
-						symbol_item(:status,
+						item.symbol(:status,
 												{ variant: reg.status.to_sym, title: reg.status_label },
 												align: :center),
 						{ kind: :normal, value: date_string(reg.created_at), align: :center }

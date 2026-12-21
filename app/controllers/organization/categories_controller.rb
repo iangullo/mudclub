@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Managament of MudClub server sport categories
+
+# app/controllers/organization/categories_controller.rb
+# ================================================
+# Management of MudClub server sport categories
+# ================================================
 class CategoriesController < ApplicationController
 	before_action :set_sport
 	before_action :set_category, only: %i[ show edit update destroy ]

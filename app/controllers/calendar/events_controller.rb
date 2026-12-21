@@ -50,7 +50,7 @@ class Calendar::EventsController < ApplicationController
 
 		respond_to do |format|
 			format.html do
-				@title    = create_fields(helpers.event_index_title(team: @team, season:))
+				@title    = create_fields(helpers.event_index_header(team: @team, season:))
 				@calendar = CalendarComponent.new(anchor:, obj:, start_date:, user: current_user, create_url: new_event_path)
 				zerolnk   = (@team ? club_team_path(@team.club, @team) : club_path(@club, season_id: season&.id))
 				@submit   = create_submit(close: :back, submit: nil, retlnk: back_link(default: zerolnk))

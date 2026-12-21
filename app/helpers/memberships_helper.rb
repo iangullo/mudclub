@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/memberships_helper.rb
+# ================================================
 # View helpers for MudClub Membership views
+# ================================================
 module MembershipsHelper
 	# return title for @people TableComponent
 	def memberships_table(members:)
@@ -26,17 +29,17 @@ module MembershipsHelper
 	def membership_details_fields(member)
 		fields = [
 			[
-				label_item(member.label, align: :center),
-				gap_item,
-				label_item("#{member.fld(:joined_on, :short)}: ", align: :left),
+				item.label(member.label, align: :center),
+				item.gap,
+				item.label("#{member.fld(:joined_on, :short)}: ", align: :left),
 				{ kind: :string, value: date_string(member.joined_on), align: :left, class: "items-center" }
 			]
 		]
 
 		if member.left_on
 			fields <<	[
-				gap_item(cols: 2),
-				label_item("#{member.fld(:left_on, :short)}: ", align: :left),
+				item.gap(cols: 2),
+				item.label("#{member.fld(:left_on, :short)}: ", align: :left),
 				{ kind: :string, value: date_string(member.left_on), align: :left, class: "items-center" }
 			]
 		end
@@ -46,15 +49,15 @@ module MembershipsHelper
 	def membership_show_fields(member)
 		m_fields = []
 		if member.notes?
-			m_fields << [ label_item("#{member.fld(:notes)}:", align: :right, class: "text-right") ]
+			m_fields << [ item.label("#{member.fld(:notes)}:", align: :right, class: "text-right") ]
 			m_fields << [ { kind: :text_field, value: member.notes, align: :left } ]
 		end
-		m_fields <<	[	label_item("#{Assignment.label(:plural)}:")	]
+		m_fields <<	[	item.label("#{Assignment.label(:plural)}:")	]
 		m_fields
 	end
 
-	def membership_form_title(member, action)
-		person_form_title(
+	def membership_form_header(member, action)
+		person_form_header(
 			member,
 			icon: member.picture,
 			title: Membership.act(action.to_sym),
@@ -64,10 +67,10 @@ module MembershipsHelper
 
 	def membership_form_fields(member)
 	[
-		[ label_item(Membership.fld(:notes)) ],
+		[ item.label(Membership.fld(:notes)) ],
 		[
 			{ kind: :rich_text_area, key: :notes, cols: 3 },
-			hidden_input(:kind, member.kind)
+			item.hidden_input(:kind, member.kind)
 		]
 	]
 	end

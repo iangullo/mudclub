@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Managament of MudClub server users
+
+# app/controllers/core/users_controller.rb
+# ================================================
+# Management of MudClub server users
+# ================================================
 class UsersController < ApplicationController
 	include Filterable
 	include PersonBearingController
@@ -31,7 +34,7 @@ class UsersController < ApplicationController
 		@search = (params[:search].presence || session.dig("user_filters", "search"))
 		@users  = User.search(@search, current_user)
 		page    = paginate(@users, 1.9)	# paginate results
-		title   = helpers.person_title(title: User.label(:plural), icon: { concept: "user", options: { size: "50x50" } })
+		title   = helpers.person_header(title: User.label(:plural), icon: { concept: "user", options: { size: "50x50" } })
 		title  << [ { kind: :search_text, key: :search, value: @search, url: users_path(rdx: @rdx) } ]
 		table   = helpers.user_table(users: page)
 		create_index(title:, table:, page:, retlnk: server_path)
@@ -157,7 +160,7 @@ class UsersController < ApplicationController
 		@policy = check_policy!(UserPolicy, record: @user, club: @club)
 
 		@u_acts  = scoped_user_actions
-		@fields  = create_fields(helpers.user_actions_title)
+		@fields  = create_fields(helpers.user_actions_header)
 		@actions = create_fields(helpers.user_actions_table)
 		@submit  = create_submit(submit: helpers.user_actions_clear, frame: :modal)
 	end
@@ -225,7 +228,7 @@ class UsersController < ApplicationController
 
 		def prepare_form(action)
 			title     = User.act(action == :new ? :create : action)
-			@header   = create_fields(helpers.user_form_title(title:))
+			@header   = create_fields(helpers.user_form_header(title:))
 			@role     = create_fields(helpers.user_form_role)
 			@k_fields = create_fields(helpers.user_form_pass) if action == :new
 			@submit   = create_submit

@@ -216,8 +216,7 @@ class Sport < ApplicationRecord
 	# --------------------------------------------------------------------------
 	# Delegated PORO operations (Stats, Scores, Fields)
 	# --------------------------------------------------------------------------
-	def label_item(value, **opts) = cell_builder.label_item(value, **opts)
-	def match_score(event_id)     = score_reader.match_score(event_id)
+	def match_score(event_id) = score_reader.match_score(event_id)
 
 	def stat_field(prefix, stats, stat, edit: false, hide_mobile: nil)
 		cell_builder.stat_field(prefix, stats, stat, edit:, hide_mobile:)

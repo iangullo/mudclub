@@ -15,7 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/server_helper.rb
+# ================================================
+# View helpers for server pages
+# ================================================
 module ServerHelper
 	#---------------------------------------------------------
 	# fields for "server" pages
@@ -23,24 +27,24 @@ module ServerHelper
 	# title fields for admin pages
 	def server_header(icon: Server.server_logo, subtitle: Server.server_name, form: false)
 		if form
-			header = title_start(icon:, title: Server.act(:edit), cols: 4)
+			header = UI.header_start(icon:, title: Server.act(:edit), cols: 4)
 			header << [ { kind: :text_box, key: :server_name, value: subtitle, size: 27, placeholder: Person.fld(:name), mandatory: { length: 3 }, cols: 4 } ]
 		else
-			title_start(icon:, title: Server.label, subtitle:)
+			UI.header_start(icon:, title: Server.label, subtitle:)
 		end
 	end
 
 	def server_show_fields
 		[
 			[
-				normal_button({ kind: :jump, symbol: symbol_hash(:icon, namespace: "sport"), url: sports_path(rdx: 0), label: Sport.label(:plural) }, align: :center),
-				normal_button({ kind: :jump, symbol: :rivals, url: clubs_path(rdx: 0), label: Club.label(:plural) }, align: :center),
-				normal_button({ kind: :jump, symbol: :calendar, url: seasons_path(rdx: 0), label: Season.label(:plural) }, align: :center)
+				item.button({ kind: :jump, symbol: symbol_hash(:icon, namespace: "sport"), url: sports_path(rdx: 0), label: Sport.label(:plural) }, align: :center),
+				item.button({ kind: :jump, symbol: :rivals, url: clubs_path(rdx: 0), label: Club.label(:plural) }, align: :center),
+				item.button({ kind: :jump, symbol: :calendar, url: seasons_path(rdx: 0), label: Season.label(:plural) }, align: :center)
 			],
 			[
-				normal_button({ kind: :jump, symbol: :user, url: users_path(rdx: 0), label: User.label(:plural) }, align: :center),
-				normal_button({ kind: :jump, symbol: :actions, url: log_server_path(rdx: 2), label: UserAction.label(:short) }, align: :center),
-				normal_button({ kind: :jump, symbol: :settings, url: edit_server_path(rdx: 0), label: Server.act(:configure), frame: :modal }, align: :center)
+				item.button({ kind: :jump, symbol: :user, url: users_path(rdx: 0), label: User.label(:plural) }, align: :center),
+				item.button({ kind: :jump, symbol: :actions, url: log_server_path(rdx: 2), label: UserAction.label(:short) }, align: :center),
+				item.button({ kind: :jump, symbol: :settings, url: edit_server_path(rdx: 0), label: Server.act(:configure), frame: :modal }, align: :center)
 			]
 		]
 	end
@@ -69,10 +73,10 @@ module ServerHelper
 	# title for "about MudClub.." view
 	def server_about_header
 		build = "(#{Server.fld(:build)}#{BUILD})"
-		res   = title_start(icon: "mudclub.svg", title: server_about_version)
+		res   = UI.header_start(icon: "mudclub.svg", title: server_about_version)
 		res  += [
 			[ { kind: :string, value: build, class: "text-sm text-gray-500" } ],
-			[ normal_button({ kind: :link, label: Server.fld(:about), url: "https://github.com/iangullo/mudclub/wiki", tab: true }, cols: 2) ]
+			[ item.button({ kind: :link, label: Server.fld(:about), url: "https://github.com/iangullo/mudclub/wiki", tab: true }, cols: 2) ]
 		]
 	end
 
@@ -85,7 +89,7 @@ module ServerHelper
 			[ { kind: :string, value: bulletize(Server.fld(:info_4)) } ],
 			[ { kind: :string, value: bulletize(Server.fld(:info_5)) } ],
 			[ { kind: :string, value: bulletize(Server.fld(:info_6)) } ],
-			gap_row,
+			item.gap_row,
 			[ copyright_item ],
 			[ { kind: :string, value: Server.fld(:published), align: :right, class: "text-xs text-gray-500" } ]
 		]
@@ -139,10 +143,10 @@ module ServerHelper
 
 		def server_visibility_section
 			[
-				[ gap_item(2),
+				[ item.gap(2),
 					{ kind: :label_checkbox, key: :public_clubs_enabled,
 						label: Server.fld(:public_clubs_enabled), cols: 4 } ],
-				[ gap_item(2),
+				[ item.gap(2),
 					{ kind: :label_checkbox, key: :public_directory_enabled,
 						label: Server.fld(:public_directory_enabled), cols: 4 } ]
 			]
@@ -217,7 +221,7 @@ module ServerHelper
 			value = Server.settings[key]
 			label = Server.fld(key) if kind == :label_checkbox
 			[
-				symbol ? symbol_item(symbol, { size: "25x25", css: "ml-2" }) : gap_item,
+				symbol ? item.symbol(symbol, { size: "25x25", css: "ml-2" }) : item.gap,
 				{ kind:, key:, label:, value:, placeholder:, size: }
 			]
 		end

@@ -15,7 +15,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
 # app/controllers/core/teams_controller.rb
 # ================================================
 # Handle requests for Team resources
@@ -65,7 +65,7 @@ class TeamsController < ApplicationController
 		w_l = @team.win_loss
 		if w_l[:won] > 0 || w_l[:lost] > 0
 			wlstr = "(#{w_l[:won]}#{Competition::Match.fld(:won)} - #{w_l[:lost]}#{Competition::Match.fld(:lost)})"
-			title << [ helpers.gap_item, { kind: :text, value: wlstr } ]
+			title << [ UI::Item.gap, { kind: :text, value: wlstr } ]
 		end
 		@title  = create_fields(title)
 		coaches = helpers.team_coaches
@@ -361,7 +361,7 @@ class TeamsController < ApplicationController
 		# reused across different views
 		def icon_subtitle(icon, label, namespace: "common")
 			[
-				helpers.symbol_item(icon, { namespace: }, size: "30x30", align: "right", css: "mr-1"),
+				UI::Item.symbol(icon, { namespace: }, size: "30x30", align: "right", css: "mr-1"),
 				{ kind: :side_cell, value: label, align: "left" }
 			]
 		end

@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/controllers/participation/application_controller.rb
+# ================================================
 # Core shared controller methods
+# ================================================
 class ApplicationController < ActionController::Base
 	# Prevent POST/PUT/DELETE probes to unknown paths from raising CSRF exceptions
 	skip_forgery_protection only: :render_not_found
@@ -410,7 +413,7 @@ class ApplicationController < ActionController::Base
 		end
 
 		def prepare_person_bearing_merge(obj, candidates, attrs, current_person: :default)
-			@header       = create_fields(helpers.person_show_title(obj, id_pic: false))
+			@header       = create_fields(helpers.person_show_header(obj, id_pic: false))
 			@merge_fields = create_fields(helpers.person_merge_fields(obj, candidates, attrs, current_person:))
 			@submit       = create_submit
 		end

@@ -15,20 +15,24 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/users_helper.rb
+# ================================================
+# View helpers to handle users
+# ================================================
 module UsersHelper
 	# fields to show when looking a user profile
 	def user_show
-		res = person_show_title(@user)
+		res = person_show_header(@user)
 		res.pop
 		res[3][1] = user_roles(@user)
 		unless @u_acts.blank?
-			res.last << normal_button(
+			res.last << item.button(
 				{ kind: :link, symbol: user_actions_symbol, url: actions_user_path, label: UserAction.label(:short), frame: :modal }
 			)
 		end
 		if current_user == @user	# only allow current user to change his own password
-			res[2] <<	normal_button(
+			res[2] <<	item.button(
 				{ kind: :link, symbol: :key, label: UI::Action.act(:change), url: edit_user_registration_path(rdx: @rdx), frame: :modal, d_class: "inline-flex align-middle m-1 text-sm", flip: true },
 				align: :right
 			)
@@ -40,10 +44,10 @@ module UsersHelper
 	def user_roles(user = current_user, table: false)
 		roles =[]
 
-		roles << symbol_item("website", { title: I18n.t("role.admin") }) if user.admin?
-		roles << symbol_item(:board_member, { title: Membership.kind_label(:board_member) }) if user.is_board_member?
-		roles << symbol_item(:coach, { namespace: "sport", title: Sport.term(:coach) }) if user.is_coach?
-		roles << symbol_item(:athlete, { namespace: "sport", title: Sport.term(:athlete) }) if user.is_athlete?
+		roles << item.symbol("website", { title: I18n.t("role.admin") }) if user.admin?
+		roles << item.symbol(:board_member, { title: Membership.kind_label(:board_member) }) if user.is_board_member?
+		roles << item.symbol(:coach, { namespace: "sport", title: Sport.term(:coach) }) if user.is_coach?
+		roles << item.symbol(:athlete, { namespace: "sport", title: Sport.term(:athlete) }) if user.is_athlete?
 		res = { kind: :roles, symbols: roles, align: :center }
 		if table	# only interested in these 3 icons
 			res[:class] = "border"
@@ -56,7 +60,7 @@ module UsersHelper
 	#----------------------------------------------
 	# Field definitions for person forms
 	#----------------------------------------------
-	def user_form_title(user: @user, icon: user&.picture, title:, cols: 2)
+	def user_form_header(user: @user, icon: user&.picture, title:, cols: 2)
 		person  = user.person
 		l_name  = Person.fld(:name)
 		l_surn  = Person.fld(:surname)
@@ -64,7 +68,7 @@ module UsersHelper
 		l_email = Person.fld(:email)
 		m_email = { length: 7 }
 
-		res = person_title(title:, icon:, rows: 3, cols:, form: true)
+		res = person_header(title:, icon:, rows: 3, cols:, form: true)
 		res += [
 			[
 				{ kind: :text_box, key: :name, value: person&.name, placeholder: l_name, cols: 2, mandatory: { length: 2 } }
@@ -73,11 +77,11 @@ module UsersHelper
 				{ kind: :text_box, key: :surname, value: person&.surname, placeholder: l_surn, cols: 2, mandatory: { length: 2 } }
 			],
 			[
-				symbol_item(:email, { type: :button, title: l_email }, align: :right),
+				item.symbol(:email, { type: :button, title: l_email }, align: :right),
 				{ kind: :email_box, key: :email, value: person&.email, placeholder: l_email, mandatory: m_email, size: 17  }
 			],
 			[
-				symbol_item(:user, { title: l_nick }, align: :right),
+				item.symbol(:user, { title: l_nick }, align: :right),
 				{ kind: :text_box, key: :nick, size: 8, value: person&.nick, placeholder: l_nick }
 			]
 		]
@@ -88,15 +92,15 @@ module UsersHelper
 	def user_form_pass
 		[
 			[
-				symbol_item(:key),
+				item.symbol(:key),
 				{ kind: :password_box, key: :password, placeholder: User.fld(:password), mandatory: { length: 8 } }
 			],
 			[
-				symbol_item(:key),
+				item.symbol(:key),
 				{ kind: :password_box, key: :password_confirmation, placeholder: I18n.t("password.confirm"), mandatory: { length: 8 } }
 			],
 			[
-				gap_item,
+				item.gap,
 				{ kind: :text, value: I18n.t("password.confirm_label"), cols: 2, class: "text-xs" }
 			]
 		]
@@ -106,28 +110,28 @@ module UsersHelper
 	def user_form_role
 		res = [
 			[
-				symbol_item(:key, { title: User.fld(:profile) }),
+				item.symbol(:key, { title: User.fld(:profile) }),
 				{ kind: :select_box, align: :left, key: :role, options: User.role_list, value: @user.role }
 			]
 		]
-		res.last <<	gap_item
-		res.last << symbol_item(:locale, { title: UI::Locale.label })
+		res.last <<	item.gap
+		res.last << item.symbol(:locale, { title: UI::Locale.label })
 		res.last << { kind: :select_box, align: :center, key: :locale, options: User.locale_list, value: @user.locale }
-		res.last << hidden_input(:rdx, @rdx) if @rdx
+		res.last << item.hidden_input(:rdx, @rdx) if @rdx
 		res
 	end
 
 	# return user_actions TableComponent
-	def user_actions_title
-		res  = title_start(title: @user.person.s_name, icon: user_actions_symbol)
+	def user_actions_header
+		res  = UI.header_start(title: @user.person.s_name, icon: user_actions_symbol)
 		res << [ { kind: :subtitle, value: UserAction.label(:short) } ]
 	end
 
 	# return user_actions TableComponent
 	def user_actions_table(actions = @u_acts)
 		res = [ [
-			topcell_item(Calendar::I18n.fld(:date)),
-			topcell_item(Training::Drill.fld(:description))
+			item.top_cell(Calendar::I18n.fld(:date)),
+			item.top_cell(Training::Drill.fld(:description))
 		] ]
 			actions&.each { |u_act|
 			res << [
@@ -160,17 +164,17 @@ module UsersHelper
 			{ kind: :normal, value: Person.fld(:contact), align: :center },
 			{ kind: :normal, value: I18n.t("user.last_in"), align: :center }
 		]
-		title << normal_button({ kind: :add, url: new_user_path(rdx: @rdx), frame: :modal }) if @policy.new?
+		title << item.button({ kind: :add, url: new_user_path(rdx: @rdx), frame: :modal }) if @policy.new?
 
 		rows = Array.new
 		users.each { |user|
 			row = { url: path_for(user, search: @search), items: [] }
-			row[:items] << (user.active? ? icon_item(user.scope_logo) : symbol_item("no"))
+			row[:items] << (user.active? ? item.icon(user.scope_logo) : item.symbol("no"))
 			row[:items] << { kind: :normal, value: user.s_name }
 			row[:items] << user_roles(user, table: true).first
 			row[:items] << { kind: :contact, phone: user.person.phone, email: user.person.email }
 			row[:items] << { kind: :normal, value: user.last_sign_in_at&.to_date, align: :center }
-			row[:items] << normal_button({ kind: :delete, url: row[:url], name: user.s_name }) if @policy.destroy?
+			row[:items] << item.button({ kind: :delete, url: row[:url], name: user.s_name }) if @policy.destroy?
 			rows << row
 		}
 		{ title:, rows:, align: :center }

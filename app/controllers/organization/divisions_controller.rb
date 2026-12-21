@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Managament of MudClub server sport divisions
+
+# app/controllers/organization/divisions_controller.rb
+# ================================================
+# Management of MudClub server sport divisions
+# ================================================
 class DivisionsController < ApplicationController
 	before_action :set_sport
 	before_action :set_division, only: %i[ show edit update destroy ]
@@ -26,7 +29,7 @@ class DivisionsController < ApplicationController
 		@policy = check_policy!(DivisionPolicy)
 
 		@divisions = Division.for_sport(@sport.id)
-		title = helpers.division_title(title: Division.label(:plural))
+		title = helpers.division_header(title: Division.label(:plural))
 		table = helpers.division_table
 		create_index(title:, table:)
 	end

@@ -25,7 +25,7 @@ class UITest < ActiveSupport::TestCase
 	end
 
 	test "header_start supports symbol hashes and form image_box mode" do
-		sym_rows  = UI.header_start(icon: UI::Item.symbol_hash(:calendar), title: "Events")
+		sym_rows  = UI.header_start(icon: UI.symbol_hash(:calendar), title: "Events")
 		form_rows = UI.header_start(icon: "avatar.png", title: "Edit", form: true)
 
 		assert_equal :calendar, sym_rows[0][0].dig(:symbol, :concept)

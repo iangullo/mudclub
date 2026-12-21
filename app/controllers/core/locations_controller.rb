@@ -15,8 +15,12 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Managament of locations registered inmudclub - typicallylinekd to a club
+
+# app/controllers/core/locations_controller.rb
+# ================================================
+# Management of locations registered in MudClub -
+# typically linked to a club
+# ================================================
 class LocationsController < ApplicationController
 	before_action :set_locations, only: [ :index, :show, :edit, :new, :update, :destroy ]
 
@@ -25,7 +29,7 @@ class LocationsController < ApplicationController
 	def index
 		@policy = check_policy!(LocationPolicy, club: @club)
 
-		title  = helpers.location_title(title: Location.label(:plural))
+		title  = helpers.location_header(title: Location.label(:plural))
 		title << helpers.location_search_bar(search_in: crud_return)
 		page   = paginate(@locations, 1.6)	# paginate results
 		table  = helpers.location_table(locations: page)

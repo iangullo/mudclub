@@ -17,10 +17,10 @@
 # contact email - iangullo@gmail.com.
 #
 
-# DocumentsController
-#
+# app/controllers/core/documents_controller.rb
+# ================================================
 # Manages documents within Mudclub.
-#
+# ================================================
 class DocumentsController < ApplicationController
 	include Filterable
 	before_action :set_document_context
@@ -34,7 +34,7 @@ class DocumentsController < ApplicationController
 
 		@documents = @owner.documents
 
-		title  = helpers.document_title(subtitle: Document.label(:plural))
+		title  = helpers.document_header(subtitle: Document.label(:plural))
 		page   = paginate(@documents, 1.6)
 		table  = helpers.document_table(documents: page)
 		retlnk = path_for(@owner)

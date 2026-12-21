@@ -15,7 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/controllers/organization/clubs_controller.rb
+# ================================================
+# Management of MudClub Clubs
+# ================================================
 class ClubsController < ApplicationController
 	before_action :set_club, only: %i[show edit update destroy log clear_log]
 
@@ -148,7 +152,7 @@ class ClubsController < ApplicationController
 		title   = helpers.club_header(title: "#{@club.nick} · #{Server.fld(:log)}")
 
 		unless actions.empty?
-			title.last << helpers.normal_button({
+			title.last << UI::Item.button({
 				kind:   :clear,
 				url:    clear_log_club_path(@club),
 				method: :delete,

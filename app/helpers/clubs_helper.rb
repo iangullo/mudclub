@@ -15,14 +15,18 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/clubs_helper.rb
+# ================================================
+# View helpers for MudClub Clubs
+# ================================================
 module ClubsHelper
 	# Club view headers
 	def club_header(icon: @club&.logo, title: @club&.nick, form: nil)
 		icon  ||= "mudclub.svg"
 		title ||= Club.label
 		size    = (icon.is_a?(Hash) && icon[:concept] == :rivals) ? nil : "75x100"
-		header  = title_start(icon:, title:, size:, rows: 3, cols: 2, form:)
+		header  = UI.header_start(icon:, title:, size:, rows: 3, cols: 2, form:)
 		if form
 			header << [ { kind: :text_box, key: :nick, value: @club.nick, placeholder: @club.fld(:name), cols: 2, mandatory: { length: 3 } } ]
 			header << [ { kind: :text_box, key: :name, value: @club.name, size: 27, placeholder: @club.fld(:entity), cols: 2, mandatory: { length: 3 } } ]
@@ -47,17 +51,17 @@ module ClubsHelper
 			{ kind: :normal, value: Person.fld(:name) },
 			{ kind: :normal, value: Person.fld(:contact) }
 		]
-		title << normal_button({ kind: :add, url: new_club_path, frame: :modal }) if @policy.new?
+		title << item.button({ kind: :add, url: new_club_path, frame: :modal }) if @policy.new?
 
 		rows = Array.new
 		clubs.each { |club|
 			row = { url: club_path(club), items: [] }
 			row[:items] += [
-				icon_item(club.logo, align: :center),
+				item.icon(club.logo, align: :center),
 				{ kind: :normal, value: club.nick },
 				{ kind: :contact, phone: club.phone, email: club.email, device: device }
 			]
-			row[:items] << normal_button({ kind: :delete, url: row[:url], name: club.to_s, align: :left }) if @policy.destroy?
+			row[:items] << item.button({ kind: :delete, url: row[:url], name: club.to_s, align: :left }) if @policy.destroy?
 			rows << row
 		}
 		{ title:, rows: }
@@ -125,17 +129,17 @@ module ClubsHelper
 			css     = "items-top px-1"
 			inherit = [ Club.fld(:inherit_from_server), "" ]
 			[
-				[ { kind: :icon, symbol: symbol_hash(:locale, title: Club.fld(:locale)), class: css },
+				[ { kind: :icon, symbol: UI.symbol_hash(:locale, title: Club.fld(:locale)), class: css },
 					{ kind: :select_box, key: :locale, options: Server.locale_list,
 						value: @club.settings[:locale], i_class: "#{css} mb-2" },
-					{ kind: :icon, symbol: symbol_hash(:flag, title: Club.fld(:country)), class: css },
+					{ kind: :icon, symbol: UI.symbol_hash(:flag, title: Club.fld(:country)), class: css },
 					{ kind: :text_box, key: :country, value: @club.settings[:country],
 						placeholder: "ES", size: 2, mandatory: { length: 2 }, i_class: "#{css} mb-2" } ],
-				[ { kind: :icon, symbol: symbol_hash(:calendar, title: Club.fld(:date_format)), class: css },
+				[ { kind: :icon, symbol: UI.symbol_hash(:calendar, title: Club.fld(:date_format)), class: css },
 					{ kind: :select_box, key: :date_format, i_class: css,
 						options: inherit + Server.date_formats,
 						value: @club.settings[:date_format] },
-					{ kind: :icon, symbol: symbol_hash(:time, title: Club.fld(:time_zone)), class: css },
+					{ kind: :icon, symbol: UI.symbol_hash(:time, title: Club.fld(:time_zone)), class: css },
 					{ kind: :select_box, key: :time_zone, cols: 1, i_class: "#{css} mb-2",
 						options: inherit + Server.time_zone_list,
 						value: @club.settings[:time_zone] } ]
@@ -146,35 +150,35 @@ module ClubsHelper
 		def club_contact_section
 			css = "align-top"
 			[
-				[ symbol_item(:website, { css: }),
+				[ item.symbol(:website, { css: }),
 					{ kind: :text_box, key: :website, value: @club.settings[:website],
 						placeholder: Club.fld(:website), size: 33, cols: 4 } ],
-				[ symbol_item(:call, { css: }),
+				[ item.symbol(:call, { css: }),
 					{ kind: :text_box, key: :phone, size: 12, value: @club.phone,
 						placeholder: Person.fld(:phone) },
-					symbol_item(:email, { type: :button, css: }),
+					item.symbol(:email, { type: :button, css: }),
 					{ kind: :email_box, key: :email, value: @club.email,
 						placeholder: Person.fld(:email), size: 33, cols: 2 } ],
-				[ symbol_item(:home, { css: }),
+				[ item.symbol(:home, { css: }),
 					{ kind: :text_area, key: :address, size: 30, cols: 4, lines: 3,
 						value: @club.address, placeholder: Person.fld(:address) } ]
 			]
 		end
 
 		def club_jump_btn(symbol, url, label)
-			normal_button({ kind: :jump, symbol:, url:, label: }, align: :center)
+			item.button({ kind: :jump, symbol:, url:, label: }, align: :center)
 		end
 
 		# Visibility: public + optional public_directory_listed, gated by Server
 		def club_visibility_section
 			rows = [
-				[ gap_item(2),
+				[ item.gap(2),
 					{ kind: :label_checkbox, key: :public,
 						label: Club.fld(:public), cols: 4 } ]
 			]
 
 			if Server.public_directory_enabled?
-				rows << [ gap_item(2),
+				rows << [ item.gap(2),
 					{ kind: :label_checkbox, key: :public_directory_listed,
 						label: Club.fld(:public_directory_listed), cols: 4 } ]
 			end

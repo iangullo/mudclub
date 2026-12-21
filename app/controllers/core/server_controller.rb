@@ -15,9 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# app/controllers/server_controller.rb
+
+# app/controllers/core/server_controller.rb
+# ================================================
 # Management of MudClub server for admins
+# ================================================
 class ServerController < ApplicationController
 	before_action :authorize_server!
 
@@ -64,7 +66,7 @@ class ServerController < ApplicationController
 		title   = helpers.server_header(icon: { concept: :actions, size: "50x50" }, subtitle: Server.fld(:log))
 
 		unless actions.empty?
-			title.last << helpers.normal_button({
+			title.last << UI::Item.button({
 				kind:   :clear,
 				url:    clear_log_server_path,
 				method: :delete,

@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Managament of training slots for clubs - timetables
+
+# app/controllers/calendar/slots_controller.rb
+# ================================================
+# Management of training slots for clubs - timetables
+# ================================================
 class Calendar::SlotsController < ApplicationController
 	before_action :set_slot, only: [ :show, :edit, :update, :destroy ]
 
@@ -27,7 +30,7 @@ class Calendar::SlotsController < ApplicationController
 
 		@locations = Location.search(club_id: @club&.id).practice.order(name: :asc)
 		@location  = Location.find_by_id(params[:location_id]) || @locations.first
-		title      = helpers.slot_title(title: Calendar::Slot.label(:plural))
+		title      = helpers.slot_header(title: Calendar::Slot.label(:plural))
 		title     << helpers.slot_search_bar(true)
 		@title    = create_fields(title)
 		week_view if @location
@@ -39,7 +42,7 @@ class Calendar::SlotsController < ApplicationController
 	def show
 		@policy = check_policy!(Calendar::SlotPolicy, club: @club, record: @slot)
 
-		@title   = create_fields(helpers.slot_title(title: @slot.team.to_s, subtitle: @slot.team.season.name))
+		@title   = create_fields(helpers.slot_header(title: @slot.team.to_s, subtitle: @slot.team.season.name))
 		@fields  = create_fields(helpers.slot_show)
 		@submit  = create_submit(submit: u_manager? ? edit_path_for(@slot) : nil, frame: u_manager? ? :modal : nil)
 	end

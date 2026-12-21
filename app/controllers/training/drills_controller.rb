@@ -17,7 +17,11 @@
 # contact email - iangullo@gmail.com.
 #
 # Management of drills/plays stored in the server
-#
+
+# app/controllers/training/drills_controller.rb
+# ================================================
+# handle calls to acccess Training::Drills
+# ================================================
 class Training::DrillsController < ApplicationController
 	include Filterable
 	include PdfGenerator
@@ -32,7 +36,7 @@ class Training::DrillsController < ApplicationController
 	# GET /drills
 	def index
 		@policy = check_policy!(Training::DrillPolicy)
-		title   = helpers.drill_title(title: Training::Drill.label(:plural))
+		title   = helpers.drill_header(title: Training::Drill.label(:plural))
 		title  << helpers.drill_search_bar(search_in: drills_path)
 		@drills = filter!(Training::Drill)
 		page    = paginate(@drills, 2.3)
@@ -48,7 +52,7 @@ class Training::DrillsController < ApplicationController
 			@intro = create_fields(helpers.drill_show_intro)
 			@steps = create_fields(helpers.drill_show_steps)
 			@tail  = create_fields(helpers.drill_show_tail)
-			title  = helpers.drill_show_title(title: @drill.name)
+			title  = helpers.drill_show_header(title: @drill.name)
 
 			format.pdf do
 				response.headers["Content-Disposition"] = "attachment; filename=drill.pdf"
@@ -115,7 +119,7 @@ class Training::DrillsController < ApplicationController
 		return redirect_to(draft_path, data: { turbo_action: "replace" }) unless @step
 
 		@title  = create_fields(
-			helpers.drill_title(
+			helpers.drill_header(
 				title: @draft.name,
 				subtitle: Training::Step.act(:edit_diagram) + " ##{@step.order}"
 			)
@@ -129,7 +133,7 @@ class Training::DrillsController < ApplicationController
 		return redirect_to(draft_path, data: { turbo_action: "replace" }) unless @step
 
 		@fields  = create_fields(
-			helpers.drill_title(
+			helpers.drill_header(
 				title: @draft.name,
 				subtitle: Training::Step.act(:load_diagram) + " ##{@step.order}"
 			)
@@ -193,7 +197,7 @@ class Training::DrillsController < ApplicationController
 		end
 
 		def prepare_draft_form(action)
-			@fields    = create_fields(helpers.drill_form_title(title: Training::Drill.act(action)))
+			@fields    = create_fields(helpers.drill_form_header(title: Training::Drill.act(action)))
 			@court     = @draft.court_key
 			@playbook  = create_fields(helpers.drill_form_playbook(playbook: @draft.playbook))
 			@formdata  = create_fields(helpers.drill_form_data)

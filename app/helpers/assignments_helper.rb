@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/assignments_helper.rb
+# ================================================
 # View helpers for MudClub Assignment views
+# ================================================
 module AssignmentsHelper
 	def assignment_context(assignment = @assignment)
 		{
@@ -41,25 +44,25 @@ module AssignmentsHelper
 	def assignment_show_fields(assignment = @assignment)
 		fields = [
 			[
-				label_item("#{assignment.fld(:starts_on, :short)}: ", align: :right),
+				item.label("#{assignment.fld(:starts_on, :short)}: ", align: :right),
 				{ kind: :string, value: date_string(assignment.starts_on), cols: 3, align: :left, class: "items-center" }
 			]
 		]
 
 		fields <<  [
-			label_item("#{assignment.fld(:ends_on, :short)}: ", align: :right),
+			item.label("#{assignment.fld(:ends_on, :short)}: ", align: :right),
 			{ kind: :string, value: date_string(assignment.ends_on), cols: 3, align: :left, class: "items-center" }
 		] if assignment.ends_on
 
 		fields << [
-			label_item("#{assignment.fld(:notes)}: ", align: :right, cols: 3),
+			item.label("#{assignment.fld(:notes)}: ", align: :right, cols: 3),
 			{ kind: :text_field, value: assignment.notes, align: :left, cols: 3 }
 		]
 	end
 
-	def assignment_form_title(assignment, action, title: nil)
+	def assignment_form_header(assignment, action, title: nil)
 		title  = assignment.membership.kind_label
-		header = person_form_title(
+		header = person_form_header(
 				assignment,
 				icon: assignment.picture,
 				title:,
@@ -70,10 +73,10 @@ module AssignmentsHelper
 
 	def assignment_form_fields(assignment = @assignment)
 		[
-			[ label_item(Membership.fld(:notes)) ],
+			[ item.label(Membership.fld(:notes)) ],
 			[
 				{ kind: :rich_text_area, key: :notes, cols: 3 },
-				hidden_input(:membership_id, assignment.membership_id)
+				item.hidden_input(:membership_id, assignment.membership_id)
 			]
 		]
 	end
@@ -85,15 +88,15 @@ module AssignmentsHelper
 		kind_fs = []
 		if m_kind == :athlete
 			kind_fs << [
-				label_item(Assignment.fld(:number, :short), class: "m-1"),
+				item.label(Assignment.fld(:number, :short), class: "m-1"),
 				{ kind: :number_box, key: :number, value: assignment.number, size: 1, class: "p-1" },
-				hidden_input(:kind, :athlete)
+				item.hidden_input(:kind, :athlete)
 			]
 		else
 			kind_fs << [
-				gap_item(6),
-				label_item(Assignment.fld(:kind, :short), class: "m-1", align: :right),
-				gap_item(1),
+				item.gap(6),
+				item.label(Assignment.fld(:kind, :short), class: "m-1", align: :right),
+				item.gap(1),
 				{ kind: :select_collection, key: :kind, options:, value: assignment.kind&.to_sym, class: "p-1" }
 			]
 		end

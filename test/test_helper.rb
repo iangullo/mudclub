@@ -9,6 +9,7 @@ Dir[Rails.root.join("test/support/**/*.rb")].sort.each { |f| require f }
 
 class ActiveSupport::TestCase
 	include Devise::Test::IntegrationHelpers
+	include ApplicationHelper
 	include EventHelpers
 
 	setup do

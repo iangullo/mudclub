@@ -15,11 +15,15 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/assignments_helper.rb
+# ================================================
+# View helpers for MudClub Category views
+# ================================================
 module CategoriesHelper
 	# return icon and top of a view
 	def category_header(title:, subtitle: @sport&.to_s, rows: 2, cols: nil)
-		title_start(icon: symbol_hash(:category, namespace: "sport"), title:, subtitle:, rows:, cols:)
+		UI.header_start(icon: UI.symbol_hash(:category, namespace: "sport"), title:, subtitle:, rows:, cols:)
 	end
 
 	# Field definitions for category.show
@@ -27,19 +31,19 @@ module CategoriesHelper
 		res = category_header(title: Category.label, subtitle: @category.name, cols: 4)
 		res += [
 			[
-				gap_item(1),
+				item.gap(1),
 				{ kind: :subtitle, value: @category.age_group, cols: 2 },
 				{ kind: :subtitle, value: @category.sex, cols: 2 }
 			],
 			[
-				gap_item(1),
-				label_item(Stat.fld(:min, :short), align: :right),
+				item.gap(1),
+				item.label(Stat.fld(:min, :short), align: :right),
 				{ kind: :string, value: @category.min_years },
-				label_item(Stat.fld(:max, :short)),
+				item.label(Stat.fld(:max, :short)),
 				{ kind: :string, value: @category.max_years }
 			],
 			[
-				symbol_item(:rules, { namespace: :sport }, align: :right),
+				item.symbol(:rules, { namespace: :sport }, align: :right),
 				{ kind: :string, value: @category.sport.specific.rules_options[@category.rules].first, cols: 4 }
 			]
 		]
@@ -51,19 +55,19 @@ module CategoriesHelper
 		res = category_header(title:, cols: 4)
 		res += [
 			[
-				gap_item(1),
+				item.gap(1),
 				{ kind: :text_box, key: :age_group, value: @category.age_group, placeholder: @category.label, size: 10, cols: 2, mandatory: { length: 3 } },
 				{ kind: :select_box, key: :sex, options: Category.sex_options, value: @category.sex, cols: 2 }
 			],
 			[
-				label_item(Stat.fld(:min, :short), align: :right),
+				item.label(Stat.fld(:min, :short), align: :right),
 				{ kind: :number_box, key: :min_years, min: 5, size: 3, value: @category.min_years, mandatory: { min: 5 }, align: :left },
-				label_item(Stat.fld(:max, :short), align: :right),
+				item.label(Stat.fld(:max, :short), align: :right),
 				{ kind: :number_box, key: :max_years, min: 6, size: 3, value: @category.max_years, mandatory: { max: 99 } },
-				gap_item(1)
+				item.gap(1)
 			],
 			[
-				symbol_item(:rules, { namespace: :sport }, align: :right),
+				item.symbol(:rules, { namespace: :sport }, align: :right),
 				{ kind: :select_box, key: :rules, options: @sport.rules_options, value: @category.rules ? @category.rules : @sport.try(:default_rules), cols: 4 }
 			]
 		]
@@ -78,7 +82,7 @@ module CategoriesHelper
 			{ kind: :normal, value: Stat.fld(:min, :short) },
 			{ kind: :normal, value: Stat.fld(:max, :short) }
 		]
-		title <<  normal_button({ kind: :add, url: new_path_for(@sport.generic, :category), frame: :modal }) if @policy.new?
+		title <<  item.button({ kind: :add, url: new_path_for(@sport.generic, :category), frame: :modal }) if @policy.new?
 
 		rows = Array.new
 		@categories.each { |cat|
@@ -87,7 +91,7 @@ module CategoriesHelper
 			row[:items] << { kind: :normal, value: Person.t_path(:sex, "#{cat.sex}_short".to_sym) }
 			row[:items] << { kind: :normal, value: cat.min_years, align: :right }
 			row[:items] << { kind: :normal, value: cat.max_years, align: :right }
-			row[:items] << normal_button({ kind: :delete, url: path_for(cat, owner: @sport.generic), name: cat.name }) if @policy.destroy?
+			row[:items] << item.button({ kind: :delete, url: path_for(cat, owner: @sport.generic), name: cat.name }) if @policy.destroy?
 			rows << row
 		}
 		{ title:, rows: }

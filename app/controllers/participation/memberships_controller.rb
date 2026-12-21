@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/controllers/participation/memberships_controller.rb
+# ================================================
 # Handle Membership views - always linked to a club
+# ================================================
 class MembershipsController < ApplicationController
 	include PersonBearingController
 
@@ -38,7 +41,7 @@ class MembershipsController < ApplicationController
 				history:
 			).by_age
 
-		title  = prepare_index_title
+		title  = prepare_index_header
 		page   = paginate(@members, 1.6)
 		table  = helpers.memberships_table(members: page)
 		retlnk = path_for(@club)
@@ -52,7 +55,7 @@ class MembershipsController < ApplicationController
 
 		status_url = edit_path_for(@member, edit_status: true, kind: @kind, frame: :modal) if @policy.edit?
 
-		@title  = create_fields(helpers.participation_title(@member, status_url:, just_icon: false))
+		@title  = create_fields(helpers.participation_header(@member, status_url:, just_icon: false))
 		@fields = create_fields(helpers.membership_show_fields(@member))
 		@roles  = @member.assignments.order(starts_on: :desc)
 		@page   = paginate(@roles, 1.2)
@@ -157,7 +160,7 @@ class MembershipsController < ApplicationController
 			(@club ? club_members_path(@club, kind: @kind, status: params[:status].presence, rdx: @rdx) : u_path)
 		end
 
-		def prepare_index_title
+		def prepare_index_header
 			if @kind
 				title   = Membership.kind_label(@kind, :plural)
 				concept = @kind
@@ -165,7 +168,7 @@ class MembershipsController < ApplicationController
 				title   = Membership.label(:plural)
 				concept = :person
 			end
-			title = helpers.person_title(title:, icon: { concept:, options: { namespace: "common", size: "50x50" } })
+			title = helpers.person_header(title:, icon: { concept:, options: { namespace: "common", size: "50x50" } })
 			title << helpers.participation_search_bar(Membership, search_url: club_members_path(@club))
 		end
 
@@ -176,7 +179,7 @@ class MembershipsController < ApplicationController
 				m_fields = helpers.participation_status_form_fields(@member)
 			else
 				m_fields  = helpers.membership_form_fields(@member)
-				@p_header = create_fields(helpers.membership_form_title(@member, action))
+				@p_header = create_fields(helpers.membership_form_header(@member, action))
 				@p_fields = create_fields(helpers.person_form_fields(@member.person))
 				@contacts = create_fields(helpers.person_relationships_form(@member.person))
 			end

@@ -33,7 +33,7 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 	# --- show hooks (called from EventsController#show) ---
 	def show_fields(policy:, team: nil, cal: nil)
 		t = team || self.team
-		[ [ UI::Item.field(
+		[ [ item.field(
 			kind: :accordion,
 			title: ::Training::Task.label(:plural),
 			tail: "#{Stat.fld(:total)}: #{event.work_duration}",
@@ -43,13 +43,13 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 
 	def show_targets(policy:, team: nil)
 		res = [
-			[ UI::Item.side_cell(Target.label(:short), rows: 2),
-				UI::Item.top_cell(Target.t_path(:focus, :values, :defense_short)),
-				UI::Item.field(kind: :lines, value: event.def_targets, cols: 5) ],
-			[ UI::Item.top_cell(Target.t_path(:focus, :values, :offense_short)),
-				UI::Item.field(kind: :lines, value: event.off_targets, cols: 5) ]
+			[ item.side_cell(Target.label(:short), rows: 2),
+				item.top_cell(Target.t_path(:focus, :values, :defense_short)),
+				item.field(kind: :lines, value: event.def_targets, cols: 5) ],
+			[ item.top_cell(Target.t_path(:focus, :values, :offense_short)),
+				item.field(kind: :lines, value: event.off_targets, cols: 5) ]
 		]
-		res << UI::Item.gap_row(cols: 3)
+		res << item.gap_row(cols: 3)
 	end
 
 	# training form is header-only; no body fields
@@ -57,7 +57,6 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 
 	# --- header (called from Calendar::Event::Presenter#header) ---
 	def header_fragments(res:, policy:, user:, form: nil, chart: nil, cols: nil, cal: nil, **)
-		item = UI::Item
 		res << [ item.subtitle(category.name, cols:) ]
 		return res if chart
 
@@ -116,8 +115,7 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 	end
 
 	def task_show(task:, team:, title: true, policy: nil)
-		item = UI::Item
-		res  = []
+		res = []
 		if title
 			res << [
 				item.symbol(:drill, { namespace: task.drill.sport&.name || "sport", size: "30x30" }, align: :center),
@@ -141,7 +139,6 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 	end
 
 	def task_form(task:, drill:, drills:, search_in:, cal: nil, rdx: nil)
-		item = UI::Item
 		[
 			event_hidden_inputs(team_id: event.team_id, cal:, rdx:),
 			[
@@ -164,13 +161,13 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 	def task_form_description(task:)
 		return nil unless task.drill
 		text = task.drill.explanation.empty? ? task.drill.description : task.drill.explanation
-		[ [ UI::Item.string(text) ] ]
+		[ [ item.string(text) ] ]
 	end
 
 	def task_form_remarks(task:)
 		[
-			[ UI::Item.label(::Training::Task.fld(:remarks)) ],
-			[ UI::Item.field(kind: :rich_text_area, key: :remarks, value: task.remarks, size: 28) ]
+			[ item.label(::Training::Task.fld(:remarks)) ],
+			[ item.field(kind: :rich_text_area, key: :remarks, value: task.remarks, size: 28) ]
 		]
 	end
 
@@ -220,7 +217,7 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 		def copy_button(cal: nil)
 			{
 				kind: :action,
-				symbol: UI::Item.symbol_hash(:copy, type: :button),
+				symbol: UI.symbol_hash(:copy, type: :button),
 				label: UI::Action.act(:copy),
 				url: event_action_path(:copy, cal:),
 				frame: :modal
@@ -232,7 +229,7 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 		end
 
 		def workload_button(policy:, cal: nil, cols: 2, rows: 1, align: :center, css: "align-top")
-			UI::Item.dropdown(
+			item.dropdown(
 				{
 					kind: :link,
 					symbol: :pie,

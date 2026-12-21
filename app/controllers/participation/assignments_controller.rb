@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Handle Assignment views - always accessed by a assignment, club or team
+
+# app/controllers/participation/assignments_controller.rb
+# ================================================
+# Handle Assignment views - always accessed by an assignment, club or team
+# ================================================
 class AssignmentsController < ApplicationController
 	include PersonBearingController
 
@@ -34,7 +37,7 @@ class AssignmentsController < ApplicationController
 			assignments.by_kind :
 			assignments.by_age
 
-		title  = prepare_index_title
+		title  = prepare_index_header
 		page   = paginate(@assignments, 1.7)
 		table  = helpers.assignments_table(page)
 		retlnk = helpers.assignments_base_path
@@ -49,7 +52,7 @@ class AssignmentsController < ApplicationController
 		status_url = edit_path_for(@assignment, edit_status: true, kind: @kind, frame: :modal) if @policy.edit?
 
 		fields =
-			helpers.participation_title(
+			helpers.participation_header(
 				@assignment,
 				status_url:,
 				just_icon: false
@@ -159,7 +162,7 @@ class AssignmentsController < ApplicationController
 			Assignment.kind_catalog.fetch(kind)[:membership]
 		end
 
-		def prepare_index_title
+		def prepare_index_header
 			if @kind
 				title   = Assignment.kind_label(@kind, :plural)
 				concept = @kind
@@ -167,7 +170,7 @@ class AssignmentsController < ApplicationController
 				title   = Assignment.label(:plural)
 				concept = :person
 			end
-			title = helpers.person_title(title:, icon: { concept:, options: { namespace: "common", size: "50x50" } })
+			title = helpers.person_header(title:, icon: { concept:, options: { namespace: "common", size: "50x50" } })
 			title << helpers.participation_search_bar(Assignment, search_url: helpers.participation_index_path(kind: @kind))
 		end
 
@@ -179,7 +182,7 @@ class AssignmentsController < ApplicationController
 			else
 				a_fields  = helpers.assignment_form_fields(@assignment)
 				@kind_f   = create_fields(helpers.assignment_form_kind_fields(@assignment))
-				@p_header = create_fields(helpers.assignment_form_title(@assignment, action))
+				@p_header = create_fields(helpers.assignment_form_header(@assignment, action))
 				@p_fields = create_fields(helpers.person_form_fields(@assignment.person))
 				@contacts = create_fields(helpers.person_relationships_form(@assignment.person))
 			end

@@ -10,8 +10,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/people_helper.rb
+# ================================================
 # Helper shared by Participation context views
+# ================================================
 module ParticipationHelper
 	def participation_search_bar(obj, search_url:, title: nil, scratch: nil, cols: nil)
 		search_filters = "#{obj.to_s.downcase}_filters"
@@ -19,18 +22,18 @@ module ParticipationHelper
 		fields = [
 			{ kind: :search_text, key: :search, placeholder: title, value: @search, size: 10 },
 			{ kind: :search_select, key: :status, value: @status, blank: obj.fld(:status), options: obj.status_options },
-			hidden_input(:kind, @kind)
+			item.hidden_input(:kind, @kind)
 			# { kind: :search_select, key: :kind, value: s_kind, blank: obj.fld(:kind), options: obj.kind_list }
 		]
 		[ { kind: :search_box, url: search_url, fields:, cols: } ]
 	end
 
-	def participation_title(obj, title: nil, status_url: nil, just_icon: true, cols: 2)
+	def participation_header(obj, title: nil, status_url: nil, just_icon: true, cols: 2)
 		icon     = obj.picture
 		title  ||= obj.person.to_s
 		subtitle = obj.kind_label(obj.kind_gender)
 
-		fields = person_title(icon:, title:, subtitle:, cols:)
+		fields = person_header(icon:, title:, subtitle:, cols:)
 		fields = participation_fields(obj, fields, status_url:, just_icon:)
 
 		fields += [
@@ -40,9 +43,9 @@ module ParticipationHelper
 			[
 				obj.is_a?(Assignment) && obj.membership.kind_athlete? ?
 					{ kind: :subtitle, value: "##{obj.number}", align: :center } :
-					gap_item,
+					item.gap,
 				person_idpic(obj.person, idpic: nil, cols:),
-				gap_item,
+				item.gap,
 				{ kind: :contact, email: obj&.email, phone: obj&.phone, device: device, align: "left", cols: 3 }
 			]
 		]
@@ -52,13 +55,13 @@ module ParticipationHelper
 
 	def participation_fields(obj, fields, status_url: nil, just_icon: true)
 		fields[0] += [
-			gap_item,
+			item.gap,
 			participation_club_field(obj, align: :left),
-			gap_item(1),
+			item.gap(1),
 			participation_kind_field(obj, align: :right)
 		]
 		fields[1] += [
-			gap_item,
+			item.gap,
 			participation_status_field(obj, status_url:, just_icon:, f_opts: { align: :left, cols: 3 })
 		]
 		fields
@@ -89,7 +92,7 @@ module ParticipationHelper
 		concept = obj.kind
 		title   = obj.kind_label(:hint)
 
-		symbol_item(concept, { title: }, align:, class:)
+		item.symbol(concept, { title: }, align:, class:)
 	end
 
 	# object status field - obj class expected to have Partipatory included
@@ -108,10 +111,10 @@ module ParticipationHelper
 
 		if status_url
 			frame = :modal unless obj.kind.to_sym == :board_member
-			normal_button({ kind: :action, symbol: symbol_hash(concept, variant:), label:, url: status_url, frame: }, **f_opts)
+			item.button({ kind: :action, symbol: symbol_hash(concept, variant:), label:, url: status_url, frame: }, **f_opts)
 		elsif just_icon
 			title = "(#{s_date})"
-			symbol_item(concept, { variant:, title: "#{label}\n#{title}" }, **f_opts)
+			item.symbol(concept, { variant:, title: "#{label}\n#{title}" }, **f_opts)
 		else
 			title = s_date
 			{ kind: :icon_label, symbol: symbol_hash(concept, variant:, title:), label:, **f_opts }
@@ -119,7 +122,7 @@ module ParticipationHelper
 	end
 
 	def participation_status_form_fields(obj)
-		fields = participation_title(
+		fields = participation_header(
 				@member,
 				title: @member.act(:change_status),
 				cols: 2
@@ -183,7 +186,7 @@ module ParticipationHelper
 			header << { kind: :normal, value: Person.fld(:age) } if [ :athlete, :coach ].include?(@kind)
 			header << { kind: :normal, value: Assignment.fld(:number, :short) } if kind == :athlete
 			header << { kind: :normal, value: p_class.fld(:status) }
-			header << normal_button({ kind: :add, url: new_path_for(@club, o_class, kind: @kind, staff: @staff), frame: :modal }) if @policy.new?
+			header << item.button({ kind: :add, url: new_path_for(@club, o_class, kind: @kind, staff: @staff), frame: :modal }) if @policy.new?
 			header
 		end
 
@@ -195,7 +198,7 @@ module ParticipationHelper
 					a_obj = (o_class == :assignment ? object : object&.assignments&.last)
 					row   = { url: path_for(object, rdx: 3, search: @search), items: [], frame: }
 					row[:items] << { kind: :normal, value: a_obj&.kind_label(m_obj.kind_gender) } if kind == :board_member
-					row[:items] << icon_item(object.picture, align: :center)
+					row[:items] << item.icon(object.picture, align: :center)
 					row[:items] << { kind: :normal, value: object.s_name }
 					row[:items] << { kind: :normal, value: object.age, align: :center } if [ :athlete, :coach ].include?(m_obj.kind.to_sym)
 					case kind

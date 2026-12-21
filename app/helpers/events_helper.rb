@@ -33,8 +33,7 @@ module EventsHelper
 
 	# FieldComponents for event attendance
 	def event_attendance_header
-		item = UI::Item
-		res  = UI.header_start(icon: item.symbol_hash(:attendance), title: @team.nick, subtitle: @team.category.name)
+		res = UI.header_start(icon: UI.symbol_hash(:attendance), title: @team.nick, subtitle: @team.category.name)
 		res[0] << item.gap
 		res[1] << item.gap
 		@event.presenter.header_top_right(res:, cal: @cal, rdx: @rdx)
@@ -44,8 +43,7 @@ module EventsHelper
 
 	# FieldComponents to show an attendance form
 	def event_attendance_form
-		item = UI::Item
-		res  = [ [
+		res = [ [
 			item.gap(2),
 			item.side_cell(@event.kind_match? ? @event.term(:match, :roster) : Calendar::Attendance.label, align: :left)
 		] ]
@@ -60,8 +58,7 @@ module EventsHelper
 
 	# return fields to show a copy event form
 	def event_copy
-		item = UI::Item
-		res  = event_header(form: true, teams: @teams)
+		res = event_header(form: true, teams: @teams)
 		res.last << item.hidden_input(:copy, true)
 		res.last << item.hidden_input(:duration, @event.duration)
 		res.last << item.hidden_input(:id, @event.id)
@@ -102,11 +99,10 @@ module EventsHelper
 	end
 
 	# return icon and top of fields definition
-	def event_index_title(team: nil, season: nil)
-		item     = UI::Item
+	def event_index_header(team: nil, season: nil)
 		title    = team ? team.nick : (season ? season.name : Calendar::I18n.label)
 		subtitle = team ? team.category.name : Category.val(:all)
-		res      = UI.header_start(icon: item.symbol_hash(:calendar), title:, subtitle:)
+		res      = UI.header_start(icon: UI.symbol_hash(:calendar), title:, subtitle:)
 		res     += [ [ item.gap(1), item.string("#{team.division.name} (#{team.season.name})") ] ] if team
 		res
 	end
@@ -124,7 +120,6 @@ module EventsHelper
 			return []
 		end
 
-		item  = UI::Item
 		title = [
 			item.field(kind: :normal, value: Calendar::I18n.fld(:date), align: :center),
 			item.field(kind: :normal, value: Calendar::I18n.fld(:time), align: :center),
@@ -139,7 +134,6 @@ module EventsHelper
 		club = @event&.team&.club || @event.club
 		return [] unless club
 
-		item = UI::Item
 		row1 = [
 			item.field(kind: :header_icon, value: club.logo, rows: 2), # col 0
 			item.label(club.nick),                                     # col 1
@@ -173,7 +167,6 @@ module EventsHelper
 
 		# define the toprow for an events list (just above the table itself)
 		def event_list_toprow(obj)
-			item      = UI::Item
 			clubevent = obj.is_a?(Club)
 			calendurl = clubevent ? club_events_path(obj, season_id: @season&.id) : club_team_events_path(obj.club, obj)
 			toprow    = [
@@ -199,7 +192,6 @@ module EventsHelper
 
 		# return TableComponent @rows for events passed
 		def event_rows(events:, season_id:)
-			item = UI::Item
 			rows = []
 			events&.each do |event|
 				next if season_id && event.kind_holiday? && event.team_id.to_i > 0 # show only general holidays in season events view
@@ -222,7 +214,6 @@ module EventsHelper
 		def new_event_button(obj)
 			return nil unless @policy&.new?
 
-			item = UI::Item
 			case obj
 			when Club
 				item.button({ kind: :add, url: new_path_for(@club, :event, kind: :holiday), frame: :modal })

@@ -61,14 +61,14 @@ module TeamsHelper
 
 	# Fields showing team coaches
 	def team_coaches
-		g_row = gap_row(cols: 2)
+		g_row   = item.gap_row(cols: 2)
 		coaches = [ g_row ]
 		unless (c_count = @team.coaches.count) == 0 # only create if there are coaches
-			c_icon = symbol_item(:coach, { namespace: "sport", size: "30x30", title: @team.term(:coach, :plural) }, align: :right, class: "align-top", rows: c_count)
+			c_icon = item.symbol(:coach, { namespace: "sport", size: "30x30", title: @team.term(:coach, :plural) }, align: :right, class: "align-top", rows: c_count)
 			c_first = true
 			@team.coaches.current.each do |coach|
 				if @policy.show?
-					c_start = normal_button({ kind: :link, label: coach.s_name, url: path_for(coach), frame: :modal, b_class: "items-center", d_class: "text-left" })
+					c_start = item.button({ kind: :link, label: coach.s_name, url: path_for(coach), frame: :modal, b_class: "items-center", d_class: "text-left" })
 				else
 					c_start = { kind: :string, value: coach.s_name, class: "align-middle text-left" }
 				end
@@ -83,32 +83,32 @@ module TeamsHelper
 
 	# return HeaderComponent @fields for forms
 	def team_form(action = :edit, cols: nil)
-		res = team_header(title: Team.act(action), cols:, edit: true)
-		res.last << hidden_input(:rdx, @rdx) if @rdx
+		res  = team_header(title: Team.act(action), cols:, edit: true)
+		res.last << item.hidden_input(:rdx, @rdx) if @rdx
 		res << [
-			symbol_item(:user, align: :right),
+			item.symbol(:user, align: :right),
 			{ kind: :text_box, key: :nick, value: @team.nick, placeholder: @team.label, mandatory: { length: 3 }, cols: },
-			hidden_input(:club_id, @club.id),
-			hidden_input(:sport_id, (@sport&.id || 1))	# will need to break this up for multi-sports in future
+			item.hidden_input(:club_id, @club.id),
+			item.hidden_input(:sport_id, (@sport&.id || 1))	# will need to break this up for multi-sports in future
 		]
 		res << [
-			symbol_item(:category, { namespace: "sport" }, align: :right),
+			item.symbol(:category, { namespace: "sport" }, align: :right),
 			{ kind: :select_collection, key: :category_id, options: Category.real, value: @team.category_id, cols: }
 		]
 		res << [
-			symbol_item(:division, { namespace: "sport" }, align: :right),
+			item.symbol(:division, { namespace: "sport" }, align: :right),
 			{ kind: :select_collection, key: :division_id, options: Division.real, value: @team.division_id, cols: }
 		]
 		res << [
-			symbol_item(:home, {}, align: :right),
+			item.symbol(:home, {}, align: :right),
 			{ kind: :select_collection, key: :homecourt_id, options: Location.search(club_id: @club.id).home, value: @team.homecourt_id, cols: }
 		]
 		unless @eligible_coaches.empty?
 			res << [
-				symbol_item(:coach, { namespace: "sport" }, align: :right),
-				label_item(@team.term(:coach, :plural), class: "align-center", cols:)
+				item.symbol(:coach, { namespace: "sport" }, align: :right),
+				item.label(@team.term(:coach, :plural), class: "align-center", cols:)
 			]
-			res << [ gap_item, { kind: :select_checkboxes, key: :coach_membership_ids, options: @eligible_coaches, cols: } ]
+			res << [ item.gap, { kind: :select_checkboxes, key: :coach_membership_ids, options: @eligible_coaches, cols: } ]
 		end
 		res
 	end
@@ -137,10 +137,10 @@ module TeamsHelper
 			end
 			if pcount
 				title << { kind: :normal, value: Team.term(:athlete, :short) }
-				trow = { url: "#", items: [ gap_item(cols: 2), { kind: :bottom, value: Stat.fld(:total, :short) } ] }
+				trow = { url: "#", items: [ item.gap(cols: 2), { kind: :bottom, value: Stat.fld(:total, :short) } ] }
 				tcnt = []	# total athletes
 			end
-			title << normal_button({ kind: :add, url: new_path_for(@club, :team, season_id: @season.id), frame: :modal }) if @policy.create?
+			title << item.button({ kind: :add, url: new_path_for(@club, :team, season_id: @season.id), frame: :modal }) if @policy.create?
 
 			rows = Array.new
 			teams.each { |team|
@@ -157,7 +157,7 @@ module TeamsHelper
 					tcnt += cnt
 					row[:items] << { kind: :normal, value: cnt.count, align: :center }
 				end
-				row[:items] << normal_button({ kind: :delete, url: row[:url], name: team.to_s }) if @policy.destroy?
+				row[:items] << item.button({ kind: :delete, url: row[:url], name: team.to_s }) if @policy.destroy?
 				rows << row
 			}
 			if pcount
@@ -210,10 +210,10 @@ module TeamsHelper
 	def team_links
 		links = []
 
-		links << normal_button({ kind: :jump, symbol: symbol_hash(:athlete, namespace: @team&.sport&.name), url: path_for(@team, action: :roster), label: Team.term(:roster) }, align: :center) if @policy.roster?
-		links << normal_button({ kind: :jump, symbol: :target, url: path_for(@team, action: :targets), label: Target.label(:plural) }, align: :center) if @policy.targets?
-		links << normal_button({ kind: :jump, symbol: :plan, url: path_for(@team, action: :plan), label: Team.fld(:plan) }, align: :center) if @policy.plan?
-		links << normal_button({ kind: :jump, symbol: :timetable, url: path_for(@team, action: :slots), label: Calendar::Slot.label(:plural), frame: :modal }, align: :center)
+		links << item.button({ kind: :jump, symbol: UI.symbol_hash(:athlete, namespace: @team&.sport&.name), url: path_for(@team, action: :roster), label: Team.term(:roster) }, align: :center) if @policy.roster?
+		links << item.button({ kind: :jump, symbol: :target, url: path_for(@team, action: :targets), label: Target.label(:plural) }, align: :center) if @policy.targets?
+		links << item.button({ kind: :jump, symbol: :plan, url: path_for(@team, action: :plan), label: Team.fld(:plan) }, align: :center) if @policy.plan?
+		links << item.button({ kind: :jump, symbol: :timetable, url: path_for(@team, action: :slots), label: Calendar::Slot.label(:plural), frame: :modal }, align: :center)
 
 		[ links ]
 	end
@@ -221,15 +221,15 @@ module TeamsHelper
 	# fields to edit team targets -- REQUIRES form to be passed!!
 	def team_targets_form(form)
 		[
-			[ topcell_item(Target.t_path(:focus, :values, :defense), cols: 2) ],
+			[ item.top_cell(Target.t_path(:focus, :values, :defense), cols: 2) ],
 			[ targets_form_partial(form, focus: 2, cols: 2)	],
 			ind_col_toprow,
 			[
 				targets_form_partial(form, aspect: 1, focus: 2),
 				targets_form_partial(form, aspect: 2, focus: 2)
 			],
-			gap_row(),
-			[ topcell_item(Target.t_path(:focus, :values, :offense), cols: 2) ],
+			item.gap_row(),
+			[ item.top_cell(Target.t_path(:focus, :values, :offense), cols: 2) ],
 			[ targets_form_partial(form, focus: 1, cols: 2)	],
 			ind_col_toprow,
 			[
@@ -242,12 +242,12 @@ module TeamsHelper
 	# return team target fields to be shown
 	def team_targets_show
 		[
-			[ topcell_item(Target.t_path(:focus, :values, :defense), cols: 2) ],
+			[ item.top_cell(Target.t_path(:focus, :values, :defense), cols: 2) ],
 			[ target_content(@t_d_gen, cols: 2) ],
 			ind_col_toprow,
 			[ target_content(@t_d_ind), target_content(@t_d_col) ],
-			gap_row(cols: 2),
-			[ topcell_item(Target.t_path(:focus, :values, :offense), cols: 2) ],
+			item.gap_row(cols: 2),
+			[ item.top_cell(Target.t_path(:focus, :values, :offense), cols: 2) ],
 			[ target_content(@t_o_gen, cols: 2) ],
 			ind_col_toprow,
 			[ target_content(@t_o_ind), target_content(@t_o_col) ]
@@ -260,21 +260,21 @@ module TeamsHelper
 
 	# fields for team time-slots view
 	def team_slots
-		res = [ [
-			gap_item,
-			symbol_item(:timetable, { size: "30x30" }),
+		res  = [ [
+			item.gap,
+			item.symbol(:timetable, { size: "30x30" }),
 			{ kind: :side_cell, value: Calendar::Slot.label(:plural), align: :left }
 		] ]
 		@team.slots.order(:wday).each do |slot|
-			res << [ gap_item(1), gap_item(1), string_item(slot.to_s) ]
+			res << [ item.gap(1), item.gap(1), item.string(slot.to_s) ]
 		end
-		res << [ gap_item(1), { kind: :icon_label, symbol: :location, label: @team.slots.first.court, cols: 2 } ]
+		res << [ item.gap(1), { kind: :icon_label, symbol: :location, label: @team.slots.first.court, cols: 2 } ]
 	end
 
 	# return FieldComponent for team view title
 	def team_header(title:, cols: nil, search: nil, edit: nil)
 		clubid = @club&.id || @team&.club.id
-		res    = title_start(icon: (user_in_club?(@team&.club) ? @club&.logo : symbol_hash(:team)), title:, cols:)
+		res    = UI.header_start(icon: (user_in_club?(@team&.club) ? @club&.logo : symbol_hash(:team)), title:, cols:)
 		if search
 			s_id = @team&.season_id || @season&.id || session.dig("team_filters", "season_id")
 			res << [ { kind: :search_collection, key: :season_id, options: Season.real.order(start_date: :desc), value: s_id } ]
@@ -282,7 +282,7 @@ module TeamsHelper
 		elsif edit && @policy.edit?
 			res << [ { kind: :text_box, key: :name, value: @team.name, placeholder: @team.label, mandatory: { length: 3 }, cols: } ]
 			res << [
-				symbol_item(:calendar, align: :right),
+				item.symbol(:calendar, align: :right),
 				{ kind: :select_collection, key: :season_id, options: Season.real, value: @team.season_id },
 				{ kind: :label_checkbox, label: Team.fld(:locked), key: :locked, value: @team.locked, right: true }
 			]
@@ -290,9 +290,9 @@ module TeamsHelper
 		elsif @team
 			variant = @team.accepts_registrations? ? :unlocked : :locked
 			res    += [
-				[ label_item(@team.category.name) ],
+				[ item.label(@team.category.name) ],
 				[
-					symbol_item(:lock, { variant:, title: Registration.val(variant) }, align: :center),
+					item.symbol(:lock, { variant:, title: Registration.val(variant) }, align: :center),
 					{ kind: :text, value: "#{@team.division.name} (#{@team.season.name})" }
 				]
 			]
@@ -306,8 +306,8 @@ module TeamsHelper
 		# common toprow for ind/col headers
 		def ind_col_toprow
 			[
-				topcell_item(Target.t_path(:aspect, :values, :individual_long)),
-				topcell_item(Target.t_path(:aspect, :values, :collective_long))
+				item.top_cell(Target.t_path(:aspect, :values, :individual_long)),
+				item.top_cell(Target.t_path(:aspect, :values, :collective_long))
 			]
 		end
 
@@ -344,7 +344,7 @@ module TeamsHelper
 			]
 
 			# TODO - redesign the athlete addition logic completely for 2.0
-			title << normal_button(
+			title << item.button(
 				{
 					kind: :add,
 					url: new_club_team_assignment_path(@club, @team, kind: :athlete),
@@ -359,11 +359,11 @@ module TeamsHelper
 			row = { url: path_for(athlete, kind: :athlete), frame: :modal, items: [] }
 			row[:items] += [
 				{ kind: :normal, value: athlete.number, align: :center },
-				icon_item(athlete.avatar, align: :center),
+				item.icon(athlete.avatar, align: :center),
 				{ kind: :normal, value: athlete.to_s(style: 0) },
 				{ kind: :normal, value: athlete.age, align: :center },
 				{ kind: :contact, phone: athlete.phone, device: device },
-				symbol_item((athlete.all_pics? ? :yes : :no), align: :center, class: "border"),
+				item.symbol((athlete.all_pics? ? :yes : :no), align: :center, class: "border"),
 				participation_status_field(athlete, f_opts: { align: :center, class: "align-top border" })
 			]
 			row
@@ -387,7 +387,7 @@ module TeamsHelper
 			month = tgts[:i]
 			[
 				[
-					gap_item,
+					item.gap,
 					{ kind: :text, value: Target.t_path(:focus, :values, :defense), align: :center, class: lcls },
 					{ kind: :text, value: Target.t_path(:focus, :values, :offense), align: :center, class: lcls }
 				],

@@ -77,7 +77,7 @@ module Presenters
 					{ kind: :gap },
 					@sport.stat_label(label),
 					{ kind: :string, value: made, class: "border px-1 py-1", align: :right },
-					@sport.label_item("/"),
+					UI::Item.label("/"),
 					{ kind: :string, value: taken, class: "border px-1 py-1", align: :right },
 					{ kind: :text, value: (taken == 0 ? pctg : "#{pctg}%"), class: "align-middle text-#{pcol}", align: :center }
 				]
@@ -92,7 +92,7 @@ module Presenters
 					{ kind: :gap },
 					@sport.stat_label(label),
 					{ kind: :number_box, key: "#{key}#{k_made}", value: v_made, class: "shots-made border px-1 py-1", align: :right, size: 1 },
-					@sport.label_item("/"),
+					UI::Item.label("/"),
 					{ kind: :number_box, key: "#{key}#{k_taken}", value: v_taken, class: "shots-taken border px-1 py-1", align: :right, size: 1 }
 				]
 			end

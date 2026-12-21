@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Managament of MudClub home page for users (& visitors?)
+
+# app/controllers/core/home_controller.rb
+# ================================================
+# Management of MudClub home page for users (& visitors?)
+# ================================================
 class HomeController < ApplicationController
 	def index
 		if current_user
@@ -47,13 +50,13 @@ class HomeController < ApplicationController
 =end
 		else
 			@fields = create_fields(helpers.home_closed)
-			@footer = create_fields([ [ helpers.label_item(Server.tagline) ] ])
+			@footer = create_fields([ [ UI::Item.label(Server.tagline) ] ])
 		end
 	end
 
 	def my_registrations
 		@registrations = collect_my_registrations
-		@title         = create_fields(helpers.my_registrations_title)
+		@title         = create_fields(helpers.my_registrations_header)
 		if @registrations.any?
 			@table = create_table(
 				helpers.my_registrations_table(

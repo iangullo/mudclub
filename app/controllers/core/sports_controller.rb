@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Managament of MudClub server sports
+
+# app/controllers/organization/sports_controller.rb
+# ================================================
+# Management of MudClub server sports
+# ================================================
 class SportsController < ApplicationController
 	before_action :set_sport
 
@@ -78,7 +81,7 @@ class SportsController < ApplicationController
 	def rules
 		@policy = check_policy!(SportPolicy, record: @sport)
 
-		fields  = helpers.sport_rules_title(@sport.generic.fld(:rules))
+		fields  = helpers.sport_rules_header(@sport.generic.fld(:rules))
 		fields += helpers.sports_rules
 		@fields = create_fields(fields)
 		@submit = create_submit(submit: nil)

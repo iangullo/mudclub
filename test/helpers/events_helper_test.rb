@@ -52,9 +52,9 @@ class EventsHelperTest < ActionView::TestCase
 		assert hidden.any? { |f| f[:kind] == :hidden && f[:key] == :rdx && f[:value] == "2" }
 	end
 
-	test "event_index_title builds calendar title and team division row" do
+	test "event_index_header builds calendar title and team division row" do
 		team = persisted_match.team
-		rows = event_index_title(team:)
+		rows = event_index_header(team:)
 
 		assert_equal 3, rows.size
 		assert rows.flatten.any? { |f| f.is_a?(Hash) && f[:kind] == :title && f[:value] == team.nick }

@@ -26,11 +26,11 @@ class Calendar::Holiday::Presenter < ::Calendar::Event::Presenter
 
 	def header_fragments(res:, policy: nil, user: nil, form: nil, cols: nil, **)
 		if form
-			res << [ UI::Item.field(kind: :text_box, key: :name, value: event.name, cols:) ]
+			res << [ item.field(kind: :text_box, key: :name, value: event.name, cols:) ]
 		else
-			res << [ UI::Item.label(event.name, cols:) ]
+			res << [ item.label(event.name, cols:) ]
 		end
-		res << UI::Item.gap_row(cols: cols || 1)
+		res << item.gap_row(cols: cols || 1)
 		res
 	end
 end

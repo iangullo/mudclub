@@ -40,8 +40,6 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 	end
 
 	def header_fragments(res:, policy: nil, form: nil, cols: nil, cal: nil, **)
-		item = UI::Item
-
 		res << [ item.subtitle(category.name), item.gap ]
 		res << [ item.gap(1), item.string("#{division.name} (#{season.name})"), item.gap ]
 
@@ -128,9 +126,9 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 				stat  = sport.statistics.fetch(col[:key])
 				value = s_label(col[:key])
 				value = "#{value} (#{stat[:units]})" if stat[:units]
-				UI::Item.field(kind: :normal, value:, align: :center, hide_mobile: col[:hide_mobile])
+				item.field(kind: :normal, value:, align: :center, hide_mobile: col[:hide_mobile])
 			when :pair
-				UI::Item.field(kind: :normal, value: s_label(col[:label]), cols: 3, align: :center, hide_mobile: col[:hide_mobile])
+				item.field(kind: :normal, value: s_label(col[:label]), cols: 3, align: :center, hide_mobile: col[:hide_mobile])
 			end
 		end
 
@@ -143,19 +141,19 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 					rsc[:ours] += val[:ours]
 					rsc[:opps] += val[:opps]
 				end
-				head << UI::Item.top_cell(sport.t_path(:periods, :values, "#{per}_short".to_sym))
+				head << item.top_cell(sport.t_path(:periods, :values, "#{per}_short".to_sym))
 				team_period_score(home, per, t_home, t_away, val, edit:)
 			end
 			if edit || (rsc[:ours] == rsc[:opps] && rsc[:ours] > 0)
-				head << UI::Item.top_cell(sport.t_path(:periods, :values, :ot_short))
+				head << item.top_cell(sport.t_path(:periods, :values, :ot_short))
 				team_period_score(home, :ot, t_home, t_away, score[:ot], edit:)
 			end
 		end
 
 		def match_stats_header(edit: false)
 			fields = [
-				UI::Item.field(kind: :normal, value: Assignment.fld(:number, :short), align: :center),
-				UI::Item.field(kind: :normal, value: Person.fld(:name))
+				item.field(kind: :normal, value: Assignment.fld(:number, :short), align: :center),
+				item.field(kind: :normal, value: Person.fld(:name))
 			]
 			sport.match_columns.each do |col|
 				next unless column_visible?(col, edit:)
@@ -168,8 +166,8 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 			prefix = "#{athlete.id}_0_"
 
 			fields = [
-				UI::Item.field(kind: :normal, value: athlete.number, align: :center),
-				UI::Item.field(kind: :normal, value: athlete.s_name)
+				item.field(kind: :normal, value: athlete.number, align: :center),
+				item.field(kind: :normal, value: athlete.s_name)
 			]
 
 			sport.match_columns.each do |col|
@@ -180,11 +178,10 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 		end
 
 		def normal_label(value, align: :right)
-			UI::Item.field(kind: :normal, value:, class: "text-center border px-1 py-1", align:)
+			item.field(kind: :normal, value:, class: "text-center border px-1 py-1", align:)
 		end
 
 		def layout_fields(edit: false, new: false)
-			item   = UI::Item
 			gender = team.category.female? ? :female : nil
 			t_pers = sport.match_periods(team.category.rules)
 			t_cols = t_pers + (edit ? 3 : 2)
@@ -216,7 +213,6 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 		end
 
 		def outings_table(outings, edit: false, rdx: nil)
-			item  = UI::Item
 			title = [
 				item.field(kind: :normal, value: Assignment.fld(:number, :short), align: :center),
 				item.field(kind: :normal, value: Person.fld(:name))
@@ -294,7 +290,7 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 			when :pair
 				[
 					sport.stat_field(prefix, stats, sport.statistics.fetch(col[:made]),    edit:, hide_mobile: hide),
-					UI::Item.field(kind: :normal, value: "/", hide_mobile: hide),
+					item.field(kind: :normal, value: "/", hide_mobile: hide),
 					sport.stat_field(prefix, stats, sport.statistics.fetch(col[:attempt]), edit:, hide_mobile: hide)
 				]
 			end
@@ -320,8 +316,6 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 		end
 
 		def team_name(home:, edit: false)
-			item = UI::Item
-
 			if edit
 				action = "change->match-location#selectHomeCourt"
 				rivals = team.rival_teams_info
@@ -364,8 +358,8 @@ class Competition::Match::Presenter < ::Calendar::Event::Presenter
 			k_home = "#{(home ? 'ours' : 'opps')}#{k_tail}"
 			k_away = "#{(home ? 'opps' : 'ours')}#{k_tail}"
 			if edit
-				t_home << UI::Item.number_box(key: k_home, value: p_home)
-				t_away << UI::Item.number_box(key: k_away, value: p_away)
+				t_home << item.number_box(key: k_home, value: p_home)
+				t_away << item.number_box(key: k_away, value: p_away)
 			else
 				t_home << normal_label(p_home)
 				t_away << normal_label(p_away)

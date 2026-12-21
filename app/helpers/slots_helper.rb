@@ -15,7 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/slots_helper.rb
+# ================================================
+# View helpers for timetable slot pages
+# ================================================
 module SlotsHelper
 	def render_chunk_cell(chunk, slice)
 		base_classes = "text-center"
@@ -30,34 +34,34 @@ module SlotsHelper
 	end
 
 	# return icon and top of definition
-	def slot_title(title:, subtitle: nil)
+	def slot_header(title:, subtitle: nil)
 		icon = symbol_hash(:timetable)
-		res  = title_start(icon:, title:, subtitle:)
+		res  = UI.header_start(icon:, title:, subtitle:)
 		res
 	end
 
 	# return definition @fields for forms
 	def slot_form(title:)
-		res = slot_title(title:, subtitle: @season&.name)
+		res = slot_header(title:, subtitle: @season&.name)
 		res << [
-			symbol_item(:team),
+			item.symbol(:team),
 			{ kind: :select_collection, key: :team_id, options: @club.teams.where(season_id: @season.id), value: @slot.team_id, cols: 2 }
 		]
 		res << [
-			symbol_item(:location),
+			item.symbol(:location),
 			{ kind: :select_collection, key: :location_id, options: @locations, value: @slot.location_id, cols: 2 }
 		]
 		res << [
-			symbol_item(:calendar),
+			item.symbol(:calendar),
 			{ kind: :select_box, key: :wday, value: @slot.wday, options: weekdays },
 			{ kind: :time_box, hour: @slot.hour, mins: @slot.min, mandatory: true }
 		]
 		res << [
-			symbol_item(:clock),
+			item.symbol(:clock),
 			{ kind: :number_box, key: :duration, min: 60, max: 120, step: 15, size: 3, value: @slot.duration, units: Calendar::I18n.fld(:mins), mandatory: { min: 60 } }
 		]
-		res.last << hidden_input(:season_id, @season.id)
-		res.last << hidden_input(:rdx, @rdx) if @rdx
+		res.last << item.hidden_input(:season_id, @season.id)
+		res.last << item.hidden_input(:rdx, @rdx) if @rdx
 		res
 	end
 
@@ -65,14 +69,14 @@ module SlotsHelper
 	def slot_search_bar(full = false)
 		l_opts   = @locations.practice.select(:id, :name)
 		l_filter = { kind: :search_collection, key: :location_id, options: l_opts, value: @location.id }
-		fields   = [ l_filter, hidden_input(:club_id, @club.id) ]
+		fields   = [ l_filter, item.hidden_input(:club_id, @club.id) ]
 		if full
 			s_filter = { kind: :search_collection, key: :season_id, options: Season.real, value: @season&.id }
 			fields = [ s_filter ] + fields
 			res = []
 		else
-			fields << hidden_input(:season_id, @seasonid)
-			res = [ gap_item(1) ]
+			fields << item.hidden_input(:season_id, @seasonid)
+			res = [ item.gap(1) ]
 		end
 		res << { kind: :search_box, url: club_slots_path(@club, rdx: @rdx), fields: }
 	end
@@ -80,12 +84,12 @@ module SlotsHelper
 	# fields for individual slot views
 	def slot_show
 		res = [
-			[ symbol_item(:category, { namespace: "sport" }), string_item(@slot.team.category.name, cols: 2) ],
-			[ symbol_item(:division, { namespace: "sport" }), string_item(@slot.team.division.name, cols: 2) ],
-			[ symbol_item(:location), string_item(@slot.court, cols: 2) ],
-			[ symbol_item(:calendar), string_item(@slot.to_s, cols: 2) ]
+			[ item.symbol(:category, { namespace: "sport" }), item.string(@slot.team.category.name, cols: 2) ],
+			[ item.symbol(:division, { namespace: "sport" }), item.string(@slot.team.division.name, cols: 2) ],
+			[ item.symbol(:location), item.string(@slot.court, cols: 2) ],
+			[ item.symbol(:calendar), item.string(@slot.to_s, cols: 2) ]
 		]
-		res << [ gap_item(cols: 2), normal_button({ kind: :delete, url: path_for(@slot), name: @slot.to_s }, align: :right) ] if @policy.destroy?
+		res << [ item.gap(cols: 2), item.button({ kind: :delete, url: path_for(@slot), name: @slot.to_s }, align: :right) ] if @policy.destroy?
 		res
 	end
 

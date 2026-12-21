@@ -15,12 +15,16 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/documents_helper.rb
+# ================================================
+# View helpers to handle documents
+# ================================================
 module DrillsHelper
 	# return title FieldComponent definition for edit/new
 	def drill_form_data
 		[
-			[ label_item("#{Target.label(:plural)}:") ],
+			[ item.label("#{Target.label(:plural)}:") ],
 			[
 				{ kind: :nested_form, model: "draft_drill", key: :drill_targets, child: -> { Training::DraftDrillTarget.new(priority: @draft.drill_targets.count+1) }, row: "target_row", cols: 2 }
 			],
@@ -70,13 +74,13 @@ module DrillsHelper
 
 	# return title FieldComponent definition for edit/new
 	def drill_form_playbook(playbook:)
-		[ [ upload_button(:playbook, "Playbook", playbook.filename, symbol: drill_symbol(variant: "playbook", size: "20x20")) ] ]
+		[ [ item.upload_button(:playbook, "Playbook", playbook.filename, symbol: drill_symbol(variant: "playbook", size: "20x20")) ] ]
 	end
 
 	# return title FieldComponent definition for drill steps form
 	def drill_form_steps
 		res = [
-			[ label_item("#{Training::Step.label(:plural)}:") ],
+			[ item.label("#{Training::Step.label(:plural)}:") ],
 			[
 				{ kind: :nested_form,
 					model: "draft_drill",
@@ -97,32 +101,32 @@ module DrillsHelper
 
 		res = [
 			[
-				label_item("#{@draft.sport.specific.term(:skill, :plural)}:"),
-				gap_item,
-				label_item("#{Training::Drill.fld(:author)}:", class: "mr-2")
+				item.label("#{@draft.sport.specific.term(:skill, :plural)}:"),
+				item.gap,
+				item.label("#{Training::Drill.fld(:author)}:", class: "mr-2")
 			],
 			[
 				{ kind: :nested_form, model: "draft_drill", key: :skills, child: -> { Training::Skill.new }, row: "skill_row" },
-				gap_item
+				item.gap
 			]
 		]
 		if auth_in && authors.size > 1
 			res.first << { kind: :select_collection, key: :author_id, options: authors, value: author.id }
 		else
 			res.first << { kind: :text, value: author.s_name }
-			res.first << hidden_input(:author_id, author.id)
+			res.first << item.hidden_input(:author_id, author.id)
 		end
 		res
 	end
 
 	# return title FieldComponent definition for edit/new
-	def drill_form_title(title:)
-		res = drill_title(title:)
+	def drill_form_header(title:)
+		res = drill_header(title:)
 		res << [ { kind: :text_box, key: :name, placeholder: Training::Drill.val(:default), value: @draft.name, mandatory: { length: 3 }, size: 31, cols: 3 } ]
 		res << [
-			gap_item,
+			item.gap,
 			{ kind: :text_box, key: :category, options: Training::DrillCategory.list(sport: @draft.sport), value: @draft.category&.name, placeholder: Training::DrillCategory.val(:default), mandatory: { length: 3 } },
-			gap_item(2),
+			item.gap(2),
 			{ kind: :select_box, key: :court_mode, options: drill_court_list, value: @draft.court_key }
 		]
 	end
@@ -141,7 +145,7 @@ module DrillsHelper
 			# {kind: :normal, value: Training::Task.label(:plural)} # rubocop:disable Layout/CommentIndentation
 		] unless device=="mobile"
 
-		title << normal_button({ kind: :add, url: new_drill_path(rdx: @rdx), frame: "_top" }) if @policy.new?
+		title << item.button({ kind: :add, url: new_drill_path(rdx: @rdx), frame: "_top" }) if @policy.new?
 
 		{ track:, title:, rows: drill_rows(drills:) }
 	end
@@ -158,23 +162,23 @@ module DrillsHelper
 			{ kind: :search_text, key: :name, placeholder: Training::Drill.fld(:name), value: session.dig("drill_filters", "name"), size: 10 },
 			{ kind: :search_text, key: :skill, placeholder: Training::Skill.label, size: 14, value: session.dig("drill_filters", "skill") }
 		]
-		fields << hidden_input(:task_id, task_id) if task_id
+		fields << item.hidden_input(:task_id, task_id) if task_id
 		[ { kind: :search_box, url: search_in, fields: fields, cols: } ]
 	end
 
 	# return title FieldComponent definition for drill show
-	def drill_show_title(title: Training::Drill.label)
-		res = drill_title(title:, subtitle: "#{@drill.category.name} - #{@drill.court_name}")
+	def drill_show_header(title: Training::Drill.label)
+		res = drill_header(title:, subtitle: "#{@drill.category.name} - #{@drill.court_name}")
 		if @drill.playbook.attached?
-			res.first << normal_button({
+			res.first << item.button({
 				kind: :link,
 				align: "right",
-				symbol: drill_symbol("drill", variant: "playbook", size: "20x20"),
+				symbol: drill_symbol(:drill, variant: "playbook", size: "20x20"),
 				url: rails_blob_path(@drill.playbook, disposition: "attachment"),
 				label: "Playbook"
 			})
 		end
-		res.last << pdf_button(path_for(@drill, format: :pdf))
+		res.last << item.pdf_button(path_for(@drill, format: :pdf))
 		res
 	end
 
@@ -182,16 +186,16 @@ module DrillsHelper
 	def drill_show_intro
 		res  = [
 			[
-				label_item("#{Target.label(:plural)}:", class: "mr-2"),
+				item.label("#{Target.label(:plural)}:", class: "mr-2"),
 				{ kind: :lines, class: "align-top", value: @drill.drill_targets }
 			]
 		]
 		res << [
-			label_item("#{Training::Drill.fld(:material)}:", class: "mr-2"),
+			item.label("#{Training::Drill.fld(:material)}:", class: "mr-2"),
 			{ kind: :string, value: @drill.material }
 		]
 		res << [
-			label_item("#{Training::Drill.fld(:description_short)}:", class: "mr-2"),
+			item.label("#{Training::Drill.fld(:description_short)}:", class: "mr-2"),
 			{ kind: :string, value: @drill.description }
 		]
 	end
@@ -213,13 +217,13 @@ module DrillsHelper
 	def drill_show_tail
 		res = [
 			[
-				label_item("#{@drill.sport.specific.term(:skill, :short)}:", class: "mr-2"),
+				item.label("#{@drill.sport.specific.term(:skill, :short)}:", class: "mr-2"),
 				{ kind: :string, value: @drill.print_skills }
 			]
 		]
 		if @drill.versions.size > 1 and @policy.edit?
-			res.last << gap_item(rows: 2)
-			res.last << normal_button(
+			res.last << item.gap(rows: 2)
+			res.last << item.button(
 				{
 					kind: :link,
 					symbol: drill_symbol(variant: "versions"),
@@ -231,27 +235,27 @@ module DrillsHelper
 			)
 		end
 		res << [
-			label_item("#{Training::Drill.fld(:author)}:", class: "mr-2"),
+			item.label("#{Training::Drill.fld(:author)}:", class: "mr-2"),
 			{ kind: :string, value: @drill.author.s_name }
 		]
 	end
 
 	# return icon and top of fields definition
-	def drill_title(title:, subtitle: nil, rows: nil, cols: nil)
-		title_start(icon: drill_symbol, title:, subtitle:, rows:, cols:)
+	def drill_header(title:, subtitle: nil, rows: nil, cols: nil)
+		UI.header_start(icon: drill_symbol, title:, subtitle:, rows:, cols:)
 	end
 
 	# return title FieldComponent definition for drill show
 	def drill_versions_header
-		title_start(icon: drill_symbol(variant: "versions"), title: @drill.name, subtitle: Training::Drill.fld(:versions))
+		UI.header_start(icon: drill_symbol(variant: "versions"), title: @drill.name, subtitle: Training::Drill.fld(:versions))
 	end
 
 	# create table for drill versions
 	def drill_versions_table
 		res = [ [
-			topcell_item(Calendar::I18n.fld(:date)),
-			topcell_item(Training::Drill.fld(:author)),
-			topcell_item(I18n.t("version.changes.many"))
+			item.top_cell(Calendar::I18n.fld(:date)),
+			item.top_cell(Training::Drill.fld(:author)),
+			item.top_cell(I18n.t("version.changes.many"))
 		] ]
 		@drill.versions.each { |d_ver|
 			v_user = User.find_by(id: d_ver.whodunnit)
@@ -278,7 +282,7 @@ module DrillsHelper
 					row[:items] << { kind: :lines, value: drill.print_targets }
 				end
 				# row[:items] << {kind: :normal, value: Training::Task.where(drill_id: drill.id).count, align: "center"}
-				row[:items] << normal_button({ kind: :delete, url: row[:url], name: drill.name }) if @policy.destroy?
+				row[:items] << item.button({ kind: :delete, url: row[:url], name: drill.name }) if @policy.destroy?
 				rows << row
 			}
 			rows
@@ -290,7 +294,7 @@ module DrillsHelper
 		end
 
 		def drill_symbol(concept = :drill, variant: "default", size: nil)
-			symbol_hash(concept, namespace: @drill&.sport&.name || "sport", variant:, size:)
+			UI.symbol_hash(concept, namespace: @drill&.sport&.name || "sport", variant:, size:)
 		end
 
 		# return a short definition of version changes

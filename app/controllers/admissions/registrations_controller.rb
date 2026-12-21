@@ -15,8 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
-# Handle Registration views - always linked to a club
+
+# app/controllers/admissions/registrations_controller.rb
+# ================================================
+# Handle Registration requests - always linked to a club
+# ================================================
 class RegistrationsController < ApplicationController
 	before_action :load_participation_context
 	before_action :load_registration_context
@@ -36,7 +39,7 @@ class RegistrationsController < ApplicationController
 				Registration.where(submitted_by_id: current_user.person_id).order(created_at: :desc)
 			end
 
-		title  = prepare_index_title
+		title  = prepare_index_header
 		page   = paginate(@registrations, 1.5)	# paginate results
 		table  = helpers.registrations_table(page)
 		retlnk = path_for(@club)
@@ -362,10 +365,10 @@ class RegistrationsController < ApplicationController
 			)
 		end
 
-		def prepare_index_title
+		def prepare_index_header
 			title   = Registration.label(:plural)
 			concept = @kind || :person
-			helpers.person_title(title:, icon: { concept:, options: { namespace: "common", size: "50x50" } })
+			helpers.person_header(title:, icon: { concept:, options: { namespace: "common", size: "50x50" } })
 		end
 
 		# for registration workflow_buttons. requesters: send_for_review & cancel

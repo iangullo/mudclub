@@ -15,17 +15,21 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/people_helper.rb
+# ================================================
+# View helpers to handle people
+# ================================================
 module PeopleHelper
 	# Multipurpose person title definition
-	def person_title(icon: symbol_hash(:person), title:, subtitle: nil, rows: 3, cols: nil, size: "75x100", _class: "max-w-75 max-h-100 rounded align-top m-1", form: nil)
-		title_start(icon:, title:, subtitle:, rows:, cols:, size:, _class: _class, form:)
+	def person_header(icon: UI.symbol_hash(:person), title:, subtitle: nil, rows: 3, cols: nil, size: "75x100", css: "max-w-75 max-h-100 rounded align-top m-1", form: nil)
+		UI.header_start(icon:, title:, subtitle:, rows:, cols:, size:, css:, form:)
 	end
 
 	#----------------------------------------------
 	# Field definitions for person show
 	#----------------------------------------------
-	def person_show_title(pobj, title: nil, rows: 3, cols: nil, id_pic: true)
+	def person_show_header(pobj, title: nil, rows: 3, cols: nil, id_pic: true)
 		owned  = !pobj.is_a?(Person)
 		person = owned ? pobj.person : pobj
 
@@ -33,19 +37,19 @@ module PeopleHelper
 		title  ||= pobj.label(gender: pobj.female ? :female : nil)
 		subtitle = person&.nick&.presence || person&.name
 
-		fields   = person_title(icon:, title:, subtitle:, rows:, cols:)
+		fields   = person_header(icon:, title:, subtitle:, rows:, cols:)
 		c_field  = person_contact_item(person)
 		id_field = id_pic ?
 			person_idpic(person) :
 			{ kind: :string, value: pobj&.person&.dni || Person.msg(:no_id) }
 
 		fields += [
-			[ label_item(person&.surname, cols:) ],
+			[ item.label(person&.surname, cols:) ],
 			[
 				c_field,
 				{ kind: :string, value: date_string(person&.birthday), class: "items-center", cols: }
 			],
-			[ gap_item, id_field ]
+			[ item.gap, id_field ]
 		]
 		if owned
 			fields.last[0] = participation_club_field(pobj)
@@ -57,7 +61,7 @@ module PeopleHelper
 	def person_show_fields(person, title: Person.label, icon: person&.picture)
 		[
 			[
-			symbol_item(:home, { size: "25x25", title: Person.fld(:address) }, class: "align-top", align: :right),
+			item.symbol(:home, { size: "25x25", title: Person.fld(:address) }, class: "align-top", align: :right),
 			{ kind: :string, value: simple_format("#{@person&.address}"), align: :left }
 			]
 		]
@@ -69,14 +73,14 @@ module PeopleHelper
 
 		fields = [
 			[
-				symbol_item(:person, align: :right),
-				label_item(Relationship.kind_label(:guardian, :plural), cols: 2)
+				item.symbol(:person, align: :right),
+				item.label(Relationship.kind_label(:guardian, :plural), cols: 2)
 			]
 		]
 
 		guardians.each do |guardian|
 			fields << [
-				gap_item,
+				item.gap,
 				{ kind: :text, value: "#{guardian.s_name}" },
 				person_contact_item(guardian)
 			]
@@ -87,11 +91,11 @@ module PeopleHelper
 	def person_summary_fields(person, prepend_gap: false)
 		fields = [
 			[
-				symbol_item(:person, class: "inline-flex"),
+				item.symbol(:person, class: "inline-flex"),
 				{ kind: :text, value: person.to_s }
 			],
 			[
-				gap_item(0),
+				item.gap(0),
 				person_contact_item(person)
 			]
 		]
@@ -99,7 +103,7 @@ module PeopleHelper
 		return fields unless prepend_gap
 
 		fields.each do |row|
-			row.unshift(gap_item)
+			row.unshift(item.gap)
 		end
 
 		fields
@@ -108,13 +112,13 @@ module PeopleHelper
 	#----------------------------------------------
 	# Field definitions for person forms
 	#----------------------------------------------
-	def person_form_title(pobj, icon: person&.picture, title:, cols: 2, sex: nil, guardians: nil)
+	def person_form_header(pobj, icon: person&.picture, title:, cols: 2, sex: nil, guardians: nil)
 		person = pobj.person
-		res = person_title(title:, icon:, rows: (sex ? 3 : 4), cols:, form: true)
+		res = person_header(title:, icon:, rows: (sex ? 3 : 4), cols:, form: true)
 		res << [ { kind: :text_box, key: :name, value: person&.name, placeholder: Person.fld(:name), cols: 2, mandatory: { length: 2 } } ]
 		res << [ { kind: :text_box, key: :surname, value: person&.surname, placeholder: Person.fld(:surname), cols: 2, mandatory: { length: 2 } } ]
 		res << (sex ? [ { kind: :label_checkbox, label: Person.t_path(:sex, :female_short), key: :female, value: person&.female, align: :left } ] : [])
-		res.last << symbol_item(:calendar)
+		res.last << item.symbol(:calendar)
 		res.last << birthday_form_field(person, guardians:)
 		res = participation_fields(pobj, res, just_icon: false) unless pobj.is_a?(Person)
 		res
@@ -130,26 +134,26 @@ module PeopleHelper
 
 		res = [
 			[
-				symbol_item(:user, { title: l_nick }),
+				item.symbol(:user, { title: l_nick }),
 				{ kind: :text_box, key: :nick, size: 8, value: person&.nick, placeholder: l_nick },
-				gap_item,
-				symbol_item(:call, { title: l_phone }),
+				item.gap,
+				item.symbol(:call, { title: l_phone }),
 				{ kind: :text_box, key: :phone, size: 12, value: person&.phone, placeholder: l_phone }
 			],
 			[
-				symbol_item(:id_front, { title: l_pid }),
+				item.symbol(:id_front, { title: l_pid }),
 				{ kind: :text_box, key: :dni, size: 8, value: person&.dni, placeholder: l_pid },
-				gap_item,
-				symbol_item(:email, { type: :button, title: l_email }),
+				item.gap,
+				item.symbol(:email, { type: :button, title: l_email }),
 				{ kind: :email_box, key: :email, value: person&.email, placeholder: l_email, mandatory: m_email  }
 			]
 		]
 		if person.is_a?(AdmissionPerson) || person&.is_coach? || person&.is_athlete?
-			res << [ gap_item(1), person_idpic(person, idpic: :id_front, align: :left, cols: 4) ]
-			res << [ gap_item(1), person_idpic(person, idpic: :id_back, align: :left, cols: 4) ]
+			res << [ item.gap(1), person_idpic(person, idpic: :id_front, align: :left, cols: 4) ]
+			res << [ item.gap(1), person_idpic(person, idpic: :id_back, align: :left, cols: 4) ]
 		end
 		res << [
-			symbol_item(:home, { size: "25x25", title: l_addr }, class: "align-top"),
+			item.symbol(:home, { size: "25x25", title: l_addr }, class: "align-top"),
 			{ kind: :text_area, key: :address, size: 34, cols: 4, lines: 3, value: person&.address, placeholder: l_addr }
 		]
 	end
@@ -162,17 +166,17 @@ module PeopleHelper
 
 		[
 			[
-				symbol_item(:person, class: "inline-flex"),
+				item.symbol(:person, class: "inline-flex"),
 				{ kind: :text_box, key: :name, value: person.name, placeholder: name[:label], mandatory: name[:mandatory], size: 14, cols: 2 },
-				gap_item(1),
+				item.gap(1),
 				{ kind: :text_box, key: :surname, value: person.surname, placeholder: surname[:label], mandatory: surname[:mandatory], size: 19, cols: 2 }
 			],
 			[
-				gap_item(0),
-				symbol_item(:call, { type: :button, title: phone[:label] }, class: "inline-flex"),
+				item.gap(0),
+				item.symbol(:call, { type: :button, title: phone[:label] }, class: "inline-flex"),
 				{ kind: :text_box, key: :phone, value: person.phone, placeholder: phone[:label], mandatory: phone[:mandatory], size: 12 },
-				gap_item(1),
-				symbol_item(:email, { type: :button, title: email[:label] }, align: :right, class: "inline-flex"),
+				item.gap(1),
+				item.symbol(:email, { type: :button, title: email[:label] }, align: :right, class: "inline-flex"),
 				{ kind: :email_box, key: :email, value: person.email, placeholder: email[:label], mandatory: email[:mandatory] }
 			]
 		]
@@ -180,7 +184,7 @@ module PeopleHelper
 
 	# nested form to add/edit person relationships
 	def person_relationships_form(person)
-		res = [ [ label_item(Relationship.label(:plural)) ] ]
+		res = [ [ item.label(Relationship.label(:plural)) ] ]
 		res << [
 			{
 				kind: :nested_form,
@@ -198,12 +202,12 @@ module PeopleHelper
 	def person_merge_fields(pobj, candidates, attrs, current_person: :default)
 		current_person = pobj.person if current_person == :default
 
-		pobj_fields = hidden_input_definitions(attrs).to_a
+		pobj_fields = UI.hidden_input_definitions(attrs).to_a
 
 		merge_fields = []
 		merge_fields << pobj_fields if pobj_fields.any?
-		merge_fields << gap_row
-		merge_fields << [ label_item(Person.msg(:ambiguous)) ]
+		merge_fields << item.gap_row
+		merge_fields << [ item.label(Person.msg(:ambiguous)) ]
 		merge_fields << person_merge_radio(candidates, current_person:)
 	end
 
@@ -242,7 +246,7 @@ module PeopleHelper
 		# standardised field with icons for player/coach id pics
 		def person_idpic(person, idpic: nil, cols: nil, align: :center)
 			if idpic	# it is an editor field
-				upload_button(idpic, Person.fld(idpic, :short), person&.send(idpic)&.filename, symbol: symbol_hash(idpic, size: "20x20", css: "mr-2", title: Person.fld(idpic)), cols:)
+				item.upload_button(idpic, Person.fld(idpic, :short), person&.send(idpic)&.filename, symbol: UI.symbol_hash(idpic, size: "20x20", css: "mr-2", title: Person.fld(idpic)), cols:)
 			else
 				pidpic = person&.idpic_content
 				symbol = pidpic[:symbol]
@@ -251,7 +255,7 @@ module PeopleHelper
 					button = { kind: :link, name: "id-pics", symbol:, label:, append: true, place: "right-start", options: [] }
 					button[:options] << idpic_button(person, "id_front") if person&.id_front.attached?
 					button[:options] << idpic_button(person, "id_back") if person&.id_back.attached?
-					dropdown_button(button, class: "bg-white", cols:)
+					item.dropdown(button, class: "bg-white", cols:)
 				else
 					{ kind: :icon_label, symbol:, label:, right: true, align: :left, cols: }
 				end

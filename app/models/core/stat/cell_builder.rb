@@ -26,12 +26,8 @@ class Stat
 			@sport = sport
 		end
 
-		def label_item(value, **opts)
-			{ kind: :label, value:, **opts }
-		end
-
 		def stat_label(label, _abbr = true)
-			{ kind: :side_cell, value: label, align: "middle", class: "border p-1" }
+			::UI::Item.side_cell(label, align: "middle", class: "border p-1")
 		end
 
 		def stat_field(prefix, stats, stat, edit: false, hide_mobile: nil)

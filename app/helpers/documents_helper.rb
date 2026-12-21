@@ -15,12 +15,16 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/helpers/documents_helper.rb
+# ================================================
+# View helpers to handle documents - WIP
+# ================================================
 module DocumentsHelper
 	# return icon and top of fields definition
-	def document_title(subtitle:)
+	def document_header(subtitle:)
 		icon = symbol_hash(:document)
-		title_start(icon:, title: @owner.s_name, subtitle:)
+		UI.header_start(icon:, title: @owner.s_name, subtitle:)
 	end
 
 	# return table for @documents TableComponent
@@ -30,7 +34,7 @@ module DocumentsHelper
 			{ kind: :normal, value: Document.fld(:title) },
 			{ kind: :normal, value: Document.fld(:active) }
 		]
-		title << normal_button({ kind: :add, url: new_path_for(@owner, :document), frame: :modal }) if @policy.new?
+		title << item.button({ kind: :add, url: new_path_for(@owner, :document), frame: :modal }) if @policy.new?
 
 		rows = Array.new
 		documents.each { |doc|
@@ -38,10 +42,10 @@ module DocumentsHelper
 			row = { url:, frame: :modal, items: [] }
 			row[:items] << { kind: :normal, value: doc.kind_label }
 			row[:items] << { kind: :normal, value: doc.title }
-			row[:items] << symbol_item(:status,
+			row[:items] << item.symbol(:status,
 															{ variant: doc.status.to_sym, title: doc.status_label },
 															align: :center, class: "border px-1 py-1")
-			row[:items] << normal_button({ kind: :delete, url:, name: doc.title, confirm: true }) if @policy.destroy?
+			row[:items] << item.button({ kind: :delete, url:, name: doc.title, confirm: true }) if @policy.destroy?
 
 			doc.allowed_transitions.each do |target|
 				action = doc.action_for(target)
@@ -59,21 +63,21 @@ module DocumentsHelper
 	end
 
 	def document_show
-		res = document_title(subtitle: @document.title)
+		res = document_header(subtitle: @document.title)
 		res += [
 			[
-				gap_item,
+				item.gap,
 				{ kind: :string, value: "(#{@document.kind_label})" }
 			]
 		]
 		if @document.summary.present?
-			res << [ label_item(Document.fld(:summary), cols: 3) ]
+			res << [ item.label(Document.fld(:summary), cols: 3) ]
 			res << [ { kind: :text, value: @document.summary, cols: 2 } ]
 		end
 
 		if @document.file.present?
 			if @document.versioned? &&  @policy.versions?
-				res.last << normal_button(document_button(:versions, frame: :modal, method: :get))
+				res.last << item.button(document_button(:versions, frame: :modal, method: :get))
 			end
 			if @document.file_type == :img
 				field = { kind: :image, cols: 3 }
@@ -86,7 +90,7 @@ module DocumentsHelper
 		end
 
 		if @document.remarks.present?
-			res << [ label_item(Document.fld(:remarks)) ]
+			res << [ item.label(Document.fld(:remarks)) ]
 			res << [ { kind: :text, value: @document.remarks, cols: 3 } ]
 		end
 
@@ -95,32 +99,32 @@ module DocumentsHelper
 
 	# return fields definition for document forms
 	def document_form_fields(subtitle)
-		res    = document_title(subtitle:)
+		res    = document_header(subtitle:)
 		accept = @document.file_accept
 
 		unless @document.persisted?
-			res.last << hidden_input(:status, :active)
-			res.last << hidden_input(:activated_at, DateTime.now)
+			res.last << item.hidden_input(:status, :active)
+			res.last << item.hidden_input(:activated_at, DateTime.now)
 		end
 
 		res += [
 			[
-				label_item(Document.fld(:title)),
+				item.label(Document.fld(:title)),
 				{ kind: :text_box, key: :title, value: @document.title, placeholder: Document.fld(:title), mandatory: { length: 3 } }
 			],
 			[
-				label_item(Document.fld(:kind)),
+				item.label(Document.fld(:kind)),
 				{ kind: :select_box, align: :left, key: :kind, options: Document.kind_list(@owner), value: @document.kind }
 			],
 			[
-				label_item(Document.fld(:summary)),
+				item.label(Document.fld(:summary)),
 				{ kind: :text_area, key: :summary, value: @document.summary }
 			],
 			[
-				upload_button(:file, Document.fld(:file), @document.file&.filename, symbol: symbol_hash(:document), accept:, cols: 3)
+				item.upload_button(:file, Document.fld(:file), @document.file&.filename, symbol: symbol_hash(:document), accept:, cols: 3)
 			],
 			[
-				label_item(Document.fld(:remarks), align: :right),
+				item.label(Document.fld(:remarks), align: :right),
 				{ kind: :text_area, key: :remarks, value: @document.remarks }
 			]
 		]
@@ -128,7 +132,7 @@ module DocumentsHelper
 	end
 
 	def document_versions_header
-		title_start(
+		UI.header_start(
 			icon:     { concept: :document, options: { namespace: "common", size: "50x50" } },
 			title:    @document.title,
 			subtitle: Document.fld(:versions)
@@ -137,9 +141,9 @@ module DocumentsHelper
 
 	def document_versions_table
 		res = [ [
-			topcell_item(Calendar::I18n.fld(:date)),
-			topcell_item(Document.fld(:version)),
-			topcell_item(Document.fld(:status))
+			item.top_cell(Calendar::I18n.fld(:date)),
+			item.top_cell(Document.fld(:version)),
+			item.top_cell(Document.fld(:status))
 		] ]
 
 		@document.siblings.order(version: :desc).each do |doc|
@@ -163,7 +167,7 @@ module DocumentsHelper
 			act = action.to_sym
 			{
 				kind:   :action,
-				symbol: symbol_hash(:action, variant: act, type: :button),
+				symbol: UI.symbol_hash(:action, variant: act, type: :button),
 				title:  Document.act(act),
 				label:  Document.act(act, :short),
 				url:    path_for(@document, action: act),

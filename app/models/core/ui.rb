@@ -94,7 +94,12 @@ module UI
 		fields
 	end
 
-	module_function :header_start, :hidden_input_definitions
+	def symbol_hash(concept, **options)
+		options[:type] ||= :icon
+		{ concept:, options: }
+	end
+
+	module_function :header_start, :hidden_input_definitions, :symbol_hash
 
 	# Reusable ViewComponent item definition hash wrappers
 	module Item
@@ -141,7 +146,7 @@ module UI
 
 		def pdf_button(url)
 			button(
-				{ kind: :link, symbol: symbol_hash(:pdf, size: "20x20"), url: },
+				{ kind: :link, symbol: UI.symbol_hash(:pdf, size: "20x20"), url: },
 				align: :center
 			)
 		end
@@ -158,17 +163,16 @@ module UI
 			{ kind: :subtitle, value:, cols:, **opts }.compact
 		end
 
+		# standardised symbol field definitions.
+		# f_opts: expects field options align:, cols:, rows:, class:
+		# s_opts are options for the symbol itself (namespace and such)
 		def symbol(concept, s_opts = {}, **f_opts)
-			{ kind: :symbol, symbol: symbol_hash(concept, **s_opts), **f_opts }
-		end
-
-		def symbol_hash(concept, **options)
-			options[:type] ||= :icon
-			{ concept:, options: }
+			{ kind: :symbol, symbol: UI.symbol_hash(concept, **s_opts), **f_opts }
 		end
 
 		def table(**options)
-			{ kind: :table, **options }
+			options[:kind] ||= :table
+			options
 		end
 
 		def top_cell(value, cols: nil, align: :center, rows: nil)

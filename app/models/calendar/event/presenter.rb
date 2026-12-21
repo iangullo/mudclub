@@ -26,6 +26,7 @@ class Calendar::Event::Presenter
 
 	attr_reader :event
 	def initialize(event) = @event = event
+	def item = UI::Item
 
 	# return icon and top field definitions for event views
 	def header(policy: nil, user: nil, subtitle: nil, form: false, cols: nil, chart: false, teams: nil, cal: nil, rdx: nil, task: false)
@@ -33,10 +34,10 @@ class Calendar::Event::Presenter
 			t_id = team ? team.id : teams.first[:id]
 			copy = true
 			res  = UI.header_start(icon: event.symbol, title: event.title(copy: true), rows: title_rows, cols:)
-			res << [ UI::Item.field(kind: :select_collection, key: :team_id, options: teams, value: t_id, cols:) ]
+			res << [ item.field(kind: :select_collection, key: :team_id, options: teams, value: t_id, cols:) ]
 		else
 			res = UI.header_start(icon: event.symbol, title: event.title(show: true), rows: title_rows, cols:)
-			res.last << UI::Item.gap
+			res.last << item.gap
 			header_fragments(res:, policy:, user:, cols:, form:, subtitle:, chart:, cal:)
 		end
 		header_top_right(res:, form:, copy:, cal:, rdx:, task:)
@@ -94,15 +95,14 @@ class Calendar::Event::Presenter
 
 		def event_hidden_inputs(team_id: event.team_id, cal: nil, rdx: nil)
 			res = []
-			res << UI::Item.hidden_input(:team_id, team_id) if team_id
-			res << UI::Item.hidden_input(:cal, cal)         if cal
-			res << UI::Item.hidden_input(:rdx, rdx)         if rdx
-			res << UI::Item.hidden_input(:kind, event.kind) if event
+			res << item.hidden_input(:team_id, team_id) if team_id
+			res << item.hidden_input(:cal, cal)         if cal
+			res << item.hidden_input(:rdx, rdx)         if rdx
+			res << item.hidden_input(:kind, event.kind) if event
 			res
 		end
 
 		def header_form_right(res, copy: nil, cal: nil, rdx: nil)
-			item = UI::Item
 			default_date = event.start_date || Date.current
 			team_event   = event.team_id.to_i > 0
 			res[0] << item.symbol(:calendar)
@@ -123,10 +123,9 @@ class Calendar::Event::Presenter
 		end
 
 		def header_show_right(res, task: false, cal: nil, rdx: nil)
-			item = UI::Item
 			res[0] << item.button({
 				kind: :link,
-				symbol: item.symbol_hash(:calendar),
+				symbol: UI.symbol_hash(:calendar),
 				url: path_for(event.generic, format: :ics),
 				title: Calendar::Event.act(:add)
 			})
