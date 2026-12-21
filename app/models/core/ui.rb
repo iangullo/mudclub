@@ -37,6 +37,9 @@ module UI
 		Status:    :values
 	}.freeze
 
+	#-------------------------------------
+	# General API for UI access
+	#-------------------------------------
 	class Base
 		include Localizable
 	end
@@ -103,10 +106,15 @@ module UI
 
 	module_function :header_start, :hidden_input_definitions, :symbol_hash
 
+	#-------------------------------------
 	# Reusable ViewComponent item definition hash wrappers
+	#-------------------------------------
 	module Item
 		module_function
 
+		#-------------------------------------
+		# UI buttons
+		#-------------------------------------
 		def button(button, **opts)
 			field(kind: :button, button:, **opts)
 		end
@@ -115,6 +123,41 @@ module UI
 			field(kind: :dropdown, button:, **opts)
 		end
 
+		def pdf_button(url)
+			button(
+				{ kind: :link, symbol: UI.symbol_hash(:pdf, size: "20x20"), url: },
+				align: :center
+			)
+		end
+
+		def upload_button(key, label, value = nil, symbol: nil, **f_opts)
+			{ kind: :upload, label:, key:, value:, symbol:, **f_opts }.compact
+		end
+
+		#-------------------------------------
+		# TableComponent item definitions
+		#-------------------------------------
+
+		def normal_cell(value, css: nil)
+			{ kind: :normal, value:, class: css }.compact
+		end
+
+		def side_cell(value, align: :left, cols: nil, **opts)
+			{ kind: :side_cell, value:, align:, cols:, **opts }.compact
+		end
+
+		def top_cell(value, cols: nil, align: :center, rows: nil)
+			{ kind: :top_cell, value:, cols:, align:, rows: }.compact
+		end
+
+		def table(**options)
+			options[:kind] ||= :table
+			options
+		end
+
+		#-------------------------------------
+		# Common Regular FieldItemComponents
+		#-------------------------------------
 		def field(kind:, key: nil, value: nil, **opts)
 			{ kind:, key:, value: }.compact.merge(opts)
 		end
@@ -142,23 +185,8 @@ module UI
 			{ kind: :label, value:, **opts }
 		end
 
-		def normal_cell(value, css: nil)
-			{ kind: :normal, value:, class: css }.compact
-		end
-
 		def number_box(key:, value:, min: 0, max: 200, size: 1, align: :center, **opts)
 			{ kind: :number_box, key:, value:, min:, max:, size:, align:, **opts }
-		end
-
-		def pdf_button(url)
-			button(
-				{ kind: :link, symbol: UI.symbol_hash(:pdf, size: "20x20"), url: },
-				align: :center
-			)
-		end
-
-		def side_cell(value, align: :left, cols: nil, **opts)
-			{ kind: :side_cell, value:, align:, cols:, **opts }.compact
 		end
 
 		def string(value, align: nil, cols: nil, rows: nil, **opts)
@@ -174,19 +202,6 @@ module UI
 		# s_opts are options for the symbol itself (namespace and such)
 		def symbol(concept, s_opts = {}, **f_opts)
 			{ kind: :symbol, symbol: UI.symbol_hash(concept, **s_opts), **f_opts }
-		end
-
-		def table(**options)
-			options[:kind] ||= :table
-			options
-		end
-
-		def top_cell(value, cols: nil, align: :center, rows: nil)
-			{ kind: :top_cell, value:, cols:, align:, rows: }.compact
-		end
-
-		def upload_button(key, label, value = nil, symbol: nil, **f_opts)
-			{ kind: :upload, label:, key:, value:, symbol:, **f_opts }.compact
 		end
 	end
 end
