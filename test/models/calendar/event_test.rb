@@ -132,7 +132,7 @@ class Calendar::EventTest < ActiveSupport::TestCase
 	test "Calendar::Event.prepare returns specific subclass with team attached" do
 		team = teams(:senior_a)
 
-		session = Calendar::Event.prepare(team_id: team.id, club_id: team.club_id, kind: :training, start_date: Date.current.to_s)
+		session = Calendar::Event.prepare(team_id: team.id, club_id: team.club_id, kind: :session, start_date: Date.current.to_s)
 		assert_instance_of Training::Session, session
 		assert_instance_of Training::Session::Presenter, session.presenter
 		assert_equal team, session.team

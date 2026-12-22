@@ -135,6 +135,38 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 		assert_response :redirect
 	end
 
+	test "club-wide holiday lifecycle: new, create, show, and destroy without a team" do
+		get new_club_event_path(@club, kind: :holiday)
+		assert_response :success
+
+		season_teams = @club.teams.for_season(Season.search_date(Date.tomorrow)).count
+
+		assert_difference -> { Calendar::Event.club_events.count }, 1 do
+			assert_difference -> { Calendar::Event.count }, 1 + season_teams do
+				post club_events_path(@club), params: {
+					event: {
+						club_id: @club.id,
+						kind: "holiday",
+						name: "Club Anniversary",
+						start_date: Date.tomorrow.to_s
+					}
+				}
+			end
+		end
+
+		holiday = Calendar::Event.club_events.holidays.order(:created_at).last
+		assert_nil holiday.team_id
+		assert_redirected_to club_events_path(@club, start_date: holiday.start_date)
+
+		get club_event_path(@club, holiday.generic)
+		assert_response :success
+
+		assert_difference -> { Calendar::Event.count }, -(1 + season_teams) do
+			delete club_event_path(@club, holiday.generic)
+		end
+		assert_redirected_to club_events_path(@club, start_date: holiday.start_date)
+	end
+
 	# ─── Update (Attendance & Match Stats) ───────────────────
 
 	test "PATCH update records athlete attendance on training event" do

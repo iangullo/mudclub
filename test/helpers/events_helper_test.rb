@@ -71,6 +71,35 @@ class EventsHelperTest < ActionView::TestCase
 		assert rows.flatten.any? { |f| f.is_a?(Hash) && f[:kind] == :label && f[:value] == @event.time_string }
 	end
 
+	test "event_list_table renders mixed team events without raising on non-matches" do
+		match   = persisted_match(start_time: Time.current + 1.day)
+		@team   = match.team
+		@club   = @team.club
+		build_session(team: @team, start_time: Time.current + 2.days).tap(&:save!)
+
+		rows       = event_list_table(@team)
+		table_rows = rows.last.first[:rows]
+
+		assert_equal 2, rows.size # toprow + table
+		assert_equal 2, table_rows.size
+	end
+
+	test "event_list_table renders club upcoming events and excludes team-specific holidays" do
+		match = persisted_match(start_time: Time.current + 1.day)
+		@club = match.club
+		team_holiday = build_holiday(club: @club, team: match.team, start_time: Time.current + 2.days).tap(&:save!)
+		club_holiday = build_holiday(club: @club, team: nil, start_time: Time.current + 3.days).tap(&:save!)
+
+		rows       = event_list_table(@club)
+		table_rows = rows.last.first[:rows]
+		urls       = table_rows.map { |r| r[:url] }
+
+		assert_equal 2, table_rows.size
+		assert urls.any? { |u| u.include?(match.id.to_s) }
+		assert urls.any? { |u| u.include?(club_holiday.id.to_s) }
+		refute urls.any? { |u| u.include?(team_holiday.id.to_s) }
+	end
+
 	private
 		def current_user = nil
 end

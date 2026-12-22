@@ -113,9 +113,9 @@ module EventsHelper
 		case obj
 		when Club
 			season_id = Season.latest.id
-			events    = @club.upcoming_events
+			events    = obj.upcoming_events
 		when Team
-			events    = obj&.events&.short_term
+			events    = obj.events&.short_term
 		else
 			return []
 		end
@@ -200,10 +200,11 @@ module EventsHelper
 				row = { url:, frame: (event.kind_holiday? ? "modal" : "_top"), items: [] }
 				row[:items] << item.field(kind: :normal, value: event.date_string, align: :center)
 				row[:items] << item.field(kind: :normal, value: event.time_string(false), align: :center)
-				event.to_hash.each_value do |row_f|
-					n_row = event.kind_match? ? item.field(kind: :normal, value: row_f.to_s, cols: 1) : item.field(kind: :normal, value: event.to_s, cols: 4)
-					row[:items] << n_row
+
+				event.specific.row_summary.each do |value, cols|
+					row[:items] << item.field(kind: :normal, value:, cols:)
 				end
+
 				row[:items] << item.button({ kind: :delete, url: row[:url], name: event.to_s }) if @policy&.destroy?
 				rows << row
 			end

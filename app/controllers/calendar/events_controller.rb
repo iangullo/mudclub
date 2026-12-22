@@ -156,7 +156,7 @@ class Calendar::EventsController < ApplicationController
 		get_event_context
 		@policy = check_policy!(Calendar::EventPolicy, club: @club, team: @team)
 
-		e_data = event_params
+		e_data = event_params.reverse_merge(club_id: @club&.id, team_id: @team&.id)
 		@event = Calendar::Event.prepare(e_data)
 
 		respond_to do |format|
@@ -226,8 +226,8 @@ class Calendar::EventsController < ApplicationController
 		@event.destroy
 
 		respond_to do |format|
-			next_url = team.id > 0 ? path_for(team) : events_path(start_date:)
-			next_act = team.id > 0 ? :show : :index
+			next_url = team&.id.to_i > 0 ? path_for(team) : events_path(start_date:)
+			next_act = team&.id.to_i > 0 ? :show : :index
 			register_action(:deleted, a_desc[:message])
 			format.html { redirect_to next_url, action: next_act.to_sym, status: :see_other, notice: a_desc, data: { turbo_action: "replace" } }
 			format.json { head :no_content }
@@ -307,7 +307,8 @@ class Calendar::EventsController < ApplicationController
 		# Determine the right retlnk for a show/new operation
 		def anchor_lnk
 			if @cal && @event
-				events_path(season: @event.team.season, start_date: @event.start_date)
+				season = @event&.team&.season || @season
+				events_path(season:, start_date: @event.start_date)
 			elsif @team
 				path_for(@team)
 			else

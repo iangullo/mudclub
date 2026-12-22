@@ -1,4 +1,9 @@
 # test/fixtures/locations.yml
+none:
+  id: 0
+  name: None
+  practice_court: false
+
 home_court:
   name: Home Court
   practice_court: false

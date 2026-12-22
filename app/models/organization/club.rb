@@ -150,7 +150,7 @@ class Club < ApplicationRecord
 
 	# list all club events for a season
 	def events
-		Calendar::Event.non_training.where(team_id: self.teams.pluck(:id)).order(start_time: :asc)
+		Calendar::Event.non_training.for_club(self)
 	end
 
 	# checks if a person has active duties assigned with club
@@ -263,7 +263,7 @@ class Club < ApplicationRecord
 
 	# Get collection of upcoming events for the club
 	def upcoming_events
-		Calendar::Event.non_training.short_term.where(team_id: self.team_ids).order(start_time: :asc)
+		Calendar::Event.non_training.short_term.for_club(self)
 	end
 
 	# handle custom behaviour for creation of a club

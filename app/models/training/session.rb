@@ -88,12 +88,10 @@ class Training::Session < Calendar::Event
 		def apply_schedule(date)
 			return unless team
 
-			slot = team.next_slot(team.events.sessions.chronological.last)
-			if slot
-				training_date = slot.next_date || date
-				self.start_time  = (training_date + slot.hour.hours + slot.min.minutes).to_datetime
-				self.duration    = slot.duration
-				self.location_id = slot.location_id
+			proposal = Calendar::Schedule.new(team:).propose(date)
+
+			if proposal
+				proposal.apply_to(self)
 			else
 				self.start_time  = (date + 16.hours).to_datetime
 				self.duration    = 60

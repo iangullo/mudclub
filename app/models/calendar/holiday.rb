@@ -50,9 +50,8 @@ class Calendar::Holiday < Calendar::Event
 	private
 		# base: no-op; subclasses schedule
 		def apply_schedule(date)
-		  self.start_time  = date
-			self.duration    = 1440
-			self.location_id = 0
+			proposal = Calendar::Schedule.new(club:, team:).propose(date, kind: :holiday)
+			proposal&.apply_to(self)
 		end
 
 		# cleanup dependent teams, reassigning to 'dummy' category

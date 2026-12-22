@@ -22,6 +22,16 @@ class Competition::MatchTest < ActiveSupport::TestCase
 		assert_equal 16, e.start_time.hour
 	end
 
+	test "apply_schedule bases next date on chronologically latest match, not insertion order" do
+		team.events.matches.delete_all
+		later_match   = persisted_match(start_time: Time.zone.parse("2026-03-15 18:00"))
+		_earlier_match = persisted_match(start_time: Time.zone.parse("2026-03-01 18:00"))
+
+		e = match
+		e.prepare_defaults(start_date: "2026-03-22")
+		assert_equal later_match.start_time + 7.days, e.start_time
+	end
+
 	test "symbol resolves to match concept in sport namespace" do
 		sym = match.symbol
 		assert_equal "match", sym[:concept]

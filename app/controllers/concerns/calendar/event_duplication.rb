@@ -54,7 +54,8 @@ module Calendar
 				return unless season
 
 				@club.teams.for_season(season).each do |team|
-					e_copy = @event.dup
+					e_copy         = @event.dup
+					e_copy.uuid    = nil
 					e_copy.team_id = team.id
 					e_copy.save
 					team.events << e_copy

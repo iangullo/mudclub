@@ -38,7 +38,7 @@ class Calendar::Event < ApplicationRecord
 	self.inheritance_column = "not_sti"
 	belongs_to :club
 	belongs_to :team, optional: true
-	belongs_to :location
+	belongs_to :location, optional: true
 
 	has_many :event_targets, class_name: "Calendar::EventTarget", dependent: :destroy
 	has_many :targets, through: :event_targets
@@ -96,7 +96,7 @@ class Calendar::Event < ApplicationRecord
 	scope :matches,       -> { where(kind: :match) }
 	scope :sessions,      -> { where(kind: :session) }
 	scope :holidays,      -> { where(kind: :holiday) }
-	scope :non_training,  -> { where("kind=2 or (kind=0 and team_id=0)") }
+	scope :non_training,  -> { where("kind=2 or (kind=0 and (team_id IS NULL OR team_id = 0))") }
 
 	#-------------------------------------
 	# Access to specialised domain variants
@@ -224,6 +224,20 @@ class Calendar::Event < ApplicationRecord
 		res
 	end
 
+	def plan(date = Date.current)
+		proposal = Calendar::Schedule.new(team:).propose(date)
+
+		if proposal
+			proposal.apply_to(self)
+		else
+			self.start_time  = date.change(hour: 16)
+			self.duration    = 60
+			self.location_id = 0
+		end
+
+		self
+	end
+
 	# prepare default values for an event
 	def prepare_defaults(start_date: nil)
 		self.name  = self.kind_label
@@ -257,6 +271,10 @@ class Calendar::Event < ApplicationRecord
 	#-------------------------------------
 	# Event presentation helpers
 	#-------------------------------------
+
+	def row_summary
+		[ [ to_s, 4 ] ]
+	end
 
 	# string with duration and minutes indication (')
 	def s_dur = self.duration.to_s + "\'"

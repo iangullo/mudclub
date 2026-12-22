@@ -15,7 +15,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
+# app/models/calendar/slot.rb
+# ================================================
+# TimeTable slots for team activities (Training sessions)
+# ================================================
 class Calendar::Slot < ApplicationRecord
 	localized_as "calendar.slot"
 	before_destroy :unlink
@@ -89,10 +93,25 @@ class Calendar::Slot < ApplicationRecord
 		self.start = self.start.change({ min: newmin })
 	end
 
-	# gives us the next Slot for this sequence
-	def next_date(from_date = Date.today)
-		from_date = from_date - 1.day
-		from_date.next_occurring(Date::DAYNAMES[self.wday].downcase.to_sym)
+	def next_date(from = Date.current)
+		from = from.to_date - 1.day
+		from.next_occurring(Date::DAYNAMES[wday].downcase.to_sym)
+	end
+
+	def next_proposal(from = Date.current)
+		proposal_on(next_date(from))
+	end
+
+	# answer whether there is a slot on a date
+	def occurs_on?(date)
+		wday == date.wday
+	end
+
+	def proposal_on(date)
+		Calendar::Schedule::Proposal.new(
+			slot: self,
+			date: date
+		)
 	end
 
 	# build new @slot from raw input given by submittal from "new" or "edit"

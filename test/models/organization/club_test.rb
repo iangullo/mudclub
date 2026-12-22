@@ -100,4 +100,21 @@ class ClubTest < ActiveSupport::TestCase
 		@club.enable_module!(:admissions)
 		refute @club.needs_module_review?
 	end
+
+	# ─── Club Events & Upcoming Events ────────────────────
+
+	test "upcoming_events includes club matches and club-wide holidays but excludes sessions and team holidays" do
+		team = teams(:senior_a)
+		match        = build_match(club: @club, team:, start_time: Time.current + 1.day).tap(&:save!)
+		club_holiday = build_holiday(club: @club, team: nil, start_time: Time.current + 2.days).tap(&:save!)
+		team_holiday = build_holiday(club: @club, team:, start_time: Time.current + 3.days).tap(&:save!)
+		session      = build_session(club: @club, team:, start_time: Time.current + 4.days).tap(&:save!)
+
+		upcoming = @club.upcoming_events
+
+		assert_includes upcoming, match
+		assert_includes upcoming, club_holiday
+		assert_not_includes upcoming, team_holiday
+		assert_not_includes upcoming, session
+	end
 end

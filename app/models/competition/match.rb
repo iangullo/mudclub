@@ -56,6 +56,10 @@ class Competition::Match < Calendar::Event
 	# Match-specific helpers
 	#-------------------------------------
 
+	def row_summary
+		to_hash.values.map { |val| [ val.to_s, 1 ] }
+	end
+
 	# hash view of match score
 	# {home_t:, home_p, away_t:, away_p}
 	def to_hash(mode: 1)
@@ -83,9 +87,14 @@ class Competition::Match < Calendar::Event
 		def apply_schedule(date)
 			return unless team
 
-			last = team.events.matches.last
-			self.start_time  = last ? last.start_time + 7.days : date + 16.hours
-			self.duration    = 120
-			self.location_id = team.homecourt_id
+			proposal = Calendar::Schedule.new(team:).propose(date, kind: :match)
+
+			if proposal
+				proposal.apply_to(self)
+			else
+				self.start_time  = (date + 16.hours).to_datetime
+				self.duration    = 120
+				self.location_id = team.homecourt_id
+			end
 		end
 end

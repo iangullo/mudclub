@@ -4,7 +4,7 @@ class FixturesSmokeTest < ActiveSupport::TestCase
 	EXPECTED = {
 		Sport:    1,
 		Season:   2,
-		Location: 2,
+		Location: 3,
 		Club:     4,
 		Category: 3,
 		Division: 2,

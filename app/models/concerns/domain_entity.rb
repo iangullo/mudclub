@@ -39,6 +39,11 @@ module DomainEntity
 		end
 	end
 
+	def initialize_dup(other)
+		super
+		self.uuid = nil
+	end
+
 	def public_id
 		self[self.class.public_key]
 	end

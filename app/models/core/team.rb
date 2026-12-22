@@ -269,18 +269,6 @@ class Team < ApplicationRecord
 		{ sessions: sessions }
 	end
 
-	# return next free training_slot
-	# after the last existing one in the calendar
-	def next_slot(last = nil)
-		d   = last ? last.start_time.to_date : Date.today	# last planned slot date
-		res = nil
-		self.slots.each { |slot|
-			s   = slot.next_date(d)
-			res = res ? (s < res.next_date(d) ? slot : res) : slot
-		}
-		res
-	end
-
 	def sport = super&.specific
 
 	#-------------------------------------
