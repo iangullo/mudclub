@@ -135,13 +135,13 @@ module DrillsHelper
 	def drill_table(drills: @drills)
 		track = { s_url: drills_path(rdx: @rdx), s_filter: "drill_filters" }
 		title = [
-			{ kind: :normal, value: Training::Drill.fld(:kind, :short), align: "center", sort: (session.dig("drill_filters", "category_id") == "category_id"), order_by: "category_id" },
-			{ kind: :normal, value: Season.label(:short), sort: (session.dig("drill_filters", "season_id") == "season_id") },
-			{ kind: :normal, value: Training::Drill.fld(:name), sort: (session.dig("drill_filters", "name") == "name"), order_by: "name" }
+			normal_hash(Training::Drill.fld(:kind, :short), align: "center", sort: (session.dig("drill_filters", "category_id") == "category_id"), order_by: "category_id"),
+			normal_hash(Season.label(:short), sort: (session.dig("drill_filters", "season_id") == "season_id")),
+			normal_hash(Training::Drill.fld(:name), sort: (session.dig("drill_filters", "name") == "name"), order_by: "name")
 		]
 		title += [
-			{ kind: :normal, value: Training::Drill.fld(:author), align: "center", sort: (session.dig("drill_filters", "author_id") == "author_id"), order_by: "author_id" },
-			{ kind: :normal, value: Target.label(:plural) }
+			normal_hash(Training::Drill.fld(:author), align: "center", sort: (session.dig("drill_filters", "author_id") == "author_id"), order_by: "author_id"),
+			normal_hash(Target.label(:plural))
 			# {kind: :normal, value: Training::Task.label(:plural)} # rubocop:disable Layout/CommentIndentation
 		] unless device=="mobile"
 
@@ -274,11 +274,11 @@ module DrillsHelper
 			rows = Array.new
 			drills.each { |drill|
 				row = { url: path_for(drill), items: [] }
-				row[:items] << { kind: :normal, value: drill.category.name, align: "center" }
-				row[:items] << { kind: :normal, value: drill.season_string }
-				row[:items] << { kind: :normal, value: drill.name }
+				row[:items] << normal_hash(drill.category.name, align: "center")
+				row[:items] << normal_hash(drill.season_string)
+				row[:items] << normal_hash(drill.name)
 				unless device == "mobile"
-					row[:items] << { kind: :normal, value: drill.coach.s_name, align: "center" }
+					row[:items] << normal_hash(drill.coach.s_name, align: "center")
 					row[:items] << { kind: :lines, value: drill.print_targets }
 				end
 				# row[:items] << {kind: :normal, value: Training::Task.where(drill_id: drill.id).count, align: "center"}
