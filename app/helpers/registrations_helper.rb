@@ -147,17 +147,17 @@ module RegistrationsHelper
 		return if messages.empty?
 
 		title = [
-			{ kind: :normal, value: RegistrationMessage.fld(:sent_short) },
-			{ kind: :normal, value: RegistrationMessage.fld(:author) },
-			{ kind: :normal, value: RegistrationMessage.label }
+			normal_hash(RegistrationMessage.fld(:sent_short)),
+			normal_hash(RegistrationMessage.fld(:author)),
+			normal_hash(RegistrationMessage.label)
 		]
 
 		rows  = []
 		messages.each do |msg|
 			items = [
-				{ kind: :normal, value: msg.created_at.to_date },
-				{ kind: :normal, value: msg.author_label, align: :center },
-				{ kind: :normal, value: msg.body }
+				normal_hash(msg.created_at.to_date),
+				normal_hash(msg.author_label, align: :center),
+				normal_hash(msg.body)
 			]
 			rows << { url: "#", items: }
 		end
@@ -208,13 +208,13 @@ module RegistrationsHelper
 	private
 		def registrations_table_header
 			header = []
-			header << { kind: :normal, value: Club.label, align: :center } if @clubs
+			header << normal_hash(Club.label, align: :center) if @clubs
 
 			header += [
-				{ kind: :normal, value: Team.label },
-				{ kind: :normal, value: Registration.fld(:kind) },
-				{ kind: :normal, value: Person.fld(:name) },
-				{ kind: :normal, value: Registration.fld(:status) }
+				normal_hash(Team.label),
+				normal_hash(Registration.fld(:kind)),
+				normal_hash(Person.fld(:name)),
+				normal_hash(Registration.fld(:status))
 			]
 
 			if @policy.new?
@@ -234,16 +234,16 @@ module RegistrationsHelper
 					row[:items] << item.icon(reg.club.logo, title: reg.club.nick, align: :center)
 				end
 
-				row[:items] << { kind: :normal, value: reg.requested_team ? reg.requested_team.name : "-" }
+				row[:items] << normal_hash(reg.requested_team ? reg.requested_team.name : "-")
 
 				row[:items] += [
-					{ kind: :normal, value: reg.kind_label },
-					{ kind: :normal, value: "#{reg.candidate.name} #{reg.candidate.surname}" },
+					normal_hash(reg.kind_label),
+					normal_hash("#{reg.candidate.name} #{reg.candidate.surname}"),
 					item.symbol(
 						:status,
 						{
 							variant: reg.status.to_sym,
-							title: "#{reg.status_label}\n#{"(#{date_string(reg.updated_at)}"}"
+							title: "#{reg.status_label}\n#{"(#{date_string(reg.updated_at)})"}"
 						},
 						class: "border px-1 py-1",
 						align: :center
@@ -257,10 +257,10 @@ module RegistrationsHelper
 
 		def my_registrations_table_header
 			[
-				{ kind: :normal, value: Club.label(:short),         align: :center },
-				{ kind: :normal, value: Team.label },
-				{ kind: :normal, value: Registration.fld(:status),  align: :center },
-				{ kind: :normal, value: Registration.fld(:created), align: :center }
+				normal_hash(Club.label(:short),         align: :center),
+				normal_hash(Team.label),
+				normal_hash(Registration.fld(:status),  align: :center),
+				normal_hash(Registration.fld(:created), align: :center)
 			]
 		end
 
@@ -273,11 +273,11 @@ module RegistrationsHelper
 					url:   available ? path_for(reg, token:) : "#",
 					items: [
 						item.icon(reg.club&.logo, title: reg.club&.nick, align: :center),
-						{ kind: :normal, value: reg.requested_team&.name || "—" },
+						normal_hash(reg.requested_team&.name || "—"),
 						item.symbol(:status,
 												{ variant: reg.status.to_sym, title: reg.status_label },
 												align: :center),
-						{ kind: :normal, value: date_string(reg.created_at), align: :center }
+						normal_hash(date_string(reg.created_at), align: :center)
 					]
 				}
 			end

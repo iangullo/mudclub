@@ -47,9 +47,9 @@ module ClubsHelper
 	# return @clubs TableComponent
 	def club_table(clubs: @clubs)
 		title = [
-			{ kind: :normal, value: Club.fld(:logo) },
-			{ kind: :normal, value: Person.fld(:name) },
-			{ kind: :normal, value: Person.fld(:contact) }
+			normal_hash(Club.fld(:logo)),
+			normal_hash(Person.fld(:name)),
+			normal_hash(Person.fld(:contact))
 		]
 		title << item.button({ kind: :add, url: new_club_path, frame: :modal }) if @policy.new?
 
@@ -58,7 +58,7 @@ module ClubsHelper
 			row = { url: club_path(club), items: [] }
 			row[:items] += [
 				item.icon(club.logo, align: :center),
-				{ kind: :normal, value: club.nick },
+				normal_hash(club.nick),
 				{ kind: :contact, phone: club.phone, email: club.email, device: device }
 			]
 			row[:items] << item.button({ kind: :delete, url: row[:url], name: club.to_s, align: :left }) if @policy.destroy?
@@ -127,7 +127,7 @@ module ClubsHelper
 		# @club.settings[:key] is nil when unset, so the blank option is selected.
 		def club_localization_section
 			css     = "items-top px-1"
-			inherit = [ Club.fld(:inherit_from_server), "" ]
+			inherit = [ [ Club.fld(:inherit_from_server), "" ] ]
 			[
 				[ { kind: :icon, symbol: UI.symbol_hash(:locale, title: Club.fld(:locale)), class: css },
 					{ kind: :select_box, key: :locale, options: Server.locale_list,

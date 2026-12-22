@@ -129,9 +129,10 @@ module AssignmentsHelper
 			)
 		end
 
-		if @team
-			return path_for(@team, action: :roster) if assignment.membership&.kind_athlete?
-			return path_for(@team) if assignment.membership&.kind_coach?
+		target_team = @team || assignment.team
+		if target_team
+			return path_for(target_team, action: :roster) if assignment.membership&.kind_athlete?
+			return path_for(target_team) if assignment.membership&.kind_coach?
 		end
 
 		index_path_for(assignment, kind: assignment.membership.kind, status: assignment.status, staff: @staff)

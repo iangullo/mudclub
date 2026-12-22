@@ -28,7 +28,7 @@ module UsersHelper
 		res[3][1] = user_roles(@user)
 		unless @u_acts.blank?
 			res.last << item.button(
-				{ kind: :link, symbol: user_actions_symbol, url: actions_user_path, label: UserAction.label(:short), frame: :modal }
+				{ kind: :link, symbol: user_actions_symbol, url: actions_user_path(@user), label: UserAction.label(:short), frame: :modal }
 			)
 		end
 		if current_user == @user	# only allow current user to change his own password
@@ -158,11 +158,11 @@ module UsersHelper
 	# return table for @users TableComponent
 	def user_table(users: @users)
 		title = [
-			{ kind: :normal, value: Club.label },
-			{ kind: :normal, value: Person.fld(:name) },
-			{ kind: :normal, value: User.fld(:profile), align: :center },
-			{ kind: :normal, value: Person.fld(:contact), align: :center },
-			{ kind: :normal, value: I18n.t("user.last_in"), align: :center }
+			normal_hash(Club.label),
+			normal_hash(Person.fld(:name)),
+			normal_hash(User.fld(:profile), align: :center),
+			normal_hash(Person.fld(:contact), align: :center),
+			normal_hash(I18n.t("user.last_in"), align: :center)
 		]
 		title << item.button({ kind: :add, url: new_user_path(rdx: @rdx), frame: :modal }) if @policy.new?
 
@@ -170,10 +170,10 @@ module UsersHelper
 		users.each { |user|
 			row = { url: path_for(user, search: @search), items: [] }
 			row[:items] << (user.active? ? item.icon(user.scope_logo) : item.symbol("no"))
-			row[:items] << { kind: :normal, value: user.s_name }
+			row[:items] << normal_hash(user.s_name)
 			row[:items] << user_roles(user, table: true).first
 			row[:items] << { kind: :contact, phone: user.person.phone, email: user.person.email }
-			row[:items] << { kind: :normal, value: user.last_sign_in_at&.to_date, align: :center }
+			row[:items] << normal_hash(user.last_sign_in_at&.to_date, align: :center)
 			row[:items] << item.button({ kind: :delete, url: row[:url], name: user.s_name }) if @policy.destroy?
 			rows << row
 		}

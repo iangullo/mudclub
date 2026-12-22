@@ -69,7 +69,7 @@ module PeopleHelper
 
 	def person_show_guardians(obj)
 		guardians = obj&.guardians
-		return nil unless guardians
+		return nil if guardians.blank?
 
 		fields = [
 			[
@@ -112,8 +112,9 @@ module PeopleHelper
 	#----------------------------------------------
 	# Field definitions for person forms
 	#----------------------------------------------
-	def person_form_header(pobj, icon: person&.picture, title:, cols: 2, sex: nil, guardians: nil)
+	def person_form_header(pobj, icon: nil, title:, cols: 2, sex: nil, guardians: nil)
 		person = pobj.person
+		icon ||= person&.picture
 		res = person_header(title:, icon:, rows: (sex ? 3 : 4), cols:, form: true)
 		res << [ { kind: :text_box, key: :name, value: person&.name, placeholder: Person.fld(:name), cols: 2, mandatory: { length: 2 } } ]
 		res << [ { kind: :text_box, key: :surname, value: person&.surname, placeholder: Person.fld(:surname), cols: 2, mandatory: { length: 2 } } ]

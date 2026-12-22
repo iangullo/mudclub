@@ -30,9 +30,9 @@ module DocumentsHelper
 	# return table for @documents TableComponent
 	def document_table(documents: @documents)
 		title  = [
-			{ kind: :normal, value: Document.fld(:kind), align: :center },
-			{ kind: :normal, value: Document.fld(:title) },
-			{ kind: :normal, value: Document.fld(:active) }
+			normal_hash(Document.fld(:kind), align: :center),
+			normal_hash(Document.fld(:title)),
+			normal_hash(Document.fld(:active))
 		]
 		title << item.button({ kind: :add, url: new_path_for(@owner, :document), frame: :modal }) if @policy.new?
 
@@ -40,8 +40,8 @@ module DocumentsHelper
 		documents.each { |doc|
 			url = path_for(doc)
 			row = { url:, frame: :modal, items: [] }
-			row[:items] << { kind: :normal, value: doc.kind_label }
-			row[:items] << { kind: :normal, value: doc.title }
+			row[:items] << normal_hash(doc.kind_label)
+			row[:items] << normal_hash(doc.title)
 			row[:items] << item.symbol(:status,
 															{ variant: doc.status.to_sym, title: doc.status_label },
 															align: :center, class: "border px-1 py-1")
@@ -79,7 +79,7 @@ module DocumentsHelper
 			if @document.versioned? &&  @policy.versions?
 				res.last << item.button(document_button(:versions, frame: :modal, method: :get))
 			end
-			if @document.file_type == :img
+			if @document.file_type == :image
 				field = { kind: :image, cols: 3 }
 			else
 				field = { kind: :pdf, height: "70vh", width: "80vw", cols: 3 }

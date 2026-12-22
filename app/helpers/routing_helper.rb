@@ -73,7 +73,7 @@ module RoutingHelper
 	# --------------------------------------------------------------------------
 
 	def path_for(record, action: nil, owner: @owner, club: @club, rdx: @rdx, **options)
-		options.merge!(routing_opts(record, rdx:)).compact!
+		options.reverse_merge!(routing_opts(record, rdx:)).compact!
 		base   = resource_route(record, owner:, club:)
 		target = action ? [ action, *base ] : base
 		polymorphic_path(target, **options)
@@ -84,7 +84,7 @@ module RoutingHelper
 	end
 
 	def new_path_for(parent = nil, child, owner: @owner, club: @club, rdx: @rdx, **options)
-		options.merge!(routing_opts(rdx:))
+		options.reverse_merge!(routing_opts(rdx:)).compact!
 		chain =
 			if parent
 				[ :new, *resource_route(parent, owner:, club:), child ]
@@ -102,7 +102,7 @@ module RoutingHelper
 	# Parent page for `record` — e.g. from a Document under a Club, the Club's show page.
 	# Returns nil for top-level resources (Club, Sport, User, Drill, Season).
 	def parent_path_for(record, owner: @owner, club: @club, rdx: @rdx, **options)
-		options.merge!(routing_opts(rdx:))
+		options.reverse_merge!(routing_opts(rdx:)).compact!
 		parents = parents_of(record, owner:, club:)
 		parents && polymorphic_path(parents, **options)
 	end
@@ -121,7 +121,7 @@ module RoutingHelper
 			club ? log_club_path(club, **opts) : log_server_path(**opts)
 		when 3
 			if params[:member_id].present?
-				club_members_path(club:, **opts)
+				club_members_path(club, **opts)
 			elsif params[:user_id].present?
 				user_path(params[:user_id], **opts)
 			else

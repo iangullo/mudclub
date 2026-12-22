@@ -22,12 +22,12 @@ module TeamsHelper
 		# Check that the offline job has produced attendance data
 		if (t_att = @team&.attendance)
 			title = [
-				{ kind: :normal, value: Assignment.fld(:number), align: :center },
-				{ kind: :normal, value: Person.fld(:name) },
-				{ kind: :normal, value: Calendar::Attendance.fld(:weekly) },
-				{ kind: :normal, value: Calendar::Attendance.fld(:monthly) },
-				{ kind: :normal, value: Season.label(:short) },
-				{ kind: :normal, value: @team.term(:match, :short) }
+				normal_hash(Assignment.fld(:number), align: :center),
+				normal_hash(Person.fld(:name)),
+				normal_hash(Calendar::Attendance.fld(:weekly)),
+				normal_hash(Calendar::Attendance.fld(:monthly)),
+				normal_hash(Season.label(:short)),
+				normal_hash(@team.term(:match, :short))
 			]
 
 			rows  = Array.new
@@ -35,12 +35,12 @@ module TeamsHelper
 			@team.athletes.by_number.each do |athlete|
 				p_att = athlete.attendance
 				row = { url: path_for(athlete), frame: :modal, items: [] }
-				row[:items] << { kind: :normal, value: athlete.number, align: :center }
-				row[:items] << { kind: :normal, value: athlete.s_name }
+				row[:items] << normal_hash(athlete.number, align: :center)
+				row[:items] << normal_hash(athlete.s_name)
 				row[:items] << { kind: :percentage, value: p_att[:last7], align: :right }
 				row[:items] << { kind: :percentage, value: p_att[:last30], align: :right }
 				row[:items] << { kind: :percentage, value: p_att[:avg], align: :right }
-				row[:items] << { kind: :normal, value: p_att[:matches], align: :center }
+				row[:items] << normal_hash(p_att[:matches], align: :center)
 				m_tot << p_att[:matches]
 				rows << row
 			end
@@ -51,7 +51,7 @@ module TeamsHelper
 					{ kind: :percentage, value: t_att[:sessions][:week], align: :right },
 					{ kind: :percentage, value: t_att[:sessions][:month], align: :right },
 					{ kind: :percentage, value: t_att[:sessions][:avg], align: :right },
-					{ kind: :normal, value: m_tot.sum / m_tot.size, align: :center }
+					normal_hash((m_tot.empty? ? 0 : m_tot.sum / m_tot.size), align: :center)
 				]
 			}
 			return { title:, rows:, chart: t_att[:sessions] }
@@ -129,14 +129,14 @@ module TeamsHelper
 	def team_table(teams: @teams)
 		if teams
 			pcount = !(@user || device == "mobile")
-			title = (@rdx == 1 || @user ? [ { kind: :normal, value: Season.label(:short) } ] : [])
-			title << { kind: :normal, value: Team.label }
+			title = (@rdx == 1 || @user ? [ normal_hash(Season.label(:short)) ] : [])
+			title << normal_hash(Team.label)
 			unless device == "mobile"
-				title << { kind: :normal, value: Category.label }
-				title << { kind: :normal, value: Division.label }
+				title << normal_hash(Category.label)
+				title << normal_hash(Division.label)
 			end
 			if pcount
-				title << { kind: :normal, value: Team.term(:athlete, :short) }
+				title << normal_hash(Team.term(:athlete, :short))
 				trow = { url: "#", items: [ item.gap(cols: 2), { kind: :bottom, value: Stat.fld(:total, :short) } ] }
 				tcnt = []	# total athletes
 			end
@@ -146,22 +146,22 @@ module TeamsHelper
 			teams.each { |team|
 				url = user_in_club?(team.club) ? path_for(team) : request.path
 				row = { url:, items: [] }
-				row[:items] << { kind: :normal, value: team.season.name, align: :center } if @rdx == 1 || @user
-				row[:items] << { kind: :normal, value: team.name }
+				row[:items] << normal_hash(team.season.name, align: :center) if @rdx == 1 || @user
+				row[:items] << normal_hash(team.name)
 				unless device == "mobile"
-					row[:items] << { kind: :normal, value: team.category.name, align: :center }
-					row[:items] << { kind: :normal, value: team.division.name, align: :center }
+					row[:items] << normal_hash(team.category.name, align: :center)
+					row[:items] << normal_hash(team.division.name, align: :center)
 				end
 				if pcount
 					cnt = team.athletes.active.pluck(:id)
 					tcnt += cnt
-					row[:items] << { kind: :normal, value: cnt.count, align: :center }
+					row[:items] << normal_hash(cnt.count, align: :center)
 				end
 				row[:items] << item.button({ kind: :delete, url: row[:url], name: team.to_s }) if @policy.destroy?
 				rows << row
 			}
 			if pcount
-				trow[:items] << { kind: :normal, value: tcnt.uniq.count, align: :center }
+				trow[:items] << normal_hash(tcnt.uniq.count, align: :center)
 				rows << trow
 			end
 			{ title:, rows: }
@@ -173,13 +173,13 @@ module TeamsHelper
 	# return a TableComponent for the teams given
 	def public_team_table(teams: @teams)
 		if teams
-			title = [ { kind: :normal, value: Team.label } ]
+			title = [ normal_hash(Team.label) ]
 			unless device == "mobile"
-				title << { kind: :normal, value: Division.label }
+				title << normal_hash(Division.label)
 			end
 			title += [
-				{ kind: :normal, value: Person.fld(:age, :plural) },
-				{ kind: :normal, value: Team.term(:athlete, :short) }
+				normal_hash(Person.fld(:age, :plural)),
+				normal_hash(Team.term(:athlete, :short))
 			]
 
 
@@ -187,15 +187,15 @@ module TeamsHelper
 			teams.each { |team|
 				url = path_for(team, action: :slots, registration: @policy.accepts_registrations?)
 				row = { url:, frame: :modal, items: [] }
-				row[:items] << { kind: :normal, value: team.name }
+				row[:items] << normal_hash(team.name)
 				unless device == "mobile"
 					row[:items] += [
-						{ kind: :normal, value: team.division.name, align: :center }
+						normal_hash(team.division.name, align: :center)
 					]
 				end
 				row[:items] += [
-					{ kind: :normal, value: team.category.birth_years, align: :center },
-					{ kind: :normal, value: team.athletes.active.count, align: :center }
+					normal_hash(team.category.birth_years, align: :center),
+					normal_hash(team.athletes.active.count, align: :center)
 				]
 
 				rows << row
@@ -268,7 +268,7 @@ module TeamsHelper
 		@team.slots.order(:wday).each do |slot|
 			res << [ item.gap(1), item.gap(1), item.string(slot.to_s) ]
 		end
-		res << [ item.gap(1), { kind: :icon_label, symbol: :location, label: @team.slots.first.court, cols: 2 } ]
+		res << [ item.gap(1), { kind: :icon_label, symbol: :location, label: @team.slots.first&.court, cols: 2 } ]
 	end
 
 	# return FieldComponent for team view title
@@ -335,19 +335,19 @@ module TeamsHelper
 		# team roster table helpers
 		def team_roster_header
 			title = [
-				{ kind: :normal, value: Assignment.fld(:number, :short), align: :center },
-				{ kind: :normal, value: Person.fld(:name), cols: 2 },
-				{ kind: :normal, value: Person.fld(:age), align: :center },
-				{ kind: :normal, value: Person.fld(:phone_short), align: :center },
-				{ kind: :normal, value: Person.fld(:photos_short), align: :center },
-				{ kind: :normal, value: Assignment.fld(:status_short) }
+				normal_hash(Assignment.fld(:number, :short), align: :center),
+				normal_hash(Person.fld(:name), cols: 2),
+				normal_hash(Person.fld(:age), align: :center),
+				normal_hash(Person.fld(:phone_short), align: :center),
+				normal_hash(Person.fld(:photos_short), align: :center),
+				normal_hash(Assignment.fld(:status_short))
 			]
 
 			# TODO - redesign the athlete addition logic completely for 2.0
 			title << item.button(
 				{
 					kind: :add,
-					url: new_club_team_assignment_path(@club, @team, kind: :athlete),
+					url: new_path_for(@team, :assignment, kind: :athlete),
 					frame: :modal
 				}
 			)	if @policy.edit_roster?
@@ -358,10 +358,10 @@ module TeamsHelper
 		def team_roster_row(athlete)
 			row = { url: path_for(athlete, kind: :athlete), frame: :modal, items: [] }
 			row[:items] += [
-				{ kind: :normal, value: athlete.number, align: :center },
+				normal_hash(athlete.number, align: :center),
 				item.icon(athlete.avatar, align: :center),
-				{ kind: :normal, value: athlete.to_s(style: 0) },
-				{ kind: :normal, value: athlete.age, align: :center },
+				normal_hash(athlete.to_s(style: 0)),
+				normal_hash(athlete.age, align: :center),
 				{ kind: :contact, phone: athlete.phone, device: device },
 				item.symbol((athlete.all_pics? ? :yes : :no), align: :center, class: "border"),
 				participation_status_field(athlete, f_opts: { align: :center, class: "align-top border" })

@@ -58,6 +58,10 @@ module ApplicationHelper
 		{ message:, kind: }
 	end
 
+	def normal_hash(value, **opts)
+		{ kind: :normal, value:, **opts }.compact
+	end
+
 	# iconize an svg
 	def svgicon(icon_name, options = {})
 		file = File.read(Rails.root.join("app", "assets", "images", "#{icon_name}.svg"))
