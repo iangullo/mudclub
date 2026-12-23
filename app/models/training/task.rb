@@ -32,18 +32,10 @@ class Training::Task < ApplicationRecord
 	#-------------------------------------
 	# Class relationships
 	#-------------------------------------
-	belongs_to :event, class_name: "Calendar::Event"
+	belongs_to :session, class_name: "Training::Session",
+						foreign_key: :event_id, inverse_of: :tasks
 
-	# -------------------------------------
-	# General API
-	# -------------------------------------
+	acts_as_list column: :order, scope: :session
 
-	# Takes the input received from add/edit_task (f_object)
-	# rebuilds self with the data received data
-	def rebuild(f_object)
-		self.order    = f_object[:order].to_i
-		self.drill_id = f_object[:drill_id].to_i
-		self.duration = f_object[:duration].to_i
-		self.remarks  = f_object[:remarks] if f_object[:remarks]
-	end
+	delegate :team, :club, to: :session
 end

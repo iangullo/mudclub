@@ -19,6 +19,6 @@ class AddUuidToDomainObjects < ActiveRecord::Migration[8.0]
 			add_column table, :uuid, :uuid,
 												default: -> { "gen_random_uuid()" }, null: false
 
-		add_index table, :uuid, unique: true unless index_exists?(table, :uuid)
+			add_index table, :uuid, unique: true unless index_exists?(table, :uuid)
 		end
 end

@@ -1,13 +1,16 @@
 # test/fixtures/locations.yml
 none:
+  uuid: 00000000-0000-0000-0000-000000000001
   id: 0
   name: None
   practice_court: false
 
 home_court:
+  uuid: 00000000-0000-0000-0000-000000000002
   name: Home Court
   practice_court: false
 
 indoor_gym:
+  uuid: 00000000-0000-0000-0000-000000000003
   name: Indoor Gym
   practice_court: true

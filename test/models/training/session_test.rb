@@ -48,8 +48,8 @@ class Training::SessionTest < ActiveSupport::TestCase
 		off   = Target.create!(concept: "attack", focus: :offense)
 		def_  = Target.create!(concept: "guard",  focus: :defense)
 
-		et_off = Calendar::EventTarget.create!(event: e, target: off,  priority: 1)
-		et_def = Calendar::EventTarget.create!(event: e, target: def_, priority: 1)
+		et_off = Training::SessionTarget.create!(session: e, target: off,  priority: 1)
+		et_def = Training::SessionTarget.create!(session: e, target: def_, priority: 1)
 
 		assert_equal [ et_off ], e.off_targets
 		assert_equal [ et_def ], e.def_targets
@@ -59,8 +59,8 @@ class Training::SessionTest < ActiveSupport::TestCase
 	test "work_duration sums task durations as a string" do
 		e     = persisted_session
 		drill = drills(:warmup)
-		Training::Task.create!(event: e, drill:, duration: 15, order: 1)
-		Training::Task.create!(event: e, drill:, duration: 25, order: 2)
+		Training::Task.create!(session: e, drill:, duration: 15, order: 1)
+		Training::Task.create!(session: e, drill:, duration: 25, order: 2)
 
 		assert_equal "40'", e.work_duration
 	end
@@ -69,9 +69,9 @@ class Training::SessionTest < ActiveSupport::TestCase
 		e  = persisted_session
 		d1 = drills(:warmup)
 		d2 = drills(:one_v_one)
-		Training::Task.create!(event: e, drill: d1, duration: 10, order: 1)
-		Training::Task.create!(event: e, drill: d1, duration: 10, order: 2)
-		Training::Task.create!(event: e, drill: d2, duration: 10, order: 3)
+		Training::Task.create!(session: e, drill: d1, duration: 10, order: 1)
+		Training::Task.create!(session: e, drill: d1, duration: 10, order: 2)
+		Training::Task.create!(session: e, drill: d2, duration: 10, order: 3)
 
 		assert_equal [ d1.id, d2.id ].sort, e.drill_list.map(&:id).sort
 	end

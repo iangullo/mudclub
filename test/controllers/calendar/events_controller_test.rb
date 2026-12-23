@@ -268,10 +268,9 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 
 	test "GET add_task and edit_task load initial drill and update on drill selection" do
 		drill    = drills(:warmup)
-		training = Calendar::Event.create!(
+		training = Training::Session.create!(
 			club: @club,
 			team: @team,
-			kind: :training,
 			location: @location,
 			start_time: 1.day.from_now
 		)

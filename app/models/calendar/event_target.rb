@@ -15,12 +15,14 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # contact email - iangullo@gmail.com.
-#
+
 # app/models/calendar/event_target.rb
 # ================================================
 # Event targets - basincally for Training sessions today
+# ================================================
 class Calendar::EventTarget < ApplicationRecord
 	self.table_name =  "event_targets"
+
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
@@ -30,5 +32,5 @@ class Calendar::EventTarget < ApplicationRecord
 	#-------------------------------------
 	# Associations
 	#-------------------------------------
-	belongs_to :event
+	belongs_to :event, class_name: "Calendar::Event"
 end

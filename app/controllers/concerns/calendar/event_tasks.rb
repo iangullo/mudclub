@@ -53,7 +53,7 @@ module Calendar
 
 				@task = t_dat[:task_id].present? ?
 					Training::Task.find(t_dat[:task_id]) :
-					Training::Task.new(event_id: @event.id)
+					Training::Task.new(session: @event)
 				@task.order    = t_dat[:order].to_i if t_dat[:order]
 				@task.drill_id = t_dat[:drill_id] ? t_dat[:drill_id].to_i : params[:task][:drill_id].split("|")[0].to_i
 				@task.duration = t_dat[:duration].to_i if t_dat[:duration]
@@ -73,7 +73,7 @@ module Calendar
 
 				@task = t_param[:task_id] ?
 					Training::Task.find(t_param[:task_id]) :
-					Training::Task.new(event: @event, order: @event.tasks.count + 1, duration: 5)
+					Training::Task.new(session: @event, order: @event.tasks.count + 1, duration: 5)
 
 				return unless load_drills
 

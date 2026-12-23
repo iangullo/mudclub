@@ -37,14 +37,20 @@ module Training
 				self.inheritance_column = "not_sti"
 				belongs_to :drill, class_name: "Training::Drill"
 				has_rich_text :remarks
-
-				# TODO: scope will become :session
-				acts_as_list column: :order, scope: :event
 			end
 
 			# -------------------------------------
 			# General API
 			# -------------------------------------
+
+			# Takes the input received from add/edit_task (f_object)
+			# rebuilds self with the data received data
+			def rebuild(f_object)
+				self.order    = f_object[:order].to_i
+				self.drill_id = f_object[:drill_id].to_i
+				self.duration = f_object[:duration].to_i
+				self.remarks  = f_object[:remarks] if f_object[:remarks]
+			end
 
 			# Takes the input received from add/edit task form (f_object)
 			# and either reads or creates a matching Task
@@ -56,7 +62,6 @@ module Training
 						else
 							new
 						end
-
 					task.assign_attributes(attributes)
 					task
 				end

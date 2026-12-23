@@ -18,7 +18,7 @@ class TaskAndTeamTargetTest < ActiveSupport::TestCase
 
 	test "Task formats duration, headstring, and fetch creates or updates" do
 		task = Training::Task.fetch({ order: "1", drill_id: @drill.id.to_s, duration: "15" })
-		task.event = @event
+		task.session = @event.specific
 		task.save!
 
 		assert_equal "15'", task.s_dur

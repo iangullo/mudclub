@@ -26,16 +26,20 @@ module DomainEntity
 	extend ActiveSupport::Concern
 
 	class_methods do
+		def find_public!(identifier)
+			find_by!(public_key => identifier)
+		end
+
+		def foreign_key_for(name)
+			"#{name.to_s.demodulize.underscore}_uuid"
+		end
+
 		def identity_attributes
 			%w[id uuid legacy_id]
 		end
 
 		def public_key
 			columns_hash["uuid"] ? :uuid : primary_key.to_sym
-		end
-
-		def find_public!(identifier)
-			find_by!(public_key => identifier)
 		end
 	end
 
@@ -44,14 +48,14 @@ module DomainEntity
 		self.uuid = nil
 	end
 
-	def public_id
-		self[self.class.public_key]
-	end
-
 	def legacy_id
 		return self[:legacy_id] if has_attribute?(:legacy_id)
 		return self[:id] if has_attribute?(:uuid)
 
 		nil
+	end
+
+	def public_id
+		self[self.class.public_key]
 	end
 end
