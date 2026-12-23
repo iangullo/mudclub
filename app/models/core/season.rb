@@ -40,6 +40,15 @@ class Season < ApplicationRecord
 	# General API
 	#-------------------------------------
 
+	# set limits to navigate season calendar
+	def calendar_navigation(start_date:)
+		Calendar::Navigation.new(
+			start_date:,
+			first_date: self.start_date,
+			last_date:  self.end_date
+		)
+	end
+
 	# eligible locations to train / play
 	def eligible_locations
 		Location.real - self.locations

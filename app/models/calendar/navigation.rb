@@ -18,7 +18,7 @@
 
 # app/models/calendar/navigation.rb
 # ================================================
-# PORO to simplify calendar nagivation hooks
+# PORO to simplify Calendar navigation UX
 # ================================================
 class Calendar::Navigation
 	attr_reader :start_date, :first_date, :last_date

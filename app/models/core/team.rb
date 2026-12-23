@@ -269,6 +269,10 @@ class Team < ApplicationRecord
 		{ sessions: sessions }
 	end
 
+	def calendar_navigation(start_date:)
+		season.calendar_navigation(start_date:)
+	end
+
 	def sport = super&.specific
 
 	#-------------------------------------

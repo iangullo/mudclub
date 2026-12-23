@@ -47,8 +47,8 @@ class CalendarComponent < ApplicationComponent
 		@rdx        = anchor[:rdx].presence
 		@events     = events || obj&.events
 		@start_date = start_date || Date.current
+		@navigation = obj&.calendar_navigation(start_date:)
 		@user       = user
-		set_date_limits(obj:)
 		@cells      = new_canvas(start_date:)
 		@back_link  = set_back_button
 		@fwd_link   = set_fwd_button
@@ -76,8 +76,10 @@ class CalendarComponent < ApplicationComponent
 
 		# dropdown button definition to create a new Event
 		def add_event_button(obj:, clubevent: nil, i:, j:, create_url:)
-			return nil if (@cells[i][j][:date] > @e_date) || (@cells[i][j][:date] < @s_date)
-			c_url  = "#{create_url}?event[start_date]=#{@cells[i][j][:date]}&event[cal]=true"
+			date = @cells[i][j][:date]
+			return nil if @navigation && !@navigation.allow_date?(date)
+
+			c_url  = "#{create_url}?event[start_date]=#{date}&event[cal]=true"
 			c_url += "&event[rdx]=#{@rdx}" if @rdx
 			cname  = "add_btn_#{i}_#{j}"
 			b_hash = { kind: :add, name: cname }
@@ -227,30 +229,17 @@ class CalendarComponent < ApplicationComponent
 
 		# return backbutton if we do not exceed beginning of events season
 		def set_back_button
-			if @s_date
-				c_date = @cells[1][1][:date]
-				return nil if c_date <= @s_date	# we have reached beginning of season
-			end
-			ButtonComponent.new(kind: :back, label: "", url: anchor_url(@start_date - 1.month))
-		end
+			return nil if @navigation &&
+										!@navigation.previous?
 
-		# define the first valid calendar date for the parent object (team/Club)
-		def set_date_limits(obj:)
-			if obj.is_a?(Team)
-				season = obj.season
-			else # let's try to get it from the events list
-				season = @events.present? && @events.last.team ? @events.last.team.season : Season.latest
-			end
-			@s_date = season.start_date
-			@e_date = season.end_date
+			ButtonComponent.new(kind: :back, label: "", url: anchor_url(@start_date - 1.month))
 		end
 
 		# return fwdbutton depending on end_date
 		def set_fwd_button
-			if @e_date
-				c_date = @cells.last.last[:date]
-				return nil if c_date >= @e_date	# we have reached end of season
-			end
+			return nil if @navigation &&
+										!@navigation.next?
+
 			ButtonComponent.new(kind: :forward, label: "", url: anchor_url(@start_date + 1.month))
 		end
 end

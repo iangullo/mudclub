@@ -58,6 +58,24 @@ class Calendar::NavigationTest < ActiveSupport::TestCase
 		assert @nav.next?
 	end
 
+	test "allows moving to the month containing the first date" do
+		nav = Calendar::Navigation.new(
+			start_date: Date.new(2026, 2, 1),
+			first_date: Date.new(2026, 1, 15)
+		)
+
+		assert nav.previous?
+	end
+
+	test "allows moving to the month containing the last date" do
+		nav = Calendar::Navigation.new(
+			start_date: Date.new(2026, 11, 1),
+			last_date: Date.new(2026, 12, 20)
+		)
+
+		assert nav.next?
+	end
+
 	test "blocks previous month in first month" do
 		nav = Calendar::Navigation.new(
 			start_date: Date.new(2026, 1, 1),

@@ -123,6 +123,11 @@ class Club < ApplicationRecord
 		self.members(kind: :athlete, current:)
 	end
 
+	# establish binding for calendar
+	def calendar_navigation(start_date:)
+		Calendar::Navigation.new(start_date:)
+	end
+
 	# Self termed club for use with policies
 	def club
 		self

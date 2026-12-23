@@ -102,6 +102,11 @@ class User < ApplicationRecord
 		)
 	end
 
+	# establish binding for user's calendar
+	def calendar_navigation(start_date:)
+		Calendar::Navigation.new(start_date:)
+	end
+
 	def inactive_message
 		anonymized_at.present? ? :anonymized : super
 	end
