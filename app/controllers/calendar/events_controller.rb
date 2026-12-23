@@ -33,7 +33,7 @@ class Calendar::EventsController < ApplicationController
 	include Calendar::EventAttendance
 	include Calendar::EventDuplication
 	include Calendar::EventStats
-	include Calendar::EventTasks
+	include Training::SessionTasks
 
 	# GET /events or
 	# GET /teams/1/events.ics or /clubs/1/events.ics - export to calendar apps
@@ -42,7 +42,7 @@ class Calendar::EventsController < ApplicationController
 
 		@policy = check_policy!(Calendar::EventPolicy, club: @club, team: @team)
 
-		start_date = (params[:start_date] ? params[:start_date] : Date.today.at_beginning_of_month).to_date
+		start_date = (params[:start_date] ? params[:start_date] : Date.current.at_beginning_of_month).to_date
 		season     = @season || @team&.season
 		url        = events_path(season:, start_date:)
 		anchor     = { url: }

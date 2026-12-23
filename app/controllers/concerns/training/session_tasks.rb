@@ -16,12 +16,12 @@
 #
 # contact email - iangullo@gmail.com.
 
-# app/controllers/concerns/calendar/event_tasks.rb
+# app/controllers/concerns/training/session_tasks.rb
 # ================================================
 # Handle tasks for MudClub events
 # ================================================
-module Calendar
-	module EventTasks
+module Training
+	module SessionTasks
 		extend ActiveSupport::Concern
 
 		included do

@@ -46,7 +46,7 @@ class CalendarComponent < ApplicationComponent
 		@anchor     = anchor[:url].presence || request.path
 		@rdx        = anchor[:rdx].presence
 		@events     = events || obj&.events
-		@start_date = start_date
+		@start_date = start_date || Date.current
 		@user       = user
 		set_date_limits(obj:)
 		@cells      = new_canvas(start_date:)
