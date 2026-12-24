@@ -18,9 +18,12 @@
 #
 # frozen_string_literal: true
 
+# app/components/dropdown_component.rb
+# ================================================
 # DropdownComponent - ViewComponent buttons specific for multi-add and menu buttons
 #  They have an :options array with :url, optional :label, :icon/:symbol, :active
 #  If :append is set, button with icon/symbol will be appended inline after a label.
+# ================================================
 class DropdownComponent < ApplicationComponent
 	#-------------------------------------
 	# CSS definitions

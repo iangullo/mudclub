@@ -29,21 +29,63 @@ class Calendar::Navigation
 		@last_date  = last_date
 	end
 
+	#-------------------------------------
+	# Common API
+	#-------------------------------------
 	def allow_date?(date)
 		return false if @first_date && date < @first_date
 		return false if @last_date  && date > @last_date
 		true
 	end
 
-	def next_month = start_date.next_month
+	# Navigation scope
+	def bounded? = first_month.present? && last_month.present?
+
+	def destinations
+		return [] unless bounded?
+		years.flat_map { |year| months(year) }
+	end
 
 	def next?
 		last_date.nil? || next_month <= last_date.beginning_of_month
 	end
 
-	def previous_month = start_date.prev_month
+	def prev?
+		first_date.nil? || prev_month >= first_date.beginning_of_month
+	end
 
-	def previous?
-		first_date.nil? || previous_month >= first_date.beginning_of_month
+	#-------------------------------------
+	# month retrieval shortcuts
+	#-------------------------------------
+	def first_month = first_date&.beginning_of_month
+	def last_month  = last_date&.beginning_of_month
+	def next_month  = start_date.next_month
+	def prev_month  = start_date.prev_month
+
+	def months(year = start_date.year)
+		year = year.year if year.is_a?(Date)
+
+		first = Date.new(year, 1, 1)
+		last  = Date.new(year, 12, 1)
+
+		first = [ first, first_month ].max if first_month
+		last  = [ last, last_month ].min if last_month
+
+		return [] if first > last
+
+		(first.month..last.month).map do |month|
+			Date.new(year, month, 1)
+		end
+	end
+
+	#-------------------------------------
+	# Year accessor
+	#-------------------------------------
+	def years
+		return [] unless bounded?
+
+		(first_month.year..last_month.year).map do |year|
+			Date.new(year, 1, 1)
+		end
 	end
 end
