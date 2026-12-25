@@ -35,3 +35,12 @@ rest_north:
   club: north
   team: north_senior
   home: false
+
+training:
+  name: "Morning Session"
+  kind: train
+  start_time: 2026-03-10 18:00
+  end_time: 2026-03-10 20:00
+  location: home_court
+  club: north
+  team: north_senior

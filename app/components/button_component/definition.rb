@@ -207,7 +207,7 @@ class ButtonComponent::Definition
 		def validate
 			required_keys = [ :kind ] # Add other keys that are required
 			required_keys << :url if [
-				:add, :anonymize, :back, :clear, :delete, :discard,
+				:add, :anonymize, :back, :calendar_event, :clear, :delete, :discard,
 				:edit, :export, :forward, :jump, :link, :menu
 			].include?(@button[:kind])
 			required_keys.each do |key|

@@ -54,23 +54,38 @@ class ButtonComponent::Appearance
 		def button = @definition.button
 		def kind   = @definition.kind
 
+		def calendar_style
+			styles = STYLES[:calendar].fetch(button[:color].to_sym)
+
+			button[:t_class] = [
+				styles[:tooltip],
+				"absolute left-1/2 top-full", "-translate-x-1/2 mt-1", "z-40",
+				"min-w-max", "rounded-lg border border-gray-200 shadow-md",
+				"px-2 py-1 text-sm text-white", "opacity-0 pointer-events-none",
+				"group-hover:opacity-100", "group-hover:pointer-events-auto",
+				"transition-opacity"
+			].join(" ")
+
+			button[:b_class] = [
+				button[:b_class], styles[:bg], styles[:hover_bg],
+				"hover:text-white", "text-sm rounded-lg border", "relative group"
+			].compact.join(" ")
+
+			""
+		end
+
 		# set the button class depending on button type
 		def set_bclass
-			b_start  = "#{@definition.kind}-btn z-40 pointer-events-auto"
+			b_start  = "#{@definition.kind}-btn z-30 pointer-events-auto"
 			b_start += " #{button[:b_class]}" if button[:b_class]
 			b_start += " font-bold" if @definition.bold?
 			button[:b_class] = b_start + (@definition.kind!= :jump ? " m-1 inline-flex align-middle" : "")
 		end
 
-		# set button higlight (if needed)
-		def set_colour
-			" rounded-md #{STYLES[@definition.style]}"
-		end
-
 		# set the buttonn d_class depending on button type
 		def set_dclass
 			unless button[:d_class]
-				b_colour  = set_colour
+				b_colour  = " #{set_style}"
 				b_colour += " font-bold" if @definition.bold?
 				button[:d_class] = "inline-flex align-middle"
 				case @definition.kind
@@ -98,6 +113,16 @@ class ButtonComponent::Appearance
 			when :jump
 			else
 				button[:i_class] ||= "max-h-7 min-h-5 align-middle"
+			end
+		end
+
+		# set button higlight (if needed)
+		def set_style
+			case @definition.style
+			when :calendar
+				calendar_style
+			else
+				"rounded-md #{STYLES[@definition.style]}"
 			end
 		end
 end

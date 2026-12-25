@@ -42,24 +42,25 @@ class Calendar::EventsController < ApplicationController
 
 		@policy = check_policy!(Calendar::EventPolicy, club: @club, team: @team)
 
-		start_date = (params[:start_date] ? params[:start_date] : Date.current.at_beginning_of_month).to_date
+		owner      = @team || @club || @user
+		create_url = new_event_path if @policy.create?
 		season     = @season || @team&.season
+		start_date = (params[:start_date] ? params[:start_date] : Date.current.at_beginning_of_month).to_date
 		url        = events_path(season:, start_date:)
-		anchor     = { url: }
-		obj        = (@team || @club)
+		anchor     = { url:, rdx: @rdx }
 
 		respond_to do |format|
 			format.html do
 				@title    = create_fields(helpers.event_index_header(team: @team, season:))
-				@calendar = CalendarComponent.new(anchor:, obj:, start_date:, user: current_user, create_url: new_event_path)
+				@calendar = CalendarComponent.new(anchor:, create_url:, owner:, start_date:)
 				zerolnk   = (@team ? club_team_path(@team.club, @team) : club_path(@club, season_id: season&.id))
 				@submit   = create_submit(close: :back, submit: nil, retlnk: back_link(default: zerolnk))
 			end
 
 			format.ics do
-				f_name   = "#{obj.to_s.parameterize}.ics"
-				calendar = Calendar::ICalendar.new(obj.events.includes(:team, :location), name: obj.to_s, host: request.base_url)
-				register_action(:exported, "#{Calendar::Event.msg(:exported, kind: obj.label)} '#{f_name}'")
+				f_name   = "#{owner.to_s.parameterize}.ics"
+				calendar = Calendar::ICalendar.new(owner.events.includes(:team, :location), name: owner.to_s, host: request.base_url)
+				register_action(:exported, "#{Calendar::Event.msg(:exported, kind: owner.label)} '#{f_name}'")
 				send_data calendar.to_ics, filename: f_name, type: "text/calendar; charset=utf-8"
 			end
 		end

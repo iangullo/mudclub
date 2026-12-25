@@ -243,4 +243,104 @@ class ButtonComponentTest < ActiveSupport::TestCase
 
 		assert_includes html, 'turbo-frame="modal"'
 	end
+
+	test ":calendar_event applies calendar colour classes" do
+		html = render_inline(
+			ButtonComponent.new(
+				kind: :calendar_event,
+				url: "/x",
+				color: :green
+			)
+		).to_html
+
+		assert_includes html, "bg-green-300"
+		assert_includes html, "hover:bg-green-700"
+	end
+
+	test "renders a string tooltip" do
+		html = render_inline(
+			ButtonComponent.new(
+				kind: :calendar_event,
+				url: "/x",
+				color: :green,
+				tooltip: "Training"
+			)
+		).to_html
+
+		assert_includes html, "Training"
+	end
+
+	test "renders tooltip rows as a table" do
+		html = render_inline(
+			ButtonComponent.new(
+				kind: :calendar_event,
+				url: "/x",
+				color: :green,
+				tooltip: {
+					rows: [
+						[ "Home", 24 ],
+						[ "Away", 18 ]
+					]
+				}
+			)
+		).to_html
+
+		assert_includes html, "<table"
+		assert_includes html, "Home"
+		assert_includes html, "24"
+		assert_includes html, "Away"
+		assert_includes html, "18"
+	end
+
+	test "renders tooltip text and rows together" do
+		html = render_inline(
+			ButtonComponent.new(
+				kind: :calendar_event,
+				url: "/x",
+				color: :green,
+				tooltip: {
+					text: "Match result",
+					rows: [
+						[ "Home", 24 ],
+						[ "Away", 18 ]
+					]
+				}
+			)
+		).to_html
+
+		assert_includes html, "Match result"
+		assert_includes html, "<table"
+	end
+
+	test "calendar tooltip is layered above other content" do
+		render_inline(
+			ButtonComponent.new(
+				kind: :calendar_event,
+				color: :blue,
+				label: "Training",
+				url: "/events/1",
+				tooltip: "Details"
+			)
+		)
+
+		assert_selector ".z-40"
+		assert_selector ".group-hover\\:opacity-100"
+	end
+
+	test "calendar tooltip tables default to left alignment" do
+		render_inline(
+			ButtonComponent.new(
+				kind: :calendar_event,
+				color: :blue,
+				label: "Training",
+				url: "/events/1",
+				tooltip: {
+					rows: [ [ "Duration", "60 min" ] ]
+				}
+			)
+		)
+
+		assert_selector "table.text-left"
+		assert_selector "td.text-left"
+	end
 end

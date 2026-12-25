@@ -1,71 +1,57 @@
 <div id="calendar" class="wrapper w-fit max-w-full mx-auto">
-	<div class="flex flex-col flex-grow">
-		<table class="rounded-md shadow-lg">
-			<thead class="font-semibold">
-				<tr>
-					<td><%= render @back_link if @back_link %></td>
-					<td colspan="<%= @c_cols - 2 %>" class="text-indigo-900 text-center">
-						<%= Calendar::I18n.val(:monthnames)[@start_date.month] + " " + @start_date.year.to_s %>
-					</td>
-					<td><%= render @fwd_link if @fwd_link%></td>
-				</tr>
-				<tr class="bg-indigo-900 text-gray-300 text-center font-semibold">
-					<% @dayname.each do |day| %>
-						<td class="border border-gray-300"><%=day%></td>
-					<% end %>
-				</tr>
-			</thead>
-			<tbody>
-				<% 1.upto(@c_rows) do |i| %>
-					<tr>
-					<% 1.upto(@c_cols) do |j| %>
-						<td class="<%= @cells[i][j][:c_class]%> text-sm"><%=@cells[i][j][:date].day %></td>
-					<% end %>
-					</tr>
-					<tr>
-					<% 1.upto(@c_cols) do |j| %>
-						<td class="<%= @cells[i][j][:c_class] %>">
-						<% if @cells[i][j][:events].empty? %>
-							<% if @add_btn && @add_btn[i][j] %>
-								<%= render @add_btn[i][j] %>
-							<% else %>
-								<br>
-							<% end %>
-						<% end%>
-						<% @cells[i][j][:events].each do |event| %>
-							<div class="<%= event[:b_class] %> text-center" >
-								<%= link_to event[:url],
-									class: "#{event[:l_class]} inline-block m-1 rounded-lg",
-									aria: { describedby: "event-#{event[:id]}" },
-									data: event[:data] do %>
-									<%= render SymbolComponent.new(event[:symbol][:concept], **event[:symbol][:options].merge({css: "inline-block max-h-7 align-middle"})) %>
-								<% end %>
-								<div id="<%= "event-#{event[:id]}"%>" role="tooltip" class="<%= event[:t_class] %>">
-									<table>
-									<% if event[:home] #it's a match%>
-										<tr>
-											<td><%= event[:home][:team] %></td>
-											<td>[<%= event[:home][:points] %>]</td>
-										</tr><tr>
-											<td><%= event[:away][:team] %></td>
-											<td>[<%= event[:away][:points] %>]</td>
-										</tr>
-									<% else %>
-										<tr>
-											<td><%= event[:label] %></td>
-										</tr><tr>
-											<td><%= event[:time] %></td>
-										</tr>
-									<% end %>
-									</table>
-								</div>
-							</div>
-						<% end %>
-						</td>
-					<% end %>
-					</tr>
-				<% end %>
-			</tbody>
-		</table>
-	</div>
+  <div class="flex flex-col flex-grow">
+    <table class="rounded-md shadow-lg">
+      <thead class="font-semibold">
+        <tr>
+          <td>
+		  	<%= render @header.back_button if @header.back_button %>
+		  </td><td colspan="5" class="text-indigo-900 text-center">
+            <% if @header.navigator %>
+              <%= render @header.navigator %>
+            <% else %>
+              <%= @header.title %>
+            <% end %>
+          </td><td>
+		  	<%= render @header.next_button if @header.next_button %>
+		  </td>
+        </tr>
+
+        <tr class="bg-indigo-900 text-gray-300 text-center font-semibold">
+          <% @header.weekdays.each do |day| %>
+            <td class="border border-gray-300"><%= day %></td>
+          <% end %>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% @weeks.each do |week| %>
+          <tr>
+            <% week.each do |day| %>
+              <td class="<%= day.css %> text-sm">
+                <%= day.day %>
+              </td>
+            <% end %>
+          </tr>
+
+          <tr>
+            <% week.each do |day| %>
+              <td class="<%= day.css %> relative overflow-visible align-top">
+                <% if day.empty? %>
+                  <% if day.create_button %>
+                    <%= render day.create_button %>
+                  <% else %>
+                    <br>
+                  <% end %>
+                <% else %>
+					<% day.events.each do |event| %>
+	                  	<%= render event.button %>
+    	            <% end %>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 </div>

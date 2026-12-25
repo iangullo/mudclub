@@ -75,10 +75,11 @@ class TeamsController < ApplicationController
 			@table   = create_fields(helpers.event_list_table(@team))
 			submit   = edit_path_for(@team) if @policy.edit?
 		else
-			start_date = (params[:start_date] ? params[:start_date] : Date.today.at_beginning_of_month).to_date
 			anchor     = { url: club_team_events_path(@club, @team), rdx: @rdx }
+			create_url = new_path_for(@team, :event, cal: true) if @policy.create?
+			start_date = (params[:start_date] ? params[:start_date] : Date.today.at_beginning_of_month).to_date
 			@coaches   = create_fields(coaches)
-			@calendar  = CalendarComponent.new(anchor:, start_date:, obj: @team, user: current_user)
+			@calendar  = CalendarComponent.new(anchor:, start_date:, owner: @team, create_url:)
 			submit     = nil
 		end
 		zerolnk = index_path_for(@team, season_id: @season&.id)

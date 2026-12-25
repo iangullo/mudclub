@@ -12,7 +12,7 @@ class FixturesSmokeTest < ActiveSupport::TestCase
 		User:     2,
 		Training::Drill => 2,
 		Team:     5,
-		Calendar::Event => 3,
+		Calendar::Event => 4,
 		Training::Task  => 2,
 		Training::Step  => 2,
 		Training::Skill => 2,

@@ -100,8 +100,8 @@ module EventsHelper
 
 	# return icon and top of fields definition
 	def event_index_header(team: nil, season: nil)
-		title    = team ? team.nick : (season ? season.name : Calendar::I18n.label)
-		subtitle = team ? team.category.name : Category.val(:all)
+		title    = team ? team.name : Calendar::I18n.label
+		subtitle = team ? Calendar::I18n.label : (season ? season.name : Category.val(:all))
 		res      = UI.header_start(icon: UI.symbol_hash(:calendar), title:, subtitle:)
 		res     += [ [ item.gap(1), item.string("#{team.division.name} (#{team.season.name})") ] ] if team
 		res

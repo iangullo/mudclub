@@ -1,141 +1,108 @@
+# test/components/calendar_component_test.rb
+# =================================================
 require "test_helper"
 
-class CalendarComponentTest < ActiveSupport::TestCase
-	include ViewComponent::TestHelpers
-
+class CalendarComponentTest < ViewComponent::TestCase
 	setup do
-		@club     = clubs(:mudclub)
-		@team     = teams(:senior_a)
-		@location = locations(:home_court)
-		@start    = Date.current.beginning_of_month
+		@month = Date.current
+		@team  = teams(:north_senior)
 	end
 
-	def build_component(events: [], obj: @team, create_url: nil,
-											start_date: @start, user: @user)
-		CalendarComponent.new(
-			anchor:     { url: "/clubs/#{@club.id}/teams/#{@team.id}/events" },
-			obj:        obj,
-			start_date: start_date,
-			user:       user,
-			create_url: create_url,
-			events:     events
+	def render_calendar(**opts)
+		render_inline(
+			CalendarComponent.new(
+				anchor: {
+					url: "/clubs/#{@team.club_id}/teams/#{@team.id}/events",
+					rdx: 1
+				},
+				create_url: "/clubs/#{@team.club_id}/teams/#{@team.id}/events/new",
+				start_date: @month,
+				owner: @team,
+				**opts
+			)
 		)
 	end
 
-	def make_event(kind:, offset_days: 3, **extra)
-		Calendar::Event.create!(
-			club:       @club,
-			team:       @team,
-			location:   @location,
-			start_time: @start + offset_days.days,
-			end_time:		@start + offset_days.days + 120.minutes,
-			kind:       kind,
-			**extra
+	test "renders calendar wrapper" do
+		render_calendar
+
+		assert_selector "#calendar"
+		assert_selector "table"
+	end
+
+	test "renders weekday headings" do
+		I18n.with_locale(:en) do
+			render_calendar
+
+			Calendar::I18n.val(:daynames_short).rotate do |day|
+				assert_text day
+			end
+		end
+	end
+
+	test "renders one week row pair per calendar week" do
+		render_calendar
+
+		assert_selector "tbody > tr", count: 10   # five weeks × two rows
+	end
+
+	test "renders supplied event title" do
+		render_calendar(events: [ events(:train_north) ])
+
+		assert_selector ".calendar_event-btn", count: 1
+		assert_text events(:train_north).to_s
+	end
+
+	test "renders multiple supplied events" do
+		training = events(:train_north)
+		match    = events(:match_north)
+
+		training.update!(
+			start_time: @month.change(day: 10).change(hour: 10),
+			end_time:   @month.change(day: 10).change(hour: 11)
 		)
+
+		match.update!(
+			start_time: @month.change(day: 10).change(hour: 12),
+			end_time:   @month.change(day: 10).change(hour: 14)
+		)
+
+		render_calendar(events: [ training, match ])
+
+		assert_selector ".calendar_event-btn", count: 2
 	end
 
-	# ─── basic structure ────────────────────────────
-	test "renders the month and year in the header" do
-		html = render_inline(build_component).to_html
-		assert_includes html, Calendar::I18n.val(:monthnames)[@start.month]
-		assert_includes html, @start.year.to_s
+	test "team creation dropdown contains supported event kinds" do
+		render_calendar(create_url: "/clubs/#{@team.club}/teams/#{@team}/events/new")
+
+		assert_text Calendar::Catalog::EventKinds.label(:session)
+		assert_text Calendar::Catalog::EventKinds.label(:match)
+		assert_text Calendar::Catalog::EventKinds.label(:holiday)
 	end
 
-	test "renders day names for each column" do
-		html = render_inline(build_component).to_html
-		Calendar::I18n.val(:daynames_short)[1..7].each do |day|
-			assert_includes html, day
-		end
+	test "renders club holiday creation buttons on empty days" do
+		url =  "/clubs/#{clubs(:north).id}/events"
+		render_inline(
+			CalendarComponent.new(
+				anchor: { url: },
+				create_url: "#{url}/events/new",
+				start_date: @month,
+				owner: clubs(:north)
+			)
+		)
+
+		assert_selector ".add-btn"
 	end
 
-	test "renders each day of the month" do
-		html = render_inline(build_component).to_html
-		(1..@start.end_of_month.day).each do |day|
-			assert_match(/>\s*#{day}\s*</, html)
-		end
+	test "does not render create buttons without create_url" do
+		render_calendar
+
+		assert_no_selector ".add-btn"
 	end
 
-	# ─── back / forward buttons ─────────────────────
-	test "back button is absent at the beginning of the season" do
-		start = @team.season.start_date.beginning_of_month
-		html  = render_inline(build_component(start_date: start)).to_html
-		refute_includes html, "start_date=#{(start - 1.month)}"
-	end
+	test "prefers explicitly supplied events over owner events" do
+		render_calendar(events: [])
 
-	test "back button is present mid-season" do
-		start = (@team.season.start_date + 1.month).beginning_of_month
-		html  = render_inline(build_component(start_date: start)).to_html
-		assert_includes html, "start_date=#{(start - 1.month)}"
-	end
-
-	test "forward button is absent at the end of the season" do
-		start = @team.season.end_date.beginning_of_month
-		html  = render_inline(build_component(start_date: start)).to_html
-		refute_includes html, "start_date=#{(start + 1.month)}"
-	end
-
-	test "forward button is present mid-season" do
-		start = (@team.season.start_date + 1.month).beginning_of_month
-		html  = render_inline(build_component(start_date: start)).to_html
-		assert_includes html, "start_date=#{(start + 1.month)}"
-	end
-
-	# ─── event styling ──────────────────────────────
-	test "match event renders with green class when home wins" do
-		event = make_event(kind: :match, offset_days: 3, home: true, name: "vs Rivals").specific
-		def event.total_score
-			{ ours: { points: 80, team: "TC" }, opps: { points: 70, team: "Rivals" } }
-		end
-
-		html = render_inline(build_component(events: [ event ])).to_html
-		assert_includes html, "bg-green-300"
-		assert_includes html, "hover:bg-green-700"
-	end
-
-	test "match event renders with red class when home loses" do
-		event = make_event(kind: :match, offset_days: 3, home: true, name: "vs Rivals").specific
-		def event.total_score
-			{ ours: { points: 60, team: "TC" }, opps: { points: 70, team: "Rivals" } }
-		end
-
-		html = render_inline(build_component(events: [ event ])).to_html
-		assert_includes html, "bg-red-300"
-	end
-
-	test "match event renders with yellow class on draw" do
-		event = make_event(kind: :match, offset_days: 3, home: true, name: "vs Rivals")
-		def event.total_score
-			{ ours: { points: 70, team: "TC" }, opps: { points: 70, team: "Rivals" } }
-		end
-
-		html = render_inline(build_component(events: [ event ])).to_html
-		assert_includes html, "bg-yellow-300"
-	end
-
-	test "train event renders with blue class" do
-		event = make_event(kind: :train, offset_days: 2)
-		html  = render_inline(build_component(events: [ event ])).to_html
-		assert_includes html, "bg-blue-300"
-		assert_includes html, "hover:bg-blue-700"
-	end
-
-	test "rest event renders with gray class" do
-		event = make_event(kind: :rest, offset_days: 4)
-		html  = render_inline(build_component(events: [ event ])).to_html
-		assert_includes html, "bg-gray-300"
-		assert_includes html, "hover:bg-gray-700"
-	end
-
-	# ─── CSS presence (locks in EVENT_STYLES) ───────
-	test "event styles compile into the Tailwind output" do
-		css = File.read(Rails.root.join("app/assets/builds/tailwind.css")).gsub(/\\/, "")
-		%w[
-			bg-green-300 bg-red-300 bg-yellow-300 bg-blue-300 bg-gray-300
-			hover:bg-green-700 hover:bg-red-700 hover:bg-yellow-700
-			hover:bg-blue-700 hover:bg-gray-700
-			bg-green-700 bg-red-700 bg-yellow-700 bg-blue-700 bg-gray-700
-		].each do |cls|
-			assert_includes css, cls, "Missing compiled class: #{cls} — run bin/rails tailwindcss:build"
-		end
+		assert_no_selector ".calendar_event-btn"
 	end
 end

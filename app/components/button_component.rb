@@ -75,7 +75,8 @@ class ButtonComponent < ApplicationComponent
 				if @definition.url
 					target = "_blank" if @button[:tab]
 					link_to(@definition.url, target:, class: @definition.b_class, data: @definition.data) do
-						button_content
+					  concat(button_content)
+						concat(render_tooltip) if @button[:tooltip]
 					end
 				else
 					button_tag(class: @definition.b_class, type: @definition.type, data: @definition.data, name: @definition.name, value: @definition.value) do
@@ -120,6 +121,45 @@ class ButtonComponent < ApplicationComponent
 
 		# return button kind
 		def kind = definition.kind
+
+		def render_tooltip
+		  tooltip = @button[:tooltip]
+			case tooltip
+			when nil
+				nil
+			when String
+				render_tooltip_text(tooltip)
+			else
+				render_tooltip_hash(tooltip)
+			end
+		end
+
+		def render_tooltip_text(text)
+			content_tag(:div, text, class: @button[:t_class])
+		end
+
+		def render_tooltip_hash(tooltip)
+			content_tag(:div, class: @button[:t_class]) do
+				safe_join([
+					tooltip[:text].present? ? content_tag(:p, tooltip[:text]) : nil,
+					tooltip[:rows].present? ? render_tooltip_table(tooltip[:rows]) : nil
+				].compact)
+			end
+		end
+
+		def render_tooltip_table(rows)
+			content_tag(:table, class: "table-auto text-left") do
+				safe_join(
+					rows.map do |row|
+						content_tag(:tr) do
+							safe_join(
+								row.map { |cell| content_tag(:td, cell, class: "px-2 text-left") }
+							)
+						end
+					end
+				)
+			end
+		end
 
 		# determine button icon depending on kind
 		def set_icon
