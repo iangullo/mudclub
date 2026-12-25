@@ -76,7 +76,7 @@ class ButtonComponent::Appearance
 
 		# set the button class depending on button type
 		def set_bclass
-			b_start  = "#{@definition.kind}-btn z-30 pointer-events-auto"
+			b_start  = "#{@definition.kind}-btn hover-z-30 pointer-events-auto"
 			b_start += " #{button[:b_class]}" if button[:b_class]
 			b_start += " font-bold" if @definition.bold?
 			button[:b_class] = b_start + (@definition.kind!= :jump ? " m-1 inline-flex align-middle" : "")
