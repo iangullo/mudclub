@@ -5,9 +5,9 @@
 	<%= form.hidden_field :id if form.object.persisted? %>
 	<%= form.fields_for :target do |f| %>
   		<%= f.hidden_field :id if f.object.persisted? %>
-  		<%= f.select :aspect, Target.aspects, {selected: f.object.aspect ? f.object.aspect_before_type_cast : 0}, class: f_cls + " px-1" %>
-		<%= f.select :focus, Target.kinds, {selected: f.object.focus ? f.object.focus_before_type_cast : 0}, class: f_cls + " px-1" %>
-		<%= f.text_field :concept, placeholder: Target.val(:default), class: f_cls + " px-1", size: 20 %>
+  		<%= f.select :aspect, Training::Target.aspects, {selected: f.object.aspect ? f.object.aspect_before_type_cast : 0}, class: f_cls + " px-1" %>
+		<%= f.select :focus, Training::Target.kinds, {selected: f.object.focus ? f.object.focus_before_type_cast : 0}, class: f_cls + " px-1" %>
+		<%= f.text_field :concept, placeholder: Training::Target.val(:default), class: f_cls + " px-1", size: 20 %>
 		<hr>
 	<% end %>
 	</div>

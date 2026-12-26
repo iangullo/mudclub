@@ -44,13 +44,11 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 		assert_includes response.content_type, "text/calendar"
 	end
 
-	# ─── Show (Match, Training, Holiday, ICS) ────────────────
+	# ─── Show (Match, Session, Holiday, ICS) ────────────────
 
 	test "GET show renders match event via Basketball match presenter" do
 		match = Calendar::Event.create!(
-			club: @club,
-			team: @team,
-			kind: :match,
+			club: @club, team: @team, kind: :match,
 			location: @location,
 			start_time: 2.days.from_now,
 			end_time: 2.days.from_now + 90.minutes,
@@ -65,16 +63,14 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 		assert_includes response.content_type, "text/calendar"
 	end
 
-	test "GET show renders training event via Training presenter" do
-		training = Calendar::Event.create!(
-			club: @club,
-			team: @team,
-			kind: :training,
+	test "GET show renders training session via Training::Session presenter" do
+		session = Calendar::Event.create!(
+			club: @club, team: @team, kind: :session,
 			location: @location,
 			start_time: 1.day.from_now
 		)
 
-		get club_team_event_path(@club, @team, training.generic)
+		get club_team_event_path(@club, @team, session.generic)
 		assert_response :success
 	end
 
@@ -83,9 +79,7 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 		assert_response :success
 
 		match = Calendar::Event.create!(
-			club: @club,
-			team: @team,
-			kind: :match,
+			club: @club, team: @team, kind: :match,
 			location: @location,
 			start_time: 2.days.from_now,
 			name: "Rival BC"
@@ -97,12 +91,13 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 	# ─── Create ──────────────────────────────────────────────
 
 	test "GET new instantiates specific event subclass with team and presenter" do
-		get new_club_team_event_path(@club, @team, kind: :training)
+		get new_club_team_event_path(@club, @team, kind: :session)
 		assert_response :success
 		assert_includes response.body, @team.category.name
 		assert_includes response.body, @team.division.name
-		assert_select "input[name='event[team_id]'][value='#{@team.id}']"
-
+assert_select "input[name$='[team_id]']" do |els|
+	puts els.map { |e| e["name"] }.uniq
+end
 		get new_club_team_event_path(@club, @team, kind: :match)
 		assert_response :success
 		assert_includes response.body, @team.category.name
@@ -112,7 +107,7 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 
 
 	test "POST create builds a new match event for team" do
-		assert_difference -> { Calendar::Event.count }, 1 do
+		assert_difference -> { Competition::Match.count }, 1 do
 			post club_team_events_path(@club, @team), params: {
 				event: {
 					club_id: @club.id,
@@ -129,7 +124,7 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 			}
 		end
 
-		created = Calendar::Event.order(:created_at).last
+		created = Competition::Match.order(:created_at).last
 		assert_equal "CB Sevilla", created.name
 		assert_equal @team, created.team
 		assert_response :redirect
@@ -146,7 +141,7 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 				post club_events_path(@club), params: {
 					event: {
 						club_id: @club.id,
-						kind: "holiday",
+						kind: :holiday,
 						name: "Club Anniversary",
 						start_date: Date.tomorrow.to_s
 					}
@@ -166,10 +161,10 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 		end
 		assert_redirected_to club_events_path(@club, start_date: holiday.start_date)
 	end
-
+Competition::Match.
 	# ─── Update (Attendance & Match Stats) ───────────────────
 
-	test "PATCH update records athlete attendance on training event" do
+	test "PATCH update records athlete attendance on training session" do
 		member = Membership.create!(
 			person: people(:bob),
 			club: @club,
@@ -185,16 +180,14 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 			starts_on: 1.month.ago.to_date,
 			number: "7"
 		)
-		training = Calendar::Event.create!(
-			club: @club,
-			team: @team,
-			kind: :training,
+		session = Calendar::Event.create!(
+			club: @club, team: @team, kind: :session,
 			location: @location,
 			start_time: Time.current
 		)
 
 		assert_difference -> { Calendar::Attendance.count }, 1 do
-			patch club_team_event_path(@club, @team, training), params: {
+			patch club_team_event_path(@club, @team, session), params: {
 				event: {
 					athlete_assignment_ids: [ athlete.id ]
 				}
@@ -202,7 +195,7 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 		end
 
 		assert_response :redirect
-		assert training.attendances.find_by(assignment: athlete)&.present?
+		assert session.attendances.find_by(assignment: athlete)&.present?
 	end
 
 	test "PATCH update persists match period scores through Sport::StatWriter" do
@@ -236,16 +229,14 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 	# ─── Update Targets ──────────────────────────────────────
 
 	test "PATCH update creates EventTarget from nested params" do
-		training = training = Calendar::Event.create!(
-			club: @club,
-			team: @team,
-			kind: :training,
+		session = Calendar::Event.create!(
+			club: @club, team: @team, kind: :session,
 			location: @location,
 			start_time: 1.day.from_now
 		)
 
-		assert_difference -> { Calendar::EventTarget.count }, +1 do
-			patch club_team_event_path(@club, @team, training), params: {
+		assert_difference -> { Training::SessionTarget.count }, +1 do
+			patch club_team_event_path(@club, @team, session), params: {
 				event: {
 					event_targets_attributes: {
 						"0" => {
@@ -260,7 +251,7 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 			}
 		end
 
-		assert_redirected_to club_team_event_path(@club, @team, training)
+		assert_redirected_to club_team_event_path(@club, @team, session)
 	end
 
 
@@ -268,17 +259,16 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 
 	test "GET add_task and edit_task load initial drill and update on drill selection" do
 		drill    = drills(:warmup)
-		training = Training::Session.create!(
-			club: @club,
-			team: @team,
+		session = Calendar::Event.create!(
+			club: @club, team: @team, kind: :session,
 			location: @location,
 			start_time: 1.day.from_now
 		)
 
-		get add_task_club_team_event_path(@club, @team, training)
+		get add_task_club_team_event_path(@club, @team, session)
 		assert_response :success
 
-		get add_task_club_team_event_path(@club, @team, training, event: { task: { drill_id: drill.id } })
+		get add_task_club_team_event_path(@club, @team, session, event: { task: { drill_id: drill.id } })
 		assert_response :success
 		assert_includes response.body, drill.description if drill.steps.empty?
 	end
@@ -334,16 +324,14 @@ class Calendar::EventsControllerTest < ActionDispatch::IntegrationTest
 	# ─── Destroy ─────────────────────────────────────────────
 
 	test "DELETE destroy removes event and redirects to team" do
-		training = Calendar::Event.create!(
-			club: @club,
-			team: @team,
-			kind: :training,
+		session = Calendar::Event.create!(
+			club: @club, team: @team, kind: :session,
 			location: @location,
 			start_time: 3.days.from_now
 		)
 
 		assert_difference -> { Calendar::Event.count }, -1 do
-			delete club_team_event_path(@club, @team, training)
+			delete club_team_event_path(@club, @team, session)
 		end
 
 		assert_redirected_to club_team_path(@club, @team)

@@ -79,18 +79,16 @@ class Calendar::EventTest < ActiveSupport::TestCase
 
 	# ── Generic features ──────────────────────────
 
+	test "base event has no target associations" do
+		refute Calendar::Event.reflect_on_association(:targets)
+		refute Calendar::Event.reflect_on_association(:session_targets)
+	end
+
 	test "display? always shows team events, hides only teamless sessions" do
 		assert build_match.display?             # team present
 		assert build_session.display?           # team present
 		assert build_holiday.display?           # no team, non-session
 		refute build_session(team: nil).display? # no team + session = data error
-	end
-
-	test "time_string includes end_time for sessions" do
-		e = build_session(start_time: Time.zone.parse("2026-03-15 18:00"), duration: 90)
-		s = e.time_string
-		assert_match(/18[:'’]?00/, s, "start time must appear")
-		assert_match(/19[:'’]?30/, s, "end time must appear (18:00 + 90m = 19:30)")
 	end
 
 	test "generic returns base Calendar::Event for specialized instances" do

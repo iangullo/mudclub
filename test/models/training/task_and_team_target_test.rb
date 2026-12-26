@@ -31,7 +31,7 @@ class TaskAndTeamTargetTest < ActiveSupport::TestCase
 	end
 
 	test "TeamTarget validates completion bounds, status colors, and nest_create" do
-		target = Target.create!(concept: "Zone Defense", focus: :defense, aspect: :collective)
+		target = Training::Target.create!(concept: "Zone Defense", focus: :defense, aspect: :collective)
 		tt = TeamTarget.new(team: @team, target:, priority: 1, month: 1, completion: 0)
 		assert_equal :red, tt.status
 
@@ -103,7 +103,7 @@ class TaskAndTeamTargetTest < ActiveSupport::TestCase
 			}
 		)
 
-		assert_difference -> { Target.count }, +1 do
+		assert_difference -> { Training::Target.count }, +1 do
 			@tt.save!
 		end
 	end

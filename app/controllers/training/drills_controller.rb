@@ -185,7 +185,7 @@ class Training::DrillsController < ApplicationController
 			footer = "#{Training::Drill.label(:author)}: #{@drill.author.email}"
 			pdf    = pdf_create(header:, footer:)
 			pdf_label_text(label: Training::Drill.fld(:description), text: @drill.description) if @drill.description.present?
-			pdf_label_text(label: Target.label(:plural), text: @drill.print_targets(array: false))
+			pdf_label_text(label: Training::Target.label(:plural), text: @drill.print_targets(array: false))
 			pdf_separator_line
 			pdf_label_text(label: @drill.sport.specific.term(:skill, :plural), text: @drill.print_skills)
 			pdf_separator_line

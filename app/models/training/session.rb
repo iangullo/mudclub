@@ -40,5 +40,17 @@ class Training::Session < Calendar::Event
 	#-------------------------------------
 	# General API hooks
 	#-------------------------------------
+
+	def modified?
+		res = super
+
+		unless res
+			res = self.session_targets.any?(&:saved_changes?)
+			unless res
+				res = self.tasks.any?(&:saved_changes?)
+			end
+		end
+	end
+
 	def presenter = @presenter ||= Presenter.new(self)
 end

@@ -240,7 +240,7 @@ class TeamsController < ApplicationController
 
 		global_targets(true)	# get & breakdown global targets
 		title   = helpers.team_header(title: @team.to_s)
-		title  << icon_subtitle(:target, Target.label(:plural))
+		title  << icon_subtitle(:target, Training::Target.label(:plural))
 		@title  = create_fields(title)
 		edit    = path_for(@team, action: :edit_targets) if @policy.edit_targets?
 		@fields = create_fields(helpers.team_targets_show)
@@ -253,7 +253,7 @@ class TeamsController < ApplicationController
 
 		global_targets(true)	# get global targets
 		title   = helpers.team_header(title: @team.to_s)
-		title << icon_subtitle(:target, Target.act(:edit))
+		title << icon_subtitle(:target, Training::Target.act(:edit))
 		@title  = create_fields(title)
 		@submit = create_submit(close: :cancel, retlnk: path_for(@team, action: :targets))
 	end

@@ -1,4 +1,7 @@
-<%= form_with model: resource_route(@event.generic), authenticity_token: true, data: event_form_data_options(@event, title) do |form| %>
+<%= form_with(
+	model: @event, scope: :event, url: path_for(@event.generic),
+	authenticity_token: true,data: event_form_data_options(@event, title)
+) do |form| %>
 	<% @header.form = form %>
 	<%= render @header %>
 	<% if @event.id || @event.kind_session?%>

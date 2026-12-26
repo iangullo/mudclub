@@ -60,4 +60,10 @@ class Competition::MatchTest < ActiveSupport::TestCase
 		)
 		assert_equal 42, e.total_score[:ours][:points]
 	end
+
+	test "match does not expose training associations" do
+		refute Competition::Match.reflect_on_association(:tasks)
+		refute Competition::Match.reflect_on_association(:targets)
+		refute Competition::Match.reflect_on_association(:session_targets)
+	end
 end

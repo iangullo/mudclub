@@ -4,6 +4,21 @@ class Training::SessionTest < ActiveSupport::TestCase
 	def session(**attrs)           = build_session(**attrs).specific
 	def persisted_session(**attrs) = session(**attrs).tap(&:save!)
 
+	# ── relationships ─────────────────────────────────────────
+
+	test "session exposes training targets asnd tasks" do
+		assert Training::Session.reflect_on_association(:session_targets)
+		assert Training::Session.reflect_on_association(:targets)
+		assert Training::Session.reflect_on_association(:tasks)
+	end
+
+	test "time_string includes end_time for sessions" do
+		e = build_session(start_time: Time.zone.parse("2026-03-15 18:00"), duration: 90)
+		s = e.time_string
+		assert_match(/18[:'’]?00/, s, "start time must appear")
+		assert_match(/19[:'’]?30/, s, "end time must appear (18:00 + 90m = 19:30)")
+	end
+
 	# ── symbol ────────────────────────────────────────────────
 	test "symbol resolves to session concept in sport namespace" do
 		sym = session.symbol
@@ -45,8 +60,8 @@ class Training::SessionTest < ActiveSupport::TestCase
 	# ── targets ───────────────────────────────────────────────
 	test "def_targets / off_targets filter event_targets by target kind" do
 		e    = persisted_session
-		off   = Target.create!(concept: "attack", focus: :offense)
-		def_  = Target.create!(concept: "guard",  focus: :defense)
+		off   = Training::Target.create!(concept: "attack", focus: :offense)
+		def_  = Training::Target.create!(concept: "guard",  focus: :defense)
 
 		et_off = Training::SessionTarget.create!(session: e, target: off,  priority: 1)
 		et_def = Training::SessionTarget.create!(session: e, target: def_, priority: 1)

@@ -10,13 +10,13 @@ class FixturesSmokeTest < ActiveSupport::TestCase
 		Division: 2,
 		Person:   3,
 		User:     2,
-		Training::Drill => 2,
+		Training::Drill  => 2,
 		Team:     5,
-		Calendar::Event => 4,
-		Training::Task  => 2,
-		Training::Step  => 2,
-		Training::Skill => 2,
-		Target:   3
+		Calendar::Event  => 4,
+		Training::Task   => 2,
+		Training::Step   => 2,
+		Training::Skill  => 2,
+		Training::Target => 3
 	}.freeze
 
 	test "all fixtures load with the expected counts" do

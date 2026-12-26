@@ -29,7 +29,6 @@ class Training::DraftDrill < ApplicationRecord
 	#-------------------------------------
 	has_and_belongs_to_many :skills, class_name: "Training::Skill", join_table: :draft_drills_skills
 	has_many :drill_targets, class_name: "Training::DraftDrillTarget", inverse_of: :draft_drill, dependent: :destroy
-	has_many :targets, through: :drill_targets
 	has_many :steps, class_name: "Training::DraftStep", inverse_of: :draft_drill, dependent: :destroy
 
 	#-------------------------------------

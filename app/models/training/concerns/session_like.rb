@@ -31,8 +31,16 @@ module Training
 			# Ensure loading of...
 			# -------------------------------------------------------------------------
 			included do
+				unless reflect_on_association(:session_targets)
+					raise "#{name} must declare has_many :session_targets before including SessionLike"
+				end
+
+				unless reflect_on_association(:tasks)
+					raise "#{name} must declare has_many :tasks before including SessionLike"
+				end
+
 				localized_as "training.session"
-				has_many :targets, through: :session_targets
+				has_many :targets, class_name: "Training::Target", through: :session_targets
 
 				accepts_nested_attributes_for :targets, reject_if: :all_blank, allow_destroy: true
 
@@ -161,7 +169,7 @@ module Training
 
 				# specific hooks for Training:Session rebuilding
 				def rebuild_extras(f_data, _s_data)
-					check_targets(f_data[:event_targets_attributes]) unless f_data[:event_targets_attributes].blank?
+					check_targets(f_data[:session_targets_attributes]) unless f_data[:session_targets_attributes].blank?
 					check_tasks(f_data[:tasks_attributes]) unless f_data[:tasks_attributes].blank?
 				end
 

@@ -35,7 +35,7 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 		t = team || self.team
 		[ [ item.field(
 			kind: :accordion,
-			title: ::Training::Task.label(:plural),
+			title: Training::Task.label(:plural),
 			tail: "#{Stat.fld(:total)}: #{event.work_duration}",
 			objects: task_accordion(team: t, policy:, cal:)
 		) ] ]
@@ -43,10 +43,10 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 
 	def show_targets(policy:, team: nil)
 		res = [
-			[ item.side_cell(Target.label(:short), rows: 2),
-				item.top_cell(Target.t_path(:focus, :values, :defense_short)),
+			[ item.side_cell(Training::Target.label(:short), rows: 2),
+				item.top_cell(Training::Target.t_path(:focus, :values, :defense_short)),
 				item.field(kind: :lines, value: event.def_targets, cols: 5) ],
-			[ item.top_cell(Target.t_path(:focus, :values, :offense_short)),
+			[ item.top_cell(Training::Target.t_path(:focus, :values, :offense_short)),
 				item.field(kind: :lines, value: event.off_targets, cols: 5) ]
 		]
 		res << item.gap_row(cols: 3)
@@ -132,7 +132,7 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 		end
 
 		if task.remarks?
-			res << [ item.label(::Training::Task.fld(:remarks)) ]
+			res << [ item.label(Training::Task.fld(:remarks)) ]
 			res << [ item.field(kind: :action_text, value: task.remarks.body.to_s, size: 28) ]
 		end
 		res
@@ -142,9 +142,9 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 		[
 			event_hidden_inputs(team_id: event.team_id, cal:, rdx:),
 			[
-				item.top_cell(::Training::Task.fld(:number)),
-				item.top_cell(::Training::Drill.label),
-				item.top_cell(::Training::Task.fld(:duration, :short))
+				item.top_cell(Training::Task.fld(:number)),
+				item.top_cell(Training::Drill.label),
+				item.top_cell(Training::Task.fld(:duration, :short))
 			],
 			[
 				item.side_cell(task.order),
@@ -166,7 +166,7 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 
 	def task_form_remarks(task:)
 		[
-			[ item.label(::Training::Task.fld(:remarks)) ],
+			[ item.label(Training::Task.fld(:remarks)) ],
 			[ item.field(kind: :rich_text_area, key: :remarks, value: task.remarks, size: 28) ]
 		]
 	end
@@ -192,7 +192,7 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 	# prepare render as pdf of training session
 	def pdf(pdf_context)
 		pdf_context.pdf_label_text(
-			label: Target.label(:plural),
+			label: Training::Target.label(:plural),
 			text: event.print_targets
 		)
 		pdf_context.pdf_separator_line(style: "empty")
@@ -210,7 +210,7 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 			pdf_context.pdf_label_text(label: athlete.to_s(style: 3), text: "_")
 		end
 		pdf_context.pdf_separator_line(style: "empty")
-		pdf_context.pdf_subtitle(::Training::Task.fld(:remarks))
+		pdf_context.pdf_subtitle(Training::Task.fld(:remarks))
 	end
 
 	# --- athlete session stats handlers ---
@@ -246,7 +246,7 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 		def session_columns = sport.session_columns
 
 		def skill_label
-			sport&.term(:skill) || ::Training::Skill.label
+			sport&.term(:skill) || Training::Skill.label
 		end
 
 		def stat_header
@@ -306,7 +306,7 @@ class Training::Session::Presenter < ::Calendar::Event::Presenter
 					name: "show-chart",
 					options: [
 						{
-							label: ::Training::Drill.fld(:kind, :short),
+							label: Training::Drill.fld(:kind, :short),
 							url: event_action_path(:load_chart, cal:, name: "kind"),
 							data: { turbo_frame: :modal }
 						},

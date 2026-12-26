@@ -36,6 +36,8 @@ module Training
 				belongs_to :author, class_name: "Person", optional: true
 				belongs_to :category, class_name: "Training::DrillCategory", foreign_key: :category_id, optional: true
 
+				has_many :targets, class_name: "Training::Target", through: :drill_targets
+
 				accepts_nested_attributes_for :skills, reject_if: :all_blank, allow_destroy: true
 				accepts_nested_attributes_for :drill_targets, reject_if: :all_blank, allow_destroy: true
 				accepts_nested_attributes_for :targets, reject_if: :all_blank, allow_destroy: true
@@ -148,6 +150,8 @@ module Training
 				step.explanation = value
 				step.save!
 			end
+
+			def target_model = drill_targets.klass
 
 			#-------------------------------------
 			# Internal support methods

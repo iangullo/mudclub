@@ -26,7 +26,7 @@ class Training::DrillTarget < ApplicationRecord
 	#-------------------------------------
 	# Included Modules
 	#-------------------------------------
-	include TargetBearing
+	include Training::Concerns::TargetBearing
 	include Draftable
 
 	#-------------------------------------

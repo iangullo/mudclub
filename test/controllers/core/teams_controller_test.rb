@@ -156,7 +156,7 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
 
 	# ______________ Team Targets checks ___________
 	test "PATCH update creates new TeamTarget and Target from nested params" do
-		assert_difference -> { Target.count }, +1 do
+		assert_difference -> { Training::Target.count }, +1 do
 			assert_difference -> { @team.team_targets.count }, +1 do
 				patch club_team_path(@club, @team), params: {
 					team: {
@@ -177,7 +177,7 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
 			end
 		end
 
-		created = Target.find_by!(concept: "__ControllerTarget__")
+		created = Training::Target.find_by!(concept: "__ControllerTarget__")
 
 		assert_equal "offense", created.focus
 		assert_equal "individual", created.aspect

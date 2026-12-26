@@ -211,7 +211,7 @@ module TeamsHelper
 		links = []
 
 		links << item.button({ kind: :jump, symbol: UI.symbol_hash(:athlete, namespace: @team&.sport&.name), url: path_for(@team, action: :roster), label: Team.term(:roster) }, align: :center) if @policy.roster?
-		links << item.button({ kind: :jump, symbol: :target, url: path_for(@team, action: :targets), label: Target.label(:plural) }, align: :center) if @policy.targets?
+		links << item.button({ kind: :jump, symbol: :target, url: path_for(@team, action: :targets), label: Training::Target.label(:plural) }, align: :center) if @policy.targets?
 		links << item.button({ kind: :jump, symbol: :plan, url: path_for(@team, action: :plan), label: Team.fld(:plan) }, align: :center) if @policy.plan?
 		links << item.button({ kind: :jump, symbol: :timetable, url: path_for(@team, action: :slots), label: Calendar::Slot.label(:plural), frame: :modal }, align: :center)
 
@@ -221,7 +221,7 @@ module TeamsHelper
 	# fields to edit team targets -- REQUIRES form to be passed!!
 	def team_targets_form(form)
 		[
-			[ item.top_cell(Target.t_path(:focus, :values, :defense), cols: 2) ],
+			[ item.top_cell(Training::Target.t_path(:focus, :values, :defense), cols: 2) ],
 			[ targets_form_partial(form, focus: 2, cols: 2)	],
 			ind_col_toprow,
 			[
@@ -229,7 +229,7 @@ module TeamsHelper
 				targets_form_partial(form, aspect: 2, focus: 2)
 			],
 			item.gap_row(),
-			[ item.top_cell(Target.t_path(:focus, :values, :offense), cols: 2) ],
+			[ item.top_cell(Training::Target.t_path(:focus, :values, :offense), cols: 2) ],
 			[ targets_form_partial(form, focus: 1, cols: 2)	],
 			ind_col_toprow,
 			[
@@ -242,12 +242,12 @@ module TeamsHelper
 	# return team target fields to be shown
 	def team_targets_show
 		[
-			[ item.top_cell(Target.t_path(:focus, :values, :defense), cols: 2) ],
+			[ item.top_cell(Training::Target.t_path(:focus, :values, :defense), cols: 2) ],
 			[ target_content(@t_d_gen, cols: 2) ],
 			ind_col_toprow,
 			[ target_content(@t_d_ind), target_content(@t_d_col) ],
 			item.gap_row(cols: 2),
-			[ item.top_cell(Target.t_path(:focus, :values, :offense), cols: 2) ],
+			[ item.top_cell(Training::Target.t_path(:focus, :values, :offense), cols: 2) ],
 			[ target_content(@t_o_gen, cols: 2) ],
 			ind_col_toprow,
 			[ target_content(@t_o_ind), target_content(@t_o_col) ]
@@ -306,8 +306,8 @@ module TeamsHelper
 		# common toprow for ind/col headers
 		def ind_col_toprow
 			[
-				item.top_cell(Target.t_path(:aspect, :values, :individual_long)),
-				item.top_cell(Target.t_path(:aspect, :values, :collective_long))
+				item.top_cell(Training::Target.t_path(:aspect, :values, :individual_long)),
+				item.top_cell(Training::Target.t_path(:aspect, :values, :collective_long))
 			]
 		end
 
@@ -388,16 +388,16 @@ module TeamsHelper
 			[
 				[
 					item.gap,
-					{ kind: :text, value: Target.t_path(:focus, :values, :defense), align: :center, class: lcls },
-					{ kind: :text, value: Target.t_path(:focus, :values, :offense), align: :center, class: lcls }
+					{ kind: :text, value: Training::Target.t_path(:focus, :values, :defense), align: :center, class: lcls },
+					{ kind: :text, value: Training::Target.t_path(:focus, :values, :offense), align: :center, class: lcls }
 				],
 				[
-					{ kind: :side_cell, value: Target.t_path(:aspect, :values, :individual_short), align: :center },
+					{ kind: :side_cell, value: Training::Target.t_path(:aspect, :values, :individual_short), align: :center },
 					target_content({ month:, aspect: 1, focus: 2, tgts: tgts[:t_d_ind] }, form:),
 					target_content({ month:, aspect: 1, focus: 1, tgts: tgts[:t_o_ind] }, form:)
 				],
 				[
-					{ kind: :side_cell, value: Target.t_path(:aspect, :values, :collective_short), align: :center },
+					{ kind: :side_cell, value: Training::Target.t_path(:aspect, :values, :collective_short), align: :center },
 					target_content({ month:, aspect: 2, focus: 2, tgts: tgts[:t_d_col] }, form:),
 					target_content({ month:, aspect: 2, focus: 1, tgts: tgts[:t_o_col] }, form:)
 				]

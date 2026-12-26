@@ -1,8 +1,8 @@
-# test/models/concerns/focused_target_bearing_test.rb
+# test/models/training/concerns/has_targets_test.rb
 
 require "test_helper"
 
-class FocusedTargetBearingTest < ActiveSupport::TestCase
+class TargetBearingTest < ActiveSupport::TestCase
 	def drill
 		drills(:warmup)
 	end
@@ -130,7 +130,7 @@ class FocusedTargetBearingTest < ActiveSupport::TestCase
 			}
 		}
 
-		assert_difference -> { Target.count }, +1 do
+		assert_difference -> { Training::Target.count }, +1 do
 			assert_difference -> { drill.drill_targets.count }, +1 do
 				Training::DrillTarget.synchronize_from_params(
 					collection: drill.drill_targets,
@@ -141,7 +141,7 @@ class FocusedTargetBearingTest < ActiveSupport::TestCase
 			end
 		end
 
-		target = Target.find_by(concept: "__BrandNewTarget__")
+		target = Training::Target.find_by(concept: "__BrandNewTarget__")
 
 		assert_not_nil target
 		assert_equal "offense", target.focus

@@ -352,7 +352,7 @@ class Calendar::EventsController < ApplicationController
 				:start_date, :start_time, :skill_id, :task_id, :team_id, :season_id,
 				outings: {},
 				stats_attributes: {},
-				event_targets_attributes: [ :id, :priority, :event_id, :target_id, :_destroy, target_attributes: [ :id, :focus, :aspect, :concept ] ],
+				session_targets_attributes: [ :id, :priority, :event_id, :target_id, :_destroy, target_attributes: [ :id, :focus, :aspect, :concept ] ],
 				athlete_assignment_ids: [],
 				task: [ :id, :task_id, :order, :drill_id, :duration, :remarks, :retlnk ],
 				tasks_attributes: [ :id, :order, :drill_id, :duration, :remarks, :_destroy ]

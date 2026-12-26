@@ -234,14 +234,14 @@ class DraftDrillsControllerTest < ActionDispatch::IntegrationTest
 			}
 		}
 
-		assert_no_difference -> { Target.count } do
+		assert_no_difference -> { Training::Target.count } do
 			patch update_draft_drills_path(draft_id: @draft.id),
 				params: { draft_drill: { drill_targets_attributes: params } }
 		end
 	end
 
 	test "update_draft creates missing Target" do
-		assert_difference -> { Target.count }, +1 do
+		assert_difference -> { Training::Target.count }, +1 do
 			patch update_draft_drills_path(draft_id: @draft.id),
 				params: {
 					draft_drill: {

@@ -38,7 +38,6 @@ class Training::Drill < ApplicationRecord
 
 	has_and_belongs_to_many :skills, class_name: "Training::Skill", join_table: :drills_skills
 	has_many :drill_targets, class_name: "Training::DrillTarget", dependent: :destroy
-	has_many :targets, through: :drill_targets
 	has_many :steps, class_name: "Training::Step", dependent: :destroy
 	has_many :tasks, class_name: "Training::Task", dependent: :destroy
 
@@ -151,9 +150,13 @@ class Training::Drill < ApplicationRecord
 
 	# filter for targets
 	def self.search_target(res = Training::Drill.all, s_t)
-		res = res.joins(:targets)
-						.where(targets: Target.fetch(concept: s_t))
-						.distinct
+		target = Training::Target.fetch(concept: s_t)
+
+		return res unless target
+
+		res.joins(:targets)
+			.merge(Training::Target.where(id: target.id))
+			.distinct
 	end
 
 	private

@@ -24,7 +24,7 @@ module DrillsHelper
 	# return title FieldComponent definition for edit/new
 	def drill_form_data
 		[
-			[ item.label("#{Target.label(:plural)}:") ],
+			[ item.label("#{Training::Target.label(:plural)}:") ],
 			[
 				{ kind: :nested_form, model: "draft_drill", key: :drill_targets, child: -> { Training::DraftDrillTarget.new(priority: @draft.drill_targets.count+1) }, row: "target_row", cols: 2 }
 			],
@@ -141,7 +141,7 @@ module DrillsHelper
 		]
 		title += [
 			normal_hash(Training::Drill.fld(:author), align: "center", sort: (session.dig("drill_filters", "author_id") == "author_id"), order_by: "author_id"),
-			normal_hash(Target.label(:plural))
+			normal_hash(Training::Target.label(:plural))
 			# {kind: :normal, value: Training::Task.label(:plural)} # rubocop:disable Layout/CommentIndentation
 		] unless device=="mobile"
 
@@ -186,7 +186,7 @@ module DrillsHelper
 	def drill_show_intro
 		res  = [
 			[
-				item.label("#{Target.label(:plural)}:", class: "mr-2"),
+				item.label("#{Training::Target.label(:plural)}:", class: "mr-2"),
 				{ kind: :lines, class: "align-top", value: @drill.drill_targets }
 			]
 		]

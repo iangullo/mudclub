@@ -18,11 +18,12 @@
 
 # app/models/training/target.rb
 # ================================================
-# Targets can be associated to different concepts:
-# Teams, Events, Drills, maybe others in future.
+# Training Targets can be set for different concepts:
+# Teams, Sessions, Drills, maybe others in future.
 # ================================================
-class Target < ApplicationRecord
-	localized_as "core.target"
+class Training::Target < ApplicationRecord
+	self.table_name = "training_targets"
+	localized_as "training.target"
 
 	#-------------------------------------
 	# Included concerns
@@ -36,8 +37,8 @@ class Target < ApplicationRecord
 	has_many :teams, through: :team_targets
 	has_many :drill_targets, class_name: "Training::DrillTarget"
 	has_many :drills, class_name: "Training::Drill", through: :drill_targets
-	has_many :event_targets, class_name: "Calendar::EventTarget"
-	has_many :events, class_name: "Calendar::Event", through: :event_targets
+	has_many :session_targets, class_name: "Training::SessionTarget"
+	has_many :sessions, class_name: "Training::Session", through: :session_targets
 
 	# -------------------------------------
 	# Scopes
@@ -69,12 +70,12 @@ class Target < ApplicationRecord
 	def self.aspects
 		res = Array.new
 		val = [ :aspect, :values ]
-		res << [ Target.t_path(*val, :general), 0 ]
-		res << [ Target.t_path(*val, :individual), 1 ]
-		res << [ Target.t_path(*val, :collective), 2 ]
+		res << [ self.t_path(*val, :general), 0 ]
+		res << [ self.t_path(*val, :individual), 1 ]
+		res << [ self.t_path(*val, :collective), 2 ]
 	end
 
-	# Search target matching. Returns either nil or a Target.
+	# Search target matching. Returns either nil or a Training::Target.
 	#
 	# Accepts either:
 	#   fetch(id, concept, focus, aspect)
@@ -103,15 +104,15 @@ class Target < ApplicationRecord
 	def self.kinds
 		res = Array.new
 		val = [ :focus, :values ]
-		res << [ Target.t_path(*val, :physical), 0 ]
-		res << [ Target.t_path(*val, :offense), 1 ]
-		res << [ Target.t_path(*val, :defense), 2 ]
+		res << [ self.t_path(*val, :physical), 0 ]
+		res << [ self.t_path(*val, :offense), 1 ]
+		res << [ self.t_path(*val, :defense), 2 ]
 	end
 
 	# return list of registered Targets ordered by concept
 	def self.list(focus: nil, aspect: nil)
 		res  = []
-		Target.search(focus:, aspect:).order(:concept).each { |target|
+		self.search(focus:, aspect:).order(:concept).each { |target|
 			res << target.concept
 		}
 
@@ -133,9 +134,9 @@ class Target < ApplicationRecord
 
 	def self.search(concept = nil, focus: nil, aspect: nil)
 		if concept.present?
-			res = Target.search_by_concept(concept&.strip)
+			res = self.search_by_concept(concept&.strip)
 		else
-			res = Target.all
+			res = self.all
 		end
 		res = res.where(focus: focus.length == 1 ? focus.to_i : focus.to_sym)     if focus.present?
 		res = res.where(aspect: aspect.length == 1 ? aspect.to_i : aspect.to_sym) if aspect.present?

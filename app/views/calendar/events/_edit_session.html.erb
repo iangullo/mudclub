@@ -1,10 +1,10 @@
 <table>
 	<tr>
-		<th rowspan="2" align="right" class="text-center text-indigo-900"><%= Target.label(:short) %></th>
-		<%= render "targets_form", form:, event_targets: @event.def_targets, aspect: 0, focus: 2, label: Target.t_path(:focus, :values, :defense_short) %>
+		<th rowspan="2" align="right" class="text-center text-indigo-900"><%= Training::Target.label(:short) %></th>
+		<%= render "targets_form", form:, session_targets: @event.def_targets, aspect: 0, focus: 2, label: Training::Target.t_path(:focus, :values, :defense_short) %>
 		<th align="left" class="bg-indigo-900 text-gray-300 align-center border px-1 py-1"><%= Calendar::Event.fld(:duration, :short) %></th>
 	</tr><tr>
-		<%= render "targets_form", form:, event_targets: @event.off_targets, aspect: 0, focus: 1, label: Target.t_path(:focus, :values, :offense_short) %>
+		<%= render "targets_form", form:, session_targets: @event.off_targets, aspect: 0, focus: 1, label: Training::Target.t_path(:focus, :values, :offense_short) %>
 		<th align="center" class="border px-1 py-1">
 			<%= form.number_field :duration, value: @event.duration, min: 60, max: 120, size: 3, step: 15, class: "rounded px-1 shadow-inner text-right border-gray-200 bg-gray-50 focus:ring-blue-700 focus:border-blue-700"%>
 		</th>

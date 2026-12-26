@@ -150,6 +150,53 @@ en:
         updated: Step updated.
         deleted: Step deleted.
 
+    target:
+      label:
+        single: Target
+        plural: Targets
+        short: Tgt.
+      actions:
+        edit: Edit Targets
+      fields:
+        concept: Concept
+        aspect: Aspect
+        focus: Focus
+        completion: Completion (%)
+      values:
+        default: <target>
+      aspect:
+        label:
+          single: Aspect
+          plural: Aspects
+          short: Aspect
+        values:
+          general: General
+          general_short: Gen.
+          individual: Individual
+          individual_long: Individual Skill
+          individual_short: Ind.
+          individual_hint: Individual technical development.
+          collective: Collective
+          collective_long: Collective Tactic
+          collective_short: Col.
+          collective_hint: Collective tactical development.
+      focus:
+        label:
+          single: Focus
+          plural: Foci
+          short: Focus
+        values:
+          offense: Offense
+          offense_short: Off.
+          defense: Defense
+          defense_short: Def.
+          physical: Physical
+          physical_short: Phys.
+      messages:
+        created: Target created.
+        updated: Target updated.
+        deleted: Target deleted.
+
     task:
       label:
         single: Task

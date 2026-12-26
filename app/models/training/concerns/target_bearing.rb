@@ -16,21 +16,21 @@
 #
 # contact email - iangullo@gmail.com.
 #
-# app/models/concerns/target_bearing.rb
+# app/models/training/concerns/has_targets.rb
 # ================================================
-# Shared behaviour for Target-related models
+# Shared behaviour for models that have training targets
 # ================================================
-module TargetBearing
+module Training::Concerns::TargetBearing
 	extend ActiveSupport::Concern
 	# -------------------------------------------------------------------------
 	# Ensure loading of...
 	# -------------------------------------------------------------------------
 	included do
-		localized_as "core.target"
+		localized_as "training.target"
 
 		self.inheritance_column = "not_sti"
 
-		belongs_to :target
+		belongs_to :target, class_name: "Training::Target"
 		accepts_nested_attributes_for :target, reject_if: :all_blank
 
 		# Additional concerns to include
@@ -225,8 +225,8 @@ module TargetBearing
 	def find_or_build_target(attrs)
 		attributes = self.class.canonical_target_attributes(attrs)
 
-		Target.fetch(**attributes) ||
-		Target.new.tap do |target|
+		Training::Target.fetch(**attributes) ||
+		Training::Target.new.tap do |target|
 			self.class.assign_target_attributes(target, attrs)
 		end
 	end

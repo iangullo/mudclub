@@ -18,8 +18,8 @@ class DrillCategorySkillTargetTest < ActiveSupport::TestCase
 		assert_equal skill, Training::Skill.fetch({ concept: "Euro" })
 	end
 
-	test "Target.passed deduplicates concepts while preserving _destroy entries" do
-		passed = Target.passed({
+	test "Training::Target.passed deduplicates concepts while preserving _destroy entries" do
+		passed = Training::Target.passed({
 			"0" => { target_attributes: { concept: "Spacing" } },
 			"1" => { target_attributes: { concept: "Spacing" } },
 			"2" => { _destroy: "1", target_attributes: { concept: "Spacing" } }

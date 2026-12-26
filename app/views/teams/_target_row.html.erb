@@ -2,8 +2,8 @@
 <%= form.hidden_field :priority %>
 <%= form.hidden_field :month %>
 <%= form.fields_for :target do |f| %>
-	<%= f.text_field :concept, placeholder: Target.val(:default), size: 20, class: f_cls +" px-1" %>
+	<%= f.text_field :concept, placeholder: Training::Target.val(:default), size: 20, class: f_cls +" px-1" %>
 	<%= f.hidden_field :focus %>
 	<%= f.hidden_field :aspect %>
 <% end %>
-<%= form.number_field(:completion, value: form.object.completion, size: 2, in: 0..100, step: 5, class: f_cls + " text-right", title: Target.fld(:completion)) %>
+<%= form.number_field(:completion, value: form.object.completion, size: 2, in: 0..100, step: 5, class: f_cls + " text-right", title: Training::Target.fld(:completion)) %>

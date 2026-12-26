@@ -151,6 +151,53 @@ es:
         updated: Paso actualizado.
         deleted: Paso eliminado.
 
+    target:
+      label:
+        single: Objetivo
+        plural: Objetivos
+        short: Obj.
+      actions:
+        edit: Editar objetivos
+      fields:
+        concept: Concepto
+        aspect: Aspecto
+        focus: Enfoque
+        completion: Finalización (%)
+      values:
+        default: "<objetivo>"
+      aspect:
+        label:
+          single: Aspecto
+          plural: Aspectos
+          short: Aspecto
+        values:
+          general: General
+          general_short: Gral.
+          individual: Individual
+          individual_long: Técnica individual
+          individual_short: Ind.
+          individual_hint: Desarrollo técnico individual.
+          collective: Colectivo
+          collective_long: Táctica colectiva
+          collective_short: Col.
+          collective_hint: Desarrollo táctico colectivo.
+      focus:
+        label:
+          single: Enfoque
+          plural: Enfoques
+          short: Enfoque
+        values:
+          offense: Ataque
+          offense_short: Atq.
+          defense: Defensa
+          defense_short: Def.
+          physical: Físico
+          physical_short: Fís.
+      messages:
+        created: Objetivo creado.
+        updated: Objetivo actualizado.
+        deleted: Objetivo eliminado.
+
     task:
       gender: female
       label:

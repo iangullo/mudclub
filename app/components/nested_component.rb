@@ -95,6 +95,8 @@ class NestedComponent < ApplicationComponent
 
 		# This renders the row markup inline
 		def render_row(ff)
+			return "".html_safe unless ff.object
+
 			view_context.content_tag(:div, class: "flex w-full items-center", data: { nested_form_target: "item", new_record: ff.object.new_record? }) do
 				view_context.safe_join([
 					render(@row, form: ff),

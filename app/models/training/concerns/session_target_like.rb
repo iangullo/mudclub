@@ -29,7 +29,7 @@ module Training
 			# Ensure loading of...
 			# -------------------------------------------------------------------------
 			included do
-				include TargetBearing
+				include Training::Concerns::TargetBearing
 
 				delegate :team, :club, :kind, to: :session
 				delegate :offense?, :defense?, to: :target

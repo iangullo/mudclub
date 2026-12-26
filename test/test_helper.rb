@@ -23,7 +23,6 @@ class ActiveSupport::TestCase
 	# Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
 	set_fixture_class(
 		# Calendar
-		event_targets: Calendar::EventTarget,
 		events:        Calendar::Event,
 
 		# Training
@@ -35,6 +34,8 @@ class ActiveSupport::TestCase
 		drills:              Training::Drill,
 		skills:              Training::Skill,
 		steps:               Training::Step,
+		session_targets:     Training::SessionTarget,
+		targets:             Training::Target,
 		tasks:               Training::Task
 	)
 	fixtures :all

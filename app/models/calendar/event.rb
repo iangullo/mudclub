@@ -40,9 +40,6 @@ class Calendar::Event < ApplicationRecord
 	belongs_to :team, optional: true
 	belongs_to :location, optional: true
 
-	has_many :event_targets, class_name: "Calendar::EventTarget", dependent: :destroy
-	has_many :targets, through: :event_targets
-	has_many :tasks, -> { order(order: :asc).includes(:drill).with_rich_text_remarks }, class_name: "Training::Task", dependent: :destroy
 	has_many :stats, dependent: :destroy
 	has_many :attendances, class_name: "Calendar::Attendance", dependent: :destroy
 
@@ -50,9 +47,6 @@ class Calendar::Event < ApplicationRecord
 	# Will be removed in v2.1
 	has_and_belongs_to_many :players
 
-	accepts_nested_attributes_for :targets, reject_if: :all_blank, allow_destroy: true
-	accepts_nested_attributes_for :event_targets, reject_if: :all_blank, allow_destroy: true
-	accepts_nested_attributes_for :tasks, reject_if: :all_blank, allow_destroy: true
 	accepts_nested_attributes_for :stats, reject_if: :all_blank, allow_destroy: true
 
 	#-------------------------------------
@@ -214,12 +208,6 @@ class Calendar::Event < ApplicationRecord
 		res = self.changed? || @event_changed
 		unless res
 			res = self.stats.any?(&:saved_changes?)
-			unless res
-				res = self.event_targets.any?(&:saved_changes?)
-				unless res
-					res = self.tasks.any?(&:saved_changes?)
-				end
-			end
 		end
 		res
 	end
