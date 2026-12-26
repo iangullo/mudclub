@@ -22,7 +22,6 @@
 # ================================================
 module TargetBearing
 	extend ActiveSupport::Concern
-
 	# -------------------------------------------------------------------------
 	# Ensure loading of...
 	# -------------------------------------------------------------------------
@@ -33,16 +32,26 @@ module TargetBearing
 
 		belongs_to :target
 		accepts_nested_attributes_for :target, reject_if: :all_blank
+
+		# Additional concerns to include
+		include DomainEntity
 	end
 
-	#-------------------------------------
-	# Additional concerns to include
-	#-------------------------------------
-	include DomainEntity
 
 	# -------------------------------------------------------------------------
 	# Public API
 	# -------------------------------------------------------------------------
+
+	# wrapper to get focus of associated Target
+	def focus
+		self.target.focus_before_type_cast
+	end
+
+	# wrapper to get aspect of associated Target
+	def aspect
+		self.target.aspect_before_type_cast
+	end
+
 	def assign_bearing_attributes(attrs)
 		self.class.assign_bearing_attributes(self, attrs)
 	end
@@ -64,14 +73,21 @@ module TargetBearing
 	end
 
 	class_methods do
-		# Hook: assign extra Target attributes.
+		# Map received attrs to a related Target
 		def assign_target_attributes(target, attrs)
 			t = attrs[:target_attributes] || {}
 
-			target.concept = t[:concept]&.strip if t[:concept].present?
+			target.concept = t[:concept]&.strip     if t[:concept].present?
+			target.focus   = enum_value(t[:focus])  if t[:focus].present?
+			target.aspect  = enum_value(t[:aspect]) if t[:aspect].present?
 		end
 
 		def assign_bearing_attributes(_bearing, _attrs)
+		end
+
+		# ensure correct definition of required attributes
+		def canonical_target_attributes(attrs)
+			attrs.fetch(:target_attributes, {}).slice(:id, :concept, :focus, :aspect)
 		end
 
 		# returns normalised enum value for a form passed value
@@ -93,6 +109,15 @@ module TargetBearing
 			bearing.assign_from(attrs)
 
 			bearing
+		end
+
+		# ensure creation of associated target if required
+		def nest_create(**attrs)
+			new(**attrs.except(:aspect, :focus)).tap do |bearing|
+				bearing.build_target
+				bearing.target.aspect = attrs[:aspect]
+				bearing.target.focus  = attrs[:focus]
+			end
 		end
 
 		# Normalize nested form parameters.
@@ -159,25 +184,16 @@ module TargetBearing
 
 		protected
 
-			# Hook: determine duplicate rows.
+			# Avoid duplicate rows.
 			def uniqueness_key(attrs)
 				target = attrs[:target_attributes] || {}
 
 				[
-					target[:concept].to_s.downcase
+					target[:concept].to_s.downcase,
+					target[:focus].to_s.downcase,
+					target[:aspect].to_s.downcase
 				]
 			end
-
-			# Hook: attributes to build or locate the Target.
-			def canonical_target_attributes(attrs)
-				target = attrs.fetch(:target_attributes, {})
-
-				{
-					id:      target[:id],
-					concept: target[:concept]
-				}
-			end
-
 
 		private
 			def normalize(attrs)

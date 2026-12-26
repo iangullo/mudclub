@@ -30,7 +30,7 @@ module ApplicationHelper
 		{ kind: :string, value: raw("&copy; 2025 iangullo@gmail.com"), align: "right", class: "text-xs text-gray-500" }
 	end
 
-	# wrapper to retreive UI::Item hash builders
+	# wrapper to retrieve UI::Item hash builders
 	def item = UI::Item
 
 	#-------------------------------------

@@ -57,7 +57,7 @@ class EventsHelperTest < ActionView::TestCase
 		rows = event_index_header(team:)
 
 		assert_equal 3, rows.size
-		assert rows.flatten.any? { |f| f.is_a?(Hash) && f[:kind] == :title && f[:value] == team.nick }
+		assert rows.flatten.any? { |f| f.is_a?(Hash) && f[:kind] == :title && f[:value] == team.name }
 		assert rows.flatten.any? { |f| f.is_a?(Hash) && f[:kind] == :string && f[:value].include?(team.season.name) }
 	end
 

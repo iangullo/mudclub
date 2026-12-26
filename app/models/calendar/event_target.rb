@@ -27,7 +27,7 @@ class Calendar::EventTarget < ApplicationRecord
 	# Included Modules
 	#-------------------------------------
 	include DomainEntity
-	include FocusedTargetBearing
+	include TargetBearing
 
 	#-------------------------------------
 	# Associations

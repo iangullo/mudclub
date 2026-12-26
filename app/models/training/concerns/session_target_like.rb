@@ -29,10 +29,7 @@ module Training
 			# Ensure loading of...
 			# -------------------------------------------------------------------------
 			included do
-				localized_as "core.target"
-
-				include DomainEntity
-				include FocusedTargetBearing
+				include TargetBearing
 
 				delegate :team, :club, :kind, to: :session
 				delegate :offense?, :defense?, to: :target

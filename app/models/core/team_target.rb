@@ -24,7 +24,7 @@ class TeamTarget < ApplicationRecord
 	#-------------------------------------
 	# Included concerns
 	#-------------------------------------
-	include FocusedTargetBearing
+	include TargetBearing
 
 	#-------------------------------------
 	# Class relationships
